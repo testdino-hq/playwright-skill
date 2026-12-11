@@ -142,6 +142,8 @@ The most common source of flakiness. The fix is always the same: replace arbitra
 
 Web-first assertions such as `toHaveCount()` keep retrying until slow data arrives, and actions such as `click()` already wait for an animating element to settle. `toBeVisible()` does not wait for an animation to finish.
 
+An overlay that appears at unpredictable times (a cookie banner, a promo dialog) is a timing flake too. Register `page.addLocatorHandler()` to dismiss it whenever it shows up, instead of checking `count()` once.
+
 **TypeScript**
 ```typescript
 import { test, expect } from '@playwright/test';
