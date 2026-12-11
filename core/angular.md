@@ -360,9 +360,7 @@ test.describe('reactive forms', () => {
   });
 
   test('form submission posts correct data', async ({ page }) => {
-    let submittedData: Record<string, unknown> = {};
     await page.route('**/api/register', async (route) => {
-      submittedData = route.request().postDataJSON();
       await route.fulfill({
         status: 201,
         contentType: 'application/json',
@@ -375,9 +373,12 @@ test.describe('reactive forms', () => {
     await page.getByLabel('Password', { exact: true }).fill('Str0ng!Pass');
     await page.getByLabel('Confirm password').fill('Str0ng!Pass');
     await page.getByLabel('I agree to the terms').check();
+    // Start waiting before the click: the request may not have been sent when click() resolves
+    const requestPromise = page.waitForRequest('**/api/register');
     await page.getByRole('button', { name: 'Create account' }).click();
 
-    expect(submittedData).toMatchObject({
+    const request = await requestPromise;
+    expect(request.postDataJSON()).toMatchObject({
       name: 'Jane Doe',
       email: 'jane@example.com',
     });
