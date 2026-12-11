@@ -561,7 +561,7 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 
 // Store auth state for each role in separate files
-const authDir = path.resolve(__dirname, '../.auth');
+const authDir = path.resolve(__dirname, '../playwright/.auth');
 
 // Setup: create auth state files for each role (run in globalSetup or auth.setup)
 // This pattern uses Playwright's storage state for efficient role switching
@@ -656,7 +656,7 @@ test.describe('viewer access', () => {
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 
-const authDir = path.resolve(__dirname, '../.auth');
+const authDir = path.resolve(__dirname, '../playwright/.auth');
 
 function authFile(role) {
   return path.join(authDir, `${role}.json`);
@@ -824,7 +824,7 @@ test('redirects to login after session timeout', async ({ page, context }) => {
 import { test, expect } from '@playwright/test';
 
 // Use a logged-in state
-test.use({ storageState: '.auth/user.json' });
+test.use({ storageState: 'playwright/.auth/user.json' });
 
 test('logs out and redirects to login page', async ({ page }) => {
   await page.goto('/dashboard');
@@ -891,7 +891,7 @@ test('logout from all devices', async ({ page }) => {
 ```javascript
 const { test, expect } = require('@playwright/test');
 
-test.use({ storageState: '.auth/user.json' });
+test.use({ storageState: 'playwright/.auth/user.json' });
 
 test('logs out and redirects to login page', async ({ page }) => {
   await page.goto('/dashboard');
@@ -945,7 +945,7 @@ setup('authenticate via API', async ({ request }) => {
   expect(response.ok()).toBeTruthy();
 
   // Save the auth state
-  await request.storageState({ path: '.auth/user.json' });
+  await request.storageState({ path: 'playwright/.auth/user.json' });
 });
 ```
 
@@ -1031,7 +1031,7 @@ await context.credentials.create(credential.rpId, { ...credential, signCount: 10
 
 **Tips:**
 - Alternative to Pattern B: `context.storageState({ path, credentials: true })` saves passkeys alongside cookies; restoring that state auto-installs the virtual authenticator.
-- Treat saved passkey JSON like a saved `storageState` — it contains a private key, so keep it out of version control (`.gitignore` the `.auth/` directory).
+- Treat saved passkey JSON like a saved `storageState` — it contains a private key, so keep it out of version control (`.gitignore` the `playwright/.auth/` directory).
 - Combine with a setup project (see Recipe 1) so passkey enrollment happens once per run, not per test.
 - Test the fallback path too: what happens when the user cancels the ceremony or has no passkey.
 
@@ -1040,10 +1040,10 @@ await context.credentials.create(credential.rpId, { ...credential, signCount: 10
 ```typescript
 test('two users interact simultaneously', async ({ browser }) => {
   const adminContext = await browser.newContext({
-    storageState: '.auth/admin.json',
+    storageState: 'playwright/.auth/admin.json',
   });
   const userContext = await browser.newContext({
-    storageState: '.auth/viewer.json',
+    storageState: 'playwright/.auth/viewer.json',
   });
 
   const adminPage = await adminContext.newPage();

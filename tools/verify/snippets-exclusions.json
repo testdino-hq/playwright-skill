@@ -131,7 +131,7 @@
     "category": "defect",
     "reason": "F-74: untyped base.extend"
   },
-  "core/authentication.md#71db66626cad": {
+  "core/authentication.md#c296bf9ddd3f": {
     "category": "fragment",
     "reason": "config excerpt (projects key only)"
   },
