@@ -277,8 +277,8 @@ test('options page saves preferences', async ({ page, extensionId }) => {
 |---|---|---|
 | Test popup UI | Navigate to `chrome-extension://<id>/popup.html` | Direct access without needing to click the extension icon |
 | Test content script effects | Load a real or test page, assert injected elements | Content scripts run automatically on matching URLs |
-| Test background logic | Trigger via popup/content script, verify side effects | Cannot directly call service worker functions from Playwright |
-| Test extension storage | Use popup to set values, reload, verify persistence | `chrome.storage` is only accessible from extension pages |
+| Test background logic | `serviceWorker.evaluate()` to call its functions, or trigger via popup/content script | `evaluate()` runs in the extension's service worker, with `chrome.*` APIs available |
+| Test extension storage | Use popup to set values, reload, verify persistence; read it with `serviceWorker.evaluate()` | `chrome.storage` is only accessible from extension contexts (pages and the service worker) |
 | Test options page | Navigate to `chrome-extension://<id>/options.html` | Same approach as popup testing |
 | Test cross-page behavior | Open multiple pages in the same context | Persistent context shares extension state across tabs |
 | Run in CI (headless) | `channel: 'chromium'` | The bundled Chromium's headless mode supports extensions |

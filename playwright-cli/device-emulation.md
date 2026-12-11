@@ -84,16 +84,25 @@ For accurate device testing, you need more than just viewport — device scale f
 
 ### Config File Approach
 
+Context options go under `browser.contextOptions`. Keys at the top level of the file are ignored without an error.
+
 Create a config file for a specific device:
 
 **`iphone14.json`**
 ```json
 {
-  "viewport": { "width": 390, "height": 844 },
-  "deviceScaleFactor": 3,
-  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1",
-  "isMobile": true,
-  "hasTouch": true
+  "browser": {
+    "contextOptions": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 3,
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1",
+      "isMobile": true,
+      "hasTouch": true
+    }
+  }
 }
 ```
 
@@ -104,22 +113,36 @@ playwright-cli open https://example.com --config=iphone14.json
 **`pixel7.json`**
 ```json
 {
-  "viewport": { "width": 412, "height": 915 },
-  "deviceScaleFactor": 2.625,
-  "userAgent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
-  "isMobile": true,
-  "hasTouch": true
+  "browser": {
+    "contextOptions": {
+      "viewport": {
+        "width": 412,
+        "height": 915
+      },
+      "deviceScaleFactor": 2.625,
+      "userAgent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
+      "isMobile": true,
+      "hasTouch": true
+    }
+  }
 }
 ```
 
 **`ipad-pro.json`**
 ```json
 {
-  "viewport": { "width": 834, "height": 1194 },
-  "deviceScaleFactor": 2,
-  "userAgent": "Mozilla/5.0 (iPad; CPU OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1",
-  "isMobile": true,
-  "hasTouch": true
+  "browser": {
+    "contextOptions": {
+      "viewport": {
+        "width": 834,
+        "height": 1194
+      },
+      "deviceScaleFactor": 2,
+      "userAgent": "Mozilla/5.0 (iPad; CPU OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1",
+      "isMobile": true,
+      "hasTouch": true
+    }
+  }
 }
 ```
 
@@ -216,8 +239,17 @@ Set geolocation when opening the browser:
 **`geo-nyc.json`**
 ```json
 {
-  "geolocation": { "latitude": 40.7128, "longitude": -74.0060 },
-  "permissions": ["geolocation"]
+  "browser": {
+    "contextOptions": {
+      "geolocation": {
+        "latitude": 40.7128,
+        "longitude": -74.006
+      },
+      "permissions": [
+        "geolocation"
+      ]
+    }
+  }
 }
 ```
 
@@ -234,16 +266,24 @@ Test internationalization by changing the browser's locale and timezone.
 **`locale-de.json`**
 ```json
 {
-  "locale": "de-DE",
-  "timezoneId": "Europe/Berlin"
+  "browser": {
+    "contextOptions": {
+      "locale": "de-DE",
+      "timezoneId": "Europe/Berlin"
+    }
+  }
 }
 ```
 
 **`locale-ja.json`**
 ```json
 {
-  "locale": "ja-JP",
-  "timezoneId": "Asia/Tokyo"
+  "browser": {
+    "contextOptions": {
+      "locale": "ja-JP",
+      "timezoneId": "Asia/Tokyo"
+    }
+  }
 }
 ```
 
@@ -369,7 +409,7 @@ Available permissions: `geolocation`, `notifications`, `camera`, `microphone`, `
 
 ## Network Condition Emulation
 
-Simulate slow networks to test loading states and performance. For plain offline mode, `playwright-cli network-state-set offline` (and `online`) is simpler:
+Simulate slow networks to test loading states and performance. For plain offline mode, `playwright-cli network-state-set offline` (and `online`) is simpler. The throttling examples below use a CDP session, so they work only in Chromium-based browsers:
 
 ```bash
 # Simulate slow 3G

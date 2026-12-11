@@ -38,16 +38,18 @@
 # Playwright Skill Guides
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Playwright](https://img.shields.io/badge/Playwright-1.65%2B-2EAD33.svg)](https://playwright.dev)
+[![Playwright](https://img.shields.io/badge/Playwright-1.66%2B-2EAD33.svg)](https://playwright.dev)
 [![Guides](https://img.shields.io/badge/guides-79-blue.svg)](SKILL.md)
 
 Production-tested Playwright guides for E2E, API, component, visual, accessibility, and security testing, plus CI/CD, CLI automation, trace-report debugging, page objects, and migration. **79 guides** with TypeScript examples throughout and JavaScript in most core guides.
 
 These are [Agent Skills](https://docs.claude.com/en/docs/claude-code/skills) — Markdown guides an AI coding agent loads on demand. Install them with the `skills` CLI and your agent pulls the right guide when you ask it to write, debug, or scale Playwright tests. [SKILL.md](SKILL.md) is the canonical index the agent reads, including the Golden Rules and architecture-decision guides.
 
-Playwright 1.65 coverage: the built-in `-exclusive-` test lock, the `failures` reporter and `onlyFailures` for html/json/junit reports, running the test runner under Bun (`bunx --bun playwright test`), `testRun.mode()` for quarantining serial groups, `cdpSession.send()` timeouts, `test.skip('reason')`, and `PLAYWRIGHT_TRANSFORM_CACHE_DIR`; playwright-cli isolated contexts for two signed-in users in one session, `--all` for console and requests, `find --max-results`, scoped `cookie-delete`, `redactUrlParams`, `locateOnlyVisible`, and named extension sessions. Breaking changes flagged where they bite: page-object field initializers under `useDefineForClassFields`, actions waiting for non-inert elements, sharded runs failing with "No tests found", RFC 6265 cookie matching, `params` appended to the URL query, proxy credentials no longer sent to websites, unrendered text dropped from aria snapshots, stylesheet imports in tests, and Node.js 20 support ending.
+Playwright 1.66 coverage: conditional `retries` rules and `retryStrategy: 'deferred'`, project-specific `webServer`, `locateOnlyVisible` in test options. Breaking changes flagged: awaited async `locator.waitForFunction()` predicates, `[required]` and `<option>` labels in aria snapshots, relative link URLs in AI-mode snapshots, and the RFC 6265 default path for cookies added with `url`.
 
-From 1.63: test `lock` for serializing contention on a shared resource, `locator.visible()` replacing the `:visible` pseudo-class, aria and screen snapshots in traces (`snapshots: { dom, aria, screen }`), `--add-reporter` for appending rather than replacing reporters, the `perfetto` reporter, typed `request.get<User>()`, and `ariaSnapshotJSON()`. From 1.62: `reporter.preprocess()` for selecting tests before execution, `retryStrategy: 'isolated'`, WebP screenshots with a `quality` parameter, `AbortSignal` on actions and assertions, `locator.waitForFunction()`, `apiResponse.timing()`, and the stories-and-galleries component testing model that replaces the deprecated experimental CT packages. A dedicated [dynamic-test-selection.md](core/dynamic-test-selection.md) guide covers driving quarantine from an external flakiness API.
+From 1.65: the built-in `-exclusive-` test lock, the `failures` reporter and `onlyFailures` for html/json/junit reports, running the test runner under Bun (`bunx --bun playwright test`), `testRun.mode()` for quarantining serial groups, `cdpSession.send()` timeouts, `test.skip('reason')`, and `PLAYWRIGHT_TRANSFORM_CACHE_DIR`; playwright-cli isolated contexts for two signed-in users in one session, `--all` for console and requests, `find --max-results`, scoped `cookie-delete`, `redactUrlParams`, `locateOnlyVisible`, and named extension sessions. Breaking changes flagged where they bite: page-object field initializers under `useDefineForClassFields`, actions waiting for non-inert elements, sharded runs failing with "No tests found" when no shard has a matching test, RFC 6265 cookie matching, `params` appended to the URL query, proxy credentials no longer sent to websites, unrendered text dropped from aria snapshots, stylesheet imports in tests, and Node.js 20 support ending.
+
+From 1.63: test `lock` for serializing contention on a shared resource, `locator.visible()` replacing the `:visible` pseudo-class, aria and screen snapshots in traces (`snapshots: { dom, aria, screen }`), `--add-reporter` for appending rather than replacing reporters, the `perfetto` reporter, typed `request.get<User>()`, and `ariaSnapshotJSON()`. From 1.62: `reporter.preprocess()` for selecting tests before execution, `retryStrategy: 'isolated'`, WebP screenshots (lossless `.webp` baselines; `quality` applies to `page.screenshot()` and `locator.screenshot()`), `AbortSignal` on actions and assertions, `locator.waitForFunction()`, `apiResponse.timing()`, and the stories-and-galleries component testing model (the experimental CT packages stopped receiving updates in 1.63). A dedicated [dynamic-test-selection.md](core/dynamic-test-selection.md) guide covers driving quarantine from an external flakiness API.
 
 ## Install
 
@@ -57,7 +59,9 @@ Add every skill pack to your project:
 npx skills add testdino-hq/playwright-skill
 ```
 
-Or add individual packs:
+This installs one skill, `playwright-skill`, which contains every pack and the [SKILL.md](SKILL.md) index.
+
+Or add individual packs. Each installs as its own skill (`playwright-core`, `playwright-ci`, and so on):
 
 ```bash
 npx skills add testdino-hq/playwright-skill/core
@@ -68,6 +72,8 @@ npx skills add testdino-hq/playwright-skill/pom
 npx skills add testdino-hq/playwright-skill/migration
 npx skills add testdino-hq/playwright-skill/playwright-cli
 ```
+
+Use one or the other. `playwright-skill` already includes every pack, so installing both loads overlapping guidance. If the first command gave you seven separate packs (installs from 12 October 2026 until this fix), `npx skills update` keeps them current; reinstalling is not required.
 
 > 🎬 Watch the installation guide
 [![Watch the installation guide](https://img.youtube.com/vi/8dRCJZ_we0s/maxresdefault.jpg)](https://www.youtube.com/watch?v=8dRCJZ_we0s)
@@ -92,7 +98,7 @@ The patterns every guide assumes (full list with rationale in [SKILL.md](SKILL.m
 2. **Never `page.waitForTimeout()`** — use web-first assertions or `page.waitForURL()`
 3. **Isolate every test** — no shared state, no order dependencies
 4. **`baseURL` in config** — zero hardcoded URLs in tests
-5. **Mock external services only** — never mock your own app
+5. **Prefer mocking third-party services** — mock your own API only to force hard-to-reproduce states
 
 ## Core Skills
 

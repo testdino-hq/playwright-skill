@@ -174,13 +174,14 @@ test('good: accessible locators', async ({ page }) => {
 });
 ```
 
-**Locator priority** (most resilient to least):
+**Locator priority** (most resilient to least, same order as [locators.md](locators.md)):
 1. `getByRole()` -- accessible role + name
 2. `getByLabel()` -- form fields by label text
-3. `getByPlaceholder()` -- inputs by placeholder
-4. `getByText()` -- visible text content
-5. `getByTestId()` -- stable `data-testid` attribute
-6. CSS/XPath selectors -- last resort only
+3. `getByText()` -- visible text content
+4. `getByPlaceholder()` -- inputs by placeholder
+5. `getByAltText()` / `getByTitle()` -- images and title attributes
+6. `getByTestId()` -- stable `data-testid` attribute
+7. CSS/XPath selectors -- last resort only
 
 ---
 
@@ -600,7 +601,7 @@ test('good: toHaveText assertion', async ({ page }) => {
 
 **Why it happens**: Developers mock every API call for speed and stability, including their own backend. The mocks become stale as the real API evolves.
 
-**Fix**: Only mock external third-party services. Test your own API for real. Use `webServer` to run your backend during tests.
+**Fix**: Mock third-party services. Test your own API for real in core flows, and mock it only to force error, empty or slow states. Use `webServer` to run your backend during tests.
 
 **TypeScript**
 ```typescript
@@ -618,10 +619,10 @@ test('bad: mocks own API', async ({ page }) => {
   await expect(page.getByText('Test User')).toBeVisible(); // Passes even if API is broken
 });
 
-// GOOD — mock only external services, test your own API for real
+// GOOD — mock third-party services, test your own API for real
 test('good: real API, mocked externals', async ({ page }) => {
   // Block third-party analytics and ads
-  await page.route(/google-analytics|intercom|segment/, (route) => route.abort());
+  await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) => route.abort());
 
   // Stub a flaky external payment provider
   await page.route('**/api.stripe.com/**', (route) =>
@@ -641,9 +642,9 @@ test('good: real API, mocked externals', async ({ page }) => {
 ```javascript
 const { test, expect } = require('@playwright/test');
 
-// GOOD — mock only external services
+// GOOD — mock third-party services, test your own API for real
 test('good: real API, mocked externals', async ({ page }) => {
-  await page.route(/google-analytics|intercom|segment/, (route) => route.abort());
+  await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) => route.abort());
 
   await page.route('**/api.stripe.com/**', (route) =>
     route.fulfill({
@@ -681,7 +682,7 @@ test('viewer can view users', async ({ page }) => { /* ... */ });
 
 // GOOD — grouped by role, scoped configuration
 test.describe('admin users', () => {
-  test.use({ storageState: '.auth/admin.json' });
+  test.use({ storageState: 'playwright/.auth/admin.json' });
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/admin/users');
@@ -698,7 +699,7 @@ test.describe('admin users', () => {
 });
 
 test.describe('viewer users', () => {
-  test.use({ storageState: '.auth/viewer.json' });
+  test.use({ storageState: 'playwright/.auth/viewer.json' });
 
   test('can view user list', async ({ page }) => {
     await page.goto('/admin/users');
@@ -717,7 +718,7 @@ test.describe('viewer users', () => {
 const { test, expect } = require('@playwright/test');
 
 test.describe('admin users', () => {
-  test.use({ storageState: '.auth/admin.json' });
+  test.use({ storageState: 'playwright/.auth/admin.json' });
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/admin/users');
@@ -1213,16 +1214,14 @@ test('bad: try/catch around assertion', async ({ page }) => {
   await expect(page.getByRole('heading')).toHaveText('Dashboard');
 });
 
-// GOOD — check count to determine if element exists, no try/catch needed
-test('good: conditional without try/catch', async ({ page }) => {
-  await page.goto('/dashboard');
-
-  // If an alert banner is present, dismiss it
-  const alertCount = await page.getByRole('alert').count();
-  if (alertCount > 0) {
+// GOOD — dismiss the alert whenever it appears, no try/catch or count() check
+// (count() checks once and doesn't wait, so an alert that shows up later is missed).
+// If the alert always appears, dismiss it as a normal step instead.
+test('good: handle an alert that may or may not appear', async ({ page }) => {
+  await page.addLocatorHandler(page.getByRole('alert'), async () => {
     await page.getByRole('button', { name: 'Dismiss' }).click();
-    await expect(page.getByRole('alert')).not.toBeVisible();
-  }
+  });
+  await page.goto('/dashboard');
 
   await expect(page.getByRole('heading')).toHaveText('Dashboard');
 });
@@ -1254,15 +1253,12 @@ test('good: assert absence directly', async ({ page }) => {
 ```javascript
 const { test, expect } = require('@playwright/test');
 
-// GOOD — conditional without try/catch
-test('good: conditional without try/catch', async ({ page }) => {
-  await page.goto('/dashboard');
-
-  const alertCount = await page.getByRole('alert').count();
-  if (alertCount > 0) {
+// GOOD — dismiss the alert whenever it appears
+test('good: handle an alert that may or may not appear', async ({ page }) => {
+  await page.addLocatorHandler(page.getByRole('alert'), async () => {
     await page.getByRole('button', { name: 'Dismiss' }).click();
-    await expect(page.getByRole('alert')).not.toBeVisible();
-  }
+  });
+  await page.goto('/dashboard');
 
   await expect(page.getByRole('heading')).toHaveText('Dashboard');
 });
@@ -1296,7 +1292,7 @@ test('good: soft assertions for nice-to-have checks', async ({ page }) => {
 | 8 | Navigation not handled | Add `page.waitForURL()` after form submissions |
 | 9 | No `webServer` in CI | Add `webServer` config with `reuseExistingServer: !process.env.CI` |
 | 10 | `innerHTML` / `textContent` | Use `expect(locator).toHaveText()` |
-| 11 | Over-mocking own API | Mock only external services |
+| 11 | Over-mocking own API | Mock third-party services; mock your own API only to force error, empty or slow states |
 | 12 | No `test.describe` | Group related tests, scope `beforeEach` and `test.use()` |
 | 13 | `beforeAll` for per-test setup | Use `beforeEach` or test-scoped fixtures |
 | 14 | Module-level test data variables | Create data inside each test or via fixtures |

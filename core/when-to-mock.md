@@ -5,13 +5,14 @@
 
 ## Quick Answer
 
-**Mock at the boundary, test your stack end-to-end.** Mock third-party services you do not own (Stripe, SendGrid, OAuth providers, analytics). Never mock your own frontend-to-backend communication. Your tests should prove that YOUR code works, not that third-party APIs are up.
+**Mock at the boundary, test your stack end-to-end.** Mock third-party services you do not own (Stripe, SendGrid, OAuth providers, analytics). Keep your own frontend-to-backend traffic real for core flows; mock it only to force states that are hard to reproduce (server errors, empty lists, slow responses). Your tests should prove that YOUR code works, not that third-party APIs are up.
 
 ## Decision Flowchart
 
 ```
 Is this service part of YOUR codebase (your API, your backend)?
-├── YES → Do NOT mock. Test the real integration.
+├── YES → Test the real integration for core flows.
+│   ├── Need an error, empty or slow state? → Mock it for that test only.
 │   ├── Is it slow? → Optimize the service, not the test.
 │   └── Is it flaky? → Fix the service. Flaky infra is a bug.
 └── NO → It's a third-party service.
@@ -31,7 +32,7 @@ Is this service part of YOUR codebase (your API, your backend)?
 
 | Scenario | Mock? | Why | Strategy |
 |---|---|---|---|
-| Your own REST/GraphQL API | Never | This IS the integration you are testing | Hit real API against staging or local dev |
+| Your own REST/GraphQL API | Only for hard-to-reproduce states | This IS the integration you are testing | Hit the real API for core flows; mock it only to force error, empty or slow states |
 | Your database (through your API) | Never | Data round-trips are the whole point of E2E | Seed via API or fixtures, never mock DB |
 | Authentication (your auth system) | Mostly no | Auth bugs are critical; test the real flow | Use `storageState` to skip login in most tests, but keep a few real login tests |
 | Stripe / payment gateway | Always | Costs money, rate-limited, flaky in CI | `route.fulfill()` with expected responses |
@@ -345,7 +346,8 @@ import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   // Block analytics and tracking — they slow tests and add no coverage
-  await page.route('**/{google-analytics,segment,hotjar,intercom}.{com,io}/**', (route) => {
+  // Match the hostname: a glob misses subdomains, and a regex on the full URL also hits query strings
+  await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) => {
     route.abort();
   });
 
@@ -364,7 +366,7 @@ test('page loads fast without third-party scripts', async ({ page }) => {
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**/{google-analytics,segment,hotjar,intercom}.{com,io}/**', (route) => {
+  await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) => {
     route.abort();
   });
 });
@@ -584,7 +586,7 @@ export const test = base.extend<MockOptions>({
     }
 
     if (mockAnalytics) {
-      await page.route('**/{segment,google-analytics,mixpanel}.**/**', (route) => {
+      await page.route((url) => /(^|\.)(segment|google-analytics|googletagmanager|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) => {
         route.abort();
       });
     }
@@ -652,7 +654,7 @@ const test = base.extend({
     }
 
     if (mockAnalytics) {
-      await page.route('**/{segment,google-analytics,mixpanel}.**/**', (route) => {
+      await page.route((url) => /(^|\.)(segment|google-analytics|googletagmanager|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) => {
         route.abort();
       });
     }
@@ -808,14 +810,14 @@ test.describe('mock contract validation', () => {
 
 | Don't Do This | Problem | Do This Instead |
 |---|---|---|
-| Mock your own API (`page.route('**/api/users', ...)` when you own the `/api/users` endpoint) | You are testing a fiction. Your frontend and backend may be completely incompatible. | Hit your real API. Mock only third-party services behind your API. |
-| Mock everything for speed | Tests pass, app breaks. You have zero integration coverage. | Mock only external boundaries. Optimize your own services for test speed. |
+| Mock your own API in core-flow tests (`page.route('**/api/users', ...)` when you own the `/api/users` endpoint) | You are testing a fiction. Your frontend and backend may be completely incompatible. | Hit your real API for core flows. Mock your own API only to force error, empty or slow states. |
+| Mock everything for speed | Tests pass, app breaks. You have zero integration coverage. | Mock third-party services, and your own API only to force error, empty or slow states. Optimize your own services for test speed. |
 | Never mock anything | Tests are slow, flaky, and fail when Stripe has an outage. You test third-party uptime, not your code. | Mock third-party services. Your CI should not depend on someone else's infrastructure. |
 | Use outdated mocks that do not match the real API | Mock returns `{ status: "ok" }` but real API returns `{ status: "success", data: {...} }`. Tests pass, production breaks. | Run contract validation tests periodically. Re-record HAR files monthly. |
 | Mock at the wrong layer (intercepting your own frontend HTTP client) | Bypasses request/response serialization, headers, error handling. | Mock at the network level with `page.route()`. This tests your full HTTP client code. |
 | Copy-paste mock responses across dozens of test files | One API change requires updating 40 files. Mocks diverge. | Centralize mocks in fixtures or helper files. Single source of truth. |
 | Mock with `page.evaluate()` to stub `fetch`/`XMLHttpRequest` | Fragile, does not survive navigation, misses service workers. | Use `page.route()` which intercepts at the network layer. |
-| Block all network requests and whitelist | Extremely brittle. Every new API endpoint requires a whitelist update. Tests break on any backend change. | Allow all traffic by default. Selectively mock only the third-party services you need to. |
+| Block all network requests and whitelist | Extremely brittle. Every new API endpoint requires a whitelist update. Tests break on any backend change. | Allow all traffic by default. Mock the third-party services you need to, and your own API only to force error, empty or slow states. |
 
 ## Related
 

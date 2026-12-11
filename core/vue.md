@@ -794,7 +794,10 @@ test.describe('transitions', () => {
   });
 
   test('disable animations for faster, more reliable tests', async ({ page }) => {
-    // Disable all CSS animations and transitions for deterministic testing
+    await page.goto('/todo');
+
+    // Disable CSS animations and transitions. Add the tag after goto: a navigation discards it.
+    // (toHaveScreenshot already disables animations by default.)
     await page.addStyleTag({
       content: `
         *, *::before, *::after {
@@ -805,8 +808,6 @@ test.describe('transitions', () => {
         }
       `,
     });
-
-    await page.goto('/todo');
 
     await page.getByRole('textbox', { name: 'New task' }).fill('Instant task');
     await page.getByRole('button', { name: 'Add' }).click();
@@ -847,6 +848,9 @@ test.describe('transitions', () => {
   });
 
   test('disable animations for faster, more reliable tests', async ({ page }) => {
+    await page.goto('/todo');
+
+    // Add after goto: a navigation discards the style tag.
     await page.addStyleTag({
       content: `
         *, *::before, *::after {
@@ -857,8 +861,6 @@ test.describe('transitions', () => {
         }
       `,
     });
-
-    await page.goto('/todo');
 
     await page.getByRole('textbox', { name: 'New task' }).fill('Instant task');
     await page.getByRole('button', { name: 'Add' }).click();
