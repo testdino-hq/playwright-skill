@@ -319,14 +319,17 @@ test('edit form preserves data when navigating away and back', async ({ page }) 
   await page.getByLabel('Product name').clear();
   await page.getByLabel('Product name').fill('Modified Name');
 
-  // Try navigating away
-  await page.getByRole('link', { name: 'Dashboard' }).click();
-
-  // Expect unsaved changes warning
+  // Listen before navigating away; a dialog with no listener is auto-dismissed unseen.
+  // Browsers ignore custom beforeunload text, so dialog.message() is empty: assert the type.
+  const dialogTypes: string[] = [];
   page.on('dialog', async (dialog) => {
-    expect(dialog.message()).toContain('unsaved changes');
+    dialogTypes.push(dialog.type());
     await dialog.dismiss(); // Stay on page
   });
+
+  // Try navigating away
+  await page.getByRole('link', { name: 'Dashboard' }).click();
+  await expect.poll(() => dialogTypes).toEqual(['beforeunload']);
 
   // Verify data is still there after dismissing navigation
   await expect(page.getByLabel('Product name')).toHaveValue('Modified Name');

@@ -249,7 +249,10 @@ playwright-cli run-code "async page => {
 
 ```bash
 playwright-cli run-code "async page => {
-  const response = await page.waitForResponse('**/api/users');
+  // Start waiting, then trigger the request (here: a reload); an earlier response is not replayed
+  const responsePromise = page.waitForResponse('**/api/users');
+  await page.reload();
+  const response = await responsePromise;
   return {
     status: response.status(),
     statusText: response.statusText(),

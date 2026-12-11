@@ -572,10 +572,9 @@ test('auto-complete with API-driven suggestions', async ({ page }) => {
   await page.goto('/address-form');
 
   const addressField = page.getByLabel('Address');
-  await addressField.pressSequentially('123 Ma', { delay: 50 });
-
-  // Wait for the API-driven suggestion list
+  // Start waiting for the suggestion request before typing triggers it
   const responsePromise = page.waitForResponse('**/api/address-suggest*');
+  await addressField.pressSequentially('123 Ma', { delay: 50 });
   await responsePromise;
 
   await page.getByRole('option', { name: /123 Main St/ }).click();
@@ -623,9 +622,8 @@ test('auto-complete with API-driven suggestions', async ({ page }) => {
   await page.goto('/address-form');
 
   const addressField = page.getByLabel('Address');
-  await addressField.pressSequentially('123 Ma', { delay: 50 });
-
   const responsePromise = page.waitForResponse('**/api/address-suggest*');
+  await addressField.pressSequentially('123 Ma', { delay: 50 });
   await responsePromise;
 
   await page.getByRole('option', { name: /123 Main St/ }).click();

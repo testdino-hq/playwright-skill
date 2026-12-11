@@ -203,10 +203,9 @@ test('3D Secure verification popup', async ({ page }) => {
   await page.getByLabel('Card number').fill('4000000000003220'); // 3DS test card
   await page.getByLabel('Expiry').fill('12/28');
   await page.getByLabel('CVC').fill('123');
-  await page.getByRole('button', { name: 'Pay' }).click();
-
-  // 3DS challenge opens in popup or iframe -- handle both
+  // 3DS challenge opens in popup or iframe -- handle both. Start waiting before the click.
   const popupPromise = page.waitForEvent('popup', { timeout: 5000 }).catch(() => null);
+  await page.getByRole('button', { name: 'Pay' }).click();
   const popup = await popupPromise;
 
   if (popup) {

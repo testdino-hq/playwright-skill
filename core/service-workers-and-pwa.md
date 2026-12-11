@@ -15,8 +15,8 @@ const context = await chromium.launchPersistentContext(userDataDir, {
 await context.setOffline(true);   // Go offline
 await context.setOffline(false);  // Come back online
 
-// Wait for service worker to register
-const sw = await context.waitForEvent('serviceworker');
+// Get the service worker; wait only if it hasn't registered yet
+const sw = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
 console.log('SW URL:', sw.url());
 ```
 

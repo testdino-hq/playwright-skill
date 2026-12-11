@@ -64,10 +64,10 @@ playwright-cli run-code "async page => {
 
   // Fill a form in the popup
   await popup.fill('input[name=email]', 'user@example.com');
+  // Start waiting for close before the click that closes the popup
+  const closed = popup.waitForEvent('close');
   await popup.click('button:text(\"Save\")');
-
-  // Wait for popup to close
-  await popup.waitForEvent('close');
+  await closed;
   return 'Popup handled';
 }"
 ```
@@ -88,10 +88,11 @@ playwright-cli run-code "async page => {
   await popup.click('#identifierNext');
   await popup.waitForSelector('input[type=password]', { state: 'visible' });
   await popup.fill('input[type=password]', 'password');
+  const closed = popup.waitForEvent('close'); // before the click that closes it
   await popup.click('#passwordNext');
 
   // Popup closes after auth, main page redirects
-  await popup.waitForEvent('close');
+  await closed;
   await page.waitForURL('**/dashboard');
 
   return 'OAuth login complete: ' + page.url();

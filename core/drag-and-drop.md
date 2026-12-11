@@ -177,12 +177,12 @@ test('reorder persists after page reload', async ({ page }) => {
   const taskC = list.getByRole('listitem').filter({ hasText: 'Task C' });
   const taskA = list.getByRole('listitem').filter({ hasText: 'Task A' });
 
-  await taskC.dragTo(taskA);
-
-  // Wait for the save API call to complete
-  await page.waitForResponse((response) =>
+  // Start waiting for the save call before the drag that triggers it
+  const savePromise = page.waitForResponse((response) =>
     response.url().includes('/api/tasks/reorder') && response.status() === 200
   );
+  await taskC.dragTo(taskA);
+  await savePromise;
 
   // Reload and verify persistence
   await page.reload();

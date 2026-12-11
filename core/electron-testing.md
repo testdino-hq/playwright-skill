@@ -461,11 +461,10 @@ test('tray icon is created on app launch', async ({ electronApp }) => {
 import { test, expect } from './fixtures';
 
 test('open and interact with preferences window', async ({ electronApp, window }) => {
-  // Click the menu item or button that opens the preferences window
+  // Start waiting for the new window, then click the item that opens it
+  const windowPromise = electronApp.waitForEvent('window');
   await window.getByRole('menuitem', { name: 'Preferences' }).click();
-
-  // Wait for the new window to appear
-  const prefsWindow = await electronApp.waitForEvent('window');
+  const prefsWindow = await windowPromise;
   await prefsWindow.waitForLoadState('domcontentloaded');
 
   // Interact with the preferences window
@@ -498,9 +497,9 @@ test('get all open windows', async ({ electronApp, window }) => {
 const { test, expect } = require('./fixtures');
 
 test('open and interact with preferences window', async ({ electronApp, window }) => {
+  const windowPromise = electronApp.waitForEvent('window');
   await window.getByRole('menuitem', { name: 'Preferences' }).click();
-
-  const prefsWindow = await electronApp.waitForEvent('window');
+  const prefsWindow = await windowPromise;
   await prefsWindow.waitForLoadState('domcontentloaded');
 
   await prefsWindow.getByLabel('Theme').selectOption('dark');

@@ -354,7 +354,10 @@ playwright-cli run-code "async page => {
 
 ```bash
 playwright-cli run-code "async page => {
-  const ws = await page.waitForEvent('websocket');
+  // The page may already be connected: start waiting, then reload to open a new socket
+  const wsPromise = page.waitForEvent('websocket');
+  await page.reload();
+  const ws = await wsPromise;
   ws.on('framereceived', event => {
     console.log('WS received:', event.payload);
   });

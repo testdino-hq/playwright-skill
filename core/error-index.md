@@ -63,10 +63,12 @@ await popup.getByRole('button', { name: 'Confirm' }).click();
 console.log(await page.getByRole('button', { name: 'Submit' }).count());
 // If 0, the element is not in the DOM — check your selector or page state
 
-// Correct approach: wait for the data to load first
-await page.waitForResponse(resp =>
+// Correct approach: start waiting for the data before the navigation that loads it
+const dataPromise = page.waitForResponse(resp =>
   resp.url().includes('/api/data') && resp.status() === 200
 );
+await page.goto('/form');
+await dataPromise;
 await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible();
 ```
 
@@ -74,9 +76,11 @@ await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible();
 // JavaScript — same approach
 console.log(await page.getByRole('button', { name: 'Submit' }).count());
 
-await page.waitForResponse(resp =>
+const dataPromise = page.waitForResponse(resp =>
   resp.url().includes('/api/data') && resp.status() === 200
 );
+await page.goto('/form');
+await dataPromise;
 await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible();
 ```
 
@@ -1560,8 +1564,9 @@ await page.getByRole('main').screenshot({ path: 'main-content.png' });
 // TypeScript
 
 // Ensure the data loads before asserting
+const usersPromise = page.waitForResponse(resp => resp.url().includes('/api/users'));
 await page.goto('/users');
-await page.waitForResponse(resp => resp.url().includes('/api/users'));
+await usersPromise;
 await expect(page.getByRole('table')).toBeAttached();
 
 // For lazy-loaded content, wait longer or trigger the load
@@ -1572,8 +1577,9 @@ await expect(page.getByTestId('advanced-panel')).toBeAttached({ timeout: 10_000 
 ```javascript
 // JavaScript
 
+const usersPromise = page.waitForResponse(resp => resp.url().includes('/api/users'));
 await page.goto('/users');
-await page.waitForResponse(resp => resp.url().includes('/api/users'));
+await usersPromise;
 await expect(page.getByRole('table')).toBeAttached();
 
 await page.getByRole('tab', { name: 'Advanced' }).click();

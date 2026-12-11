@@ -291,10 +291,6 @@
     "category": "defect",
     "reason": "F-73: JSX in a .ct.ts file"
   },
-  "core/service-workers-and-pwa.md#6d8b1cb9106c": {
-    "category": "fragment",
-    "reason": "quick-reference excerpt; userDataDir is the reader's"
-  },
   "core/service-workers-and-pwa.md#b4224fd51c98": {
     "category": "defect",
     "reason": "F-72: swContext used with test from @playwright/test"
@@ -442,5 +438,9 @@
   "core/flaky-tests.md#57ddf769f3e6": {
     "category": "intentional-bad",
     "reason": "BAD/GOOD pair"
+  },
+  "core/service-workers-and-pwa.md#06b61a01421e": {
+    "category": "fragment",
+    "reason": "quick-reference excerpt; userDataDir is the reader's"
   }
 }

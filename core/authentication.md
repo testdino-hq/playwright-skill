@@ -1347,7 +1347,9 @@ Need to test the login page itself?
 - Add error handling to global setup with a meaningful error message:
 
 ```typescript
-const response = await page.waitForResponse('**/api/auth/**');
+const responsePromise = page.waitForResponse('**/api/auth/**'); // before the click
+await page.getByRole('button', { name: 'Sign in' }).click();
+const response = await responsePromise;
 if (!response.ok()) {
   throw new Error(`Login failed in global setup: ${response.status()} ${await response.text()}`);
 }
