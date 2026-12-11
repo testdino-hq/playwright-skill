@@ -1028,8 +1028,12 @@ describeBreakpoints('product grid', (bp) => {
 // tests/orientation.spec.ts
 import { test, expect, devices } from '@playwright/test';
 
+// Device presets include defaultBrowserType, which only a project or a top-level test.use()
+// may set. Inside a describe, drop it and keep the project's browser.
+const { defaultBrowserType, ...iPadPro11 } = devices['iPad Pro 11'];
+
 test.describe('iPad orientation changes', () => {
-  test.use({ ...devices['iPad Pro 11'] });
+  test.use(iPadPro11);
 
   test('dashboard adjusts layout in landscape', async ({ page }) => {
     // Start in portrait (834x1194 -- default for iPad Pro 11)
@@ -1061,16 +1065,6 @@ test.describe('iPad orientation changes', () => {
   });
 });
 
-test.describe('iPhone orientation changes', () => {
-  test('portrait mode', () => {
-    test.use({ ...devices['iPhone 14'] }); // 390x844
-  });
-
-  test('landscape mode', () => {
-    test.use({ ...devices['iPhone 14 landscape'] }); // 844x390
-  });
-});
-
 // Test both orientations with a loop
 const orientations = [
   { name: 'portrait', device: devices['iPad Pro 11'] },
@@ -1079,7 +1073,8 @@ const orientations = [
 
 for (const { name, device } of orientations) {
   test.describe(`form usability in ${name}`, () => {
-    test.use({ ...device });
+    const { defaultBrowserType, ...emulation } = device;
+    test.use(emulation);
 
     test('all form fields are visible without scrolling', async ({ page }) => {
       await page.goto('/contact');
@@ -1102,8 +1097,12 @@ for (const { name, device } of orientations) {
 // tests/orientation.spec.js
 const { test, expect, devices } = require('@playwright/test');
 
+// Device presets include defaultBrowserType, which only a project or a top-level test.use()
+// may set. Inside a describe, drop it and keep the project's browser.
+const { defaultBrowserType, ...iPadPro11 } = devices['iPad Pro 11'];
+
 test.describe('iPad orientation changes', () => {
-  test.use({ ...devices['iPad Pro 11'] });
+  test.use(iPadPro11);
 
   test('dashboard adjusts layout in landscape', async ({ page }) => {
     await page.goto('/dashboard');
@@ -1135,7 +1134,8 @@ const orientations = [
 
 for (const { name, device } of orientations) {
   test.describe(`form usability in ${name}`, () => {
-    test.use({ ...device });
+    const { defaultBrowserType, ...emulation } = device;
+    test.use(emulation);
 
     test('all form fields are visible without scrolling', async ({ page }) => {
       await page.goto('/contact');
@@ -1165,7 +1165,8 @@ Since 1.65, `cdpSession.send()` takes a third argument with `timeout` and `signa
 import { test, expect, devices } from '@playwright/test';
 
 test.describe('mobile on slow network', () => {
-  test.use({ ...devices['Pixel 7'] });
+  const { defaultBrowserType, ...pixel7 } = devices['Pixel 7']; // see the orientation example
+  test.use(pixel7);
 
   test('shows skeleton loader on slow 3G', async ({ page }) => {
     // Get the CDP session for network throttling (Chromium only)
@@ -1257,7 +1258,8 @@ test.describe('mobile on slow network', () => {
 const { test, expect, devices } = require('@playwright/test');
 
 test.describe('mobile on slow network', () => {
-  test.use({ ...devices['Pixel 7'] });
+  const { defaultBrowserType, ...pixel7 } = devices['Pixel 7']; // see the orientation example
+  test.use(pixel7);
 
   test('shows skeleton loader on slow 3G', async ({ page }) => {
     const cdpSession = await page.context().newCDPSession(page);
