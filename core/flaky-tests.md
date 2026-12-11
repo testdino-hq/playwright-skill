@@ -744,7 +744,7 @@ class QuarantineReporter {
 }
 ```
 
-`testRun` marks a test as `skip`, `exclude`, `fixed`, or `failing`. Prefer `failing` over `skip` for quarantine: the test still runs, red is expected, and the run fails when it unexpectedly passes — so a recovered test removes itself from the list instead of sitting there forever.
+`testRun` can `skip`, `fixme`, `fail` or `exclude` a test. Prefer `testRun.fail(test, reason)` over `skip` for quarantine: the test still runs, red is expected, and the run fails when it unexpectedly passes — so a recovered test removes itself from the list instead of sitting there forever.
 
 Driving this from an external flakiness API, matching on full title paths, and the exemption guard that stops auto-quarantine from silencing your most critical test are covered in [core/dynamic-test-selection.md](dynamic-test-selection.md).
 
