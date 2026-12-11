@@ -47,3 +47,21 @@ for (const [kind, vulnerable] of [['vulnerable', true], ['escaping', false]] as 
     expect(dialogs).toEqual([]);
   });
 }
+
+// Review finding on #30: the recipe only inspects its own sink. A page that escapes display-name
+// but renders the payload raw elsewhere via client-side innerHTML after load still passes it.
+// This documents the limitation the guide now states; it is not a fix.
+test('LIMITATION: recipe passes when the payload renders raw in another sink after load', async ({ page }) => {
+  const payload = '<img src=x onerror=alert("xss")>';
+  const dialogs: string[] = [];
+  page.on('dialog', (d) => { dialogs.push(d.message()); return d.dismiss(); });
+  await page.route('**/profile', (r) => r.fulfill({ contentType: 'text/html', body:
+    `<header id="h"></header><p data-testid="display-name">${escape(payload)}</p>
+     <script>setTimeout(() => { document.getElementById('h').innerHTML = ${JSON.stringify(payload)}; }, 300);</script>` }));
+  await page.goto('/profile');
+  const displayName = page.getByTestId('display-name');
+  await expect(displayName).toBeAttached();
+  await expect(displayName.locator('script, img, svg, iframe, object, embed, [onerror], [onload]')).toHaveCount(0);
+  expect(dialogs).toEqual([]); // passes: the vulnerable header hasn't rendered yet
+  await expect.poll(() => dialogs.length).toBe(1); // ...but it does fire moments later
+});

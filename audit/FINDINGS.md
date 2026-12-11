@@ -136,6 +136,9 @@ Columns:
   - It also asserted the message, which is empty for `beforeunload` (RUN).
 - **F-04:** fixed by dropping `defaultBrowserType` inside describes, keeping the file structure (RUN: viewport, touch and UA still applied).
 - **F-05:** the corrected recipe is verified against vulnerable, escaping and sanitizing pages: it fails on the first and passes on the other two (11/11 expected outcomes).
+- **Review of #30 (2026-12-11):**
+  - **F-05 limitation (`fa31eb1`):** a payload rendered raw in another sink by client-side code after load passes the recipe (RUN: `LIMITATION` test in `xss-recipe.spec.ts`). Widening the selectors can't fix this, because the check runs before the late render. The guide now scopes the claim to the sink it inspects.
+  - **F-02 miss (`fa31eb1`):** `core/error-and-edge-cases.md:1127` attached the debug `page.on('request')` logger after `page.goto()`. A rescan for every listener type registered after an action now finds nothing.
 
 ### 3.2 High: wrong behaviour, misstated defaults, or contradicts official guidance
 
@@ -219,6 +222,7 @@ Columns:
 | F-72 | `core/service-workers-and-pwa.md:110,196,282,360,432` import `test` from `@playwright/test` but use the `swContext` fixture defined in the block at :39. RUN: `Test has unknown parameter "swContext"`. **Medium.** Fix: import from the fixture file. | Open (Phase 4) |
 | F-73 | `core/react.md:180` puts JSX in `tests/components/Counter.ct.ts`; JSX needs `.tsx`. TYPE: `'>' expected`. Also uses the deprecated `@playwright/experimental-ct-react` (see F-50). **Low.** | Open (Phase 4) |
 | F-74 | Type-only errors that run but show red under `tsc`/IDE (16 blocks): untyped `base.extend({...})` ×9 (including two GOOD examples; `fixtures-and-hooks.md:1024` says the untyped form gives "no compile-time errors", but it is a compile error); custom project `use` options without `defineConfig<T>` ×3; option default `'viewer'` widened to `string`; `ReturnType<typeof base['page']>` (`pom-vs-fixtures-vs-helpers.md:245`); `new Promise((resolve) => stream.on('finish', resolve))`; `JSON.parse(message)` on `string \| Buffer` ×2; `processingStart` on `PerformanceEntry`. **Low.** Fix the GOOD examples and the invalid type; defer the rest unless a file is touched anyway. | Open (Phase 4) |
+| F-75 | `core/search-and-filter.md` multi-filter tests: each wait matches `'**/api/products?*'`, so a slow response to the previous filter can satisfy the next wait. A URL predicate (e.g. `r.url().includes('Clothing')`) would make it deterministic. Pre-existing; raised in review of #30. **Low.** | Open (Phase 4) |
 
 ### 3.4.1 Phase 1 tooling baseline (2026-12-11)
 
