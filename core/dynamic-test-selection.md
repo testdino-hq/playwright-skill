@@ -140,7 +140,7 @@ Do not key on `line:column`. Columns can shift between releases. For example, 1.
 
 ### Pattern 3: Isolated Retries (Playwright 1.62+)
 
-The default retry runs immediately, in the same worker, with whatever state that worker accumulated. That is the worst possible environment for diagnosing a flaky failure, because the retry inherits the conditions that may have caused it.
+The default retry (`'immediate'`) starts a fresh worker as soon as possible, while the other workers keep running tests in parallel. If the failure came from load or contention with those tests, the retry runs under the same conditions and can fail the same way.
 
 ```ts
 // playwright.config.ts
@@ -150,7 +150,7 @@ export default defineConfig({
 });
 ```
 
-`'isolated'` defers all retries to the end of the run and executes them in a single worker. Two consequences worth knowing:
+`'isolated'` defers all retries to the end of the run and runs them one at a time, with no other test in parallel. Playwright 1.66 adds `'deferred'`, which moves retries to the end of the queue but still runs them in parallel. Two consequences of `'isolated'` worth knowing:
 
 - **A test that passes on isolated retry but failed in the parallel run is telling you something specific**: the failure is concurrency-related, not inherent to the test. That is a diagnosis the default strategy hides.
 - **Wall-clock time goes up** when many tests retry, because the retry phase is single-worker and serial. On a suite with a handful of retries this is noise. On a suite where 40 tests retry, it is a real cost, and the retries are not the problem you should be solving.

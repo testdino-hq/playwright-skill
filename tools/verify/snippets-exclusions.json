@@ -1,0 +1,378 @@
+{
+  "ci/ci-other.md#00173725000f": {
+    "category": "fragment",
+    "reason": "config excerpt (reporter key only)"
+  },
+  "ci/parallel-and-sharding.md#6a93260cb10d": {
+    "category": "fragment",
+    "reason": "DatabaseClient is the reader's own class"
+  },
+  "ci/parallel-and-sharding.md#2f450592bae6": {
+    "category": "fragment",
+    "reason": "config excerpt (reporter key only)"
+  },
+  "ci/parallel-and-sharding.md#5f72f8aee4e2": {
+    "category": "fragment",
+    "reason": "Resource is the reader's own class"
+  },
+  "ci/projects-and-dependencies.md#c87704d876eb": {
+    "category": "defect",
+    "reason": "F-74: custom use options without defineConfig<T>"
+  },
+  "ci/projects-and-dependencies.md#6815e0bdd8c4": {
+    "category": "defect",
+    "reason": "F-74: custom use options without declaration"
+  },
+  "ci/projects-and-dependencies.md#a37d952e0b96": {
+    "category": "fragment",
+    "reason": "config excerpt (project object)"
+  },
+  "ci/projects-and-dependencies.md#dbecc7383055": {
+    "category": "fragment",
+    "reason": "config excerpt with `...` placeholders"
+  },
+  "ci/projects-and-dependencies.md#d812a84e8359": {
+    "category": "fragment",
+    "reason": "config excerpt (projects key only)"
+  },
+  "ci/projects-and-dependencies.md#9e7596494449": {
+    "category": "fragment",
+    "reason": "two alternatives in one block; config excerpt"
+  },
+  "ci/reporting-and-artifacts.md#e83eb7c57fac": {
+    "category": "fragment",
+    "reason": "config excerpt (use key only)"
+  },
+  "ci/reporting-and-artifacts.md#cd072a1cac01": {
+    "category": "fragment",
+    "reason": "config excerpt (reporter key only)"
+  },
+  "ci/reporting-and-artifacts.md#a987dcb2d712": {
+    "category": "fragment",
+    "reason": "config excerpt (use key only)"
+  },
+  "ci/test-coverage.md#1ac3b8240e47": {
+    "category": "fragment",
+    "reason": "\"use this / not this\" import pair"
+  },
+  "ci/test-coverage.md#d145aeb6fc42": {
+    "category": "fragment",
+    "reason": "one-line excerpt; path and coverageDir come from the fixture above"
+  },
+  "ci/test-coverage.md#785452f5008a": {
+    "category": "fragment",
+    "reason": "one-line excerpt; path and coverageDir come from the fixture above"
+  },
+  "core/accessibility.md#0eeba1b4f6fb": {
+    "category": "fragment",
+    "reason": "quick-reference list of alternatives"
+  },
+  "core/accessibility.md#bf072666eb62": {
+    "category": "fragment",
+    "reason": "continues the AxeBuilder example above"
+  },
+  "core/api-testing.md#89b4e258b31a": {
+    "category": "fragment",
+    "reason": "User is the reader's own type"
+  },
+  "core/api-testing.md#01001c528c60": {
+    "category": "fragment",
+    "reason": "three alternatives in one block; token is the reader's"
+  },
+  "core/api-testing.md#8c8841c22bbf": {
+    "category": "fragment",
+    "reason": "continues the request above"
+  },
+  "core/assertions-and-waiting.md#9799f2640d82": {
+    "category": "fragment",
+    "reason": "getUserCount is the reader's helper"
+  },
+  "core/assertions-and-waiting.md#bf0a3d6ac9d1": {
+    "category": "fragment",
+    "reason": "helpers are the reader's"
+  },
+  "core/assertions-and-waiting.md#57bc124db030": {
+    "category": "intentional-bad",
+    "reason": "CORRECT/WRONG pair"
+  },
+  "core/auth-flows.md#91e0ba9cd1ae": {
+    "category": "fragment",
+    "reason": "setup and later-test code in one block"
+  },
+  "core/auth-flows.md#a5dfa22dbbb1": {
+    "category": "fragment",
+    "reason": "continues the credential example above"
+  },
+  "core/authentication.md#b3114dad6dd7": {
+    "category": "fragment",
+    "reason": "config excerpt (use key only)"
+  },
+  "core/authentication.md#1747c07bf972": {
+    "category": "fragment",
+    "reason": "config excerpt (use key only)"
+  },
+  "core/authentication.md#e0dad5ee6f33": {
+    "category": "defect",
+    "reason": "F-74: untyped base.extend"
+  },
+  "core/authentication.md#c296bf9ddd3f": {
+    "category": "fragment",
+    "reason": "config excerpt (projects key only)"
+  },
+  "core/browser-apis.md#87cabfe078f2": {
+    "category": "fragment",
+    "reason": "quick-reference list of alternatives"
+  },
+  "core/browser-extensions.md#c032f5012045": {
+    "category": "fragment",
+    "reason": "userDataDir/pathToExtension are the reader's"
+  },
+  "core/common-pitfalls.md#4bb8471df479": {
+    "category": "intentional-bad",
+    "reason": "BAD/GOOD pair"
+  },
+  "core/common-pitfalls.md#abaed66edfef": {
+    "category": "fragment",
+    "reason": "config excerpt (webServer key only)"
+  },
+  "core/component-testing.md#cacfa6e5a98b": {
+    "category": "fragment",
+    "reason": "resolve() is defined in the block above"
+  },
+  "core/debugging.md#0b8b9a9663f3": {
+    "category": "intentional-bad",
+    "reason": "WRONG/RIGHT pair"
+  },
+  "core/dynamic-test-selection.md#59d0f72bcaa3": {
+    "category": "fragment",
+    "reason": "one-line excerpt from the reporter above"
+  },
+  "core/dynamic-test-selection.md#59a2c5261104": {
+    "category": "fragment",
+    "reason": "excerpt from a reporter preprocess() body"
+  },
+  "core/error-index.md#2588bf62eb7e": {
+    "category": "intentional-bad",
+    "reason": "BAD/GOOD pair"
+  },
+  "core/error-index.md#4751c698f5d2": {
+    "category": "intentional-bad",
+    "reason": "BAD/GOOD pair"
+  },
+  "core/error-index.md#579c52e09ec1": {
+    "category": "other-language",
+    "reason": "tsconfig.json in a typescript fence"
+  },
+  "core/error-index.md#225d2dadbb1c": {
+    "category": "intentional-bad",
+    "reason": "BAD/GOOD pair"
+  },
+  "core/error-index.md#bcebdf03213d": {
+    "category": "intentional-bad",
+    "reason": "BAD on 1.65+ (field initializer order)"
+  },
+  "core/error-index.md#0757a0db9fd3": {
+    "category": "fragment",
+    "reason": "config and test file in one block"
+  },
+  "core/error-index.md#9d4bc24a3256": {
+    "category": "fragment",
+    "reason": "config and setup file in one block"
+  },
+  "core/error-index.md#2525f5e48df4": {
+    "category": "intentional-bad",
+    "reason": "BAD/GOOD pair"
+  },
+  "core/error-index.md#0bcaea294cd0": {
+    "category": "intentional-bad",
+    "reason": "BAD/GOOD pair"
+  },
+  "core/file-operations.md#27400a33c3af": {
+    "category": "defect",
+    "reason": "F-74: Promise resolve passed as a no-arg listener"
+  },
+  "core/file-upload-download.md#88c6741fc8ea": {
+    "category": "fragment",
+    "reason": "path import omitted in a test excerpt"
+  },
+  "core/fixtures-and-hooks.md#72c9005f65ab": {
+    "category": "fragment",
+    "reason": "DatabaseClient is the reader's own class"
+  },
+  "core/fixtures-and-hooks.md#cadb683c78f8": {
+    "category": "defect",
+    "reason": "F-74: option default widens to string"
+  },
+  "core/fixtures-and-hooks.md#55818799361c": {
+    "category": "defect",
+    "reason": "F-74: custom use options without defineConfig<T>"
+  },
+  "core/fixtures-and-hooks.md#067a2b2b33c0": {
+    "category": "defect",
+    "reason": "F-74: untyped base.extend"
+  },
+  "core/fixtures-and-hooks.md#12aeec6eb54a": {
+    "category": "intentional-bad",
+    "reason": "BAD: one fixture doing everything"
+  },
+  "core/fixtures-and-hooks.md#0435da470fec": {
+    "category": "intentional-bad",
+    "reason": "BAD: fixture factory; setupRole is illustrative"
+  },
+  "core/fixtures-and-hooks.md#c29756693477": {
+    "category": "intentional-bad",
+    "reason": "BAD: untyped base.extend"
+  },
+  "core/flaky-tests.md#2bd8619851eb": {
+    "category": "defect",
+    "reason": "F-74: untyped base.extend"
+  },
+  "core/flaky-tests.md#5b9d7f6c4d24": {
+    "category": "fragment",
+    "reason": "config and reporter files in one block"
+  },
+  "core/i18n-and-localization.md#e8967ae2494f": {
+    "category": "fragment",
+    "reason": "code and config excerpt in one block"
+  },
+  "core/network-mocking.md#f0ec489a4ecc": {
+    "category": "fragment",
+    "reason": "getTestData is the reader's helper"
+  },
+  "core/nextjs.md#1e7a3ba853a2": {
+    "category": "fragment",
+    "reason": "config excerpt (webServer key only)"
+  },
+  "core/nextjs.md#d9617178c46a": {
+    "category": "fragment",
+    "reason": "config excerpt (webServer key only)"
+  },
+  "core/react.md#35671bc4448b": {
+    "category": "other-language",
+    "reason": "JSX (tsx) in a typescript fence"
+  },
+  "core/test-architecture.md#f56075750a54": {
+    "category": "other-language",
+    "reason": "JSX (tsx) in a typescript fence"
+  },
+  "core/test-data-management.md#9a2db6331741": {
+    "category": "fragment",
+    "reason": "config excerpt"
+  },
+  "core/test-data-management.md#121f946ca024": {
+    "category": "fragment",
+    "reason": "UserData is the reader's type"
+  },
+  "core/test-data-management.md#ef1008a0c367": {
+    "category": "fragment",
+    "reason": "TestDataOrchestrator is defined above"
+  },
+  "core/test-data-management.md#e50407fd45fa": {
+    "category": "fragment",
+    "reason": "config excerpt"
+  },
+  "core/visual-regression.md#bd2cad164e5f": {
+    "category": "fragment",
+    "reason": "code and config excerpt in one block"
+  },
+  "core/websockets-and-realtime.md#7004438fca84": {
+    "category": "defect",
+    "reason": "F-74: JSON.parse on string | Buffer"
+  },
+  "core/websockets-and-realtime.md#b53deb7115b3": {
+    "category": "defect",
+    "reason": "F-74: JSON.parse on string | Buffer"
+  },
+  "frontend/examples.md#2be552d49e52": {
+    "category": "fragment",
+    "reason": "test-body excerpt after an import"
+  },
+  "migration/from-cypress.md#6371e3eca1b9": {
+    "category": "other-language",
+    "reason": "Cypress code"
+  },
+  "migration/from-cypress.md#88d789c4baa0": {
+    "category": "intentional-bad",
+    "reason": "Cypress vs Playwright pair"
+  },
+  "migration/from-cypress.md#876ecfb8b867": {
+    "category": "other-language",
+    "reason": "Cypress code"
+  },
+  "migration/from-cypress.md#f49227a7ecfd": {
+    "category": "other-language",
+    "reason": "Cypress config"
+  },
+  "migration/from-cypress.md#d048cc4e4e5f": {
+    "category": "other-language",
+    "reason": "Cypress code"
+  },
+  "migration/from-cypress.md#361f057f75b0": {
+    "category": "fragment",
+    "reason": "config excerpt"
+  },
+  "migration/from-selenium.md#7b7c968c848b": {
+    "category": "fragment",
+    "reason": "locator is illustrative"
+  },
+  "migration/from-selenium.md#fbf18fc5dfd5": {
+    "category": "defect",
+    "reason": "F-74: untyped base.extend"
+  },
+  "playwright-cli/screenshots-and-media.md#e9e1198bd0d5": {
+    "category": "fragment",
+    "reason": "config excerpt"
+  },
+  "pom/page-object-model.md#ad16e4d879d5": {
+    "category": "fragment",
+    "reason": "two page-object variants in one block"
+  },
+  "pom/page-object-model.md#72efcad1c5a1": {
+    "category": "fragment",
+    "reason": "two page-object variants in one block"
+  },
+  "pom/page-object-model.md#6a03a6bcce15": {
+    "category": "fragment",
+    "reason": "two page-object variants in one block"
+  },
+  "pom/page-object-model.md#7b6f2e1d3fc1": {
+    "category": "fragment",
+    "reason": "two page-object variants in one block"
+  },
+  "pom/page-object-model.md#35befc4c8e2d": {
+    "category": "fragment",
+    "reason": "NavbarComponent is defined above"
+  },
+  "pom/page-object-model.md#edbc8878fd39": {
+    "category": "intentional-bad",
+    "reason": "BAD: class excerpt without constructor"
+  },
+  "pom/page-object-model.md#9ba0cd2cfb9d": {
+    "category": "fragment",
+    "reason": "class excerpt without constructor"
+  },
+  "pom/page-object-model.md#d6f77afad514": {
+    "category": "fragment",
+    "reason": "two usage variants in one block"
+  },
+  "pom/pom-vs-fixtures-vs-helpers.md#899bbd6fe8ad": {
+    "category": "intentional-bad",
+    "reason": "BAD: one fixture doing everything"
+  },
+  "qa/manual-to-automated.md#f8efc61a73a8": {
+    "category": "fragment",
+    "reason": "config excerpt"
+  },
+  "core/flaky-tests.md#1bb3e7538678": {
+    "category": "intentional-bad",
+    "reason": "BAD/GOOD pair"
+  },
+  "core/angular.md#f5640ff39270": {
+    "category": "fragment",
+    "reason": "config excerpt (webServer key only)"
+  },
+  "core/angular.md#2ea018ac08e3": {
+    "category": "fragment",
+    "reason": "config excerpt (webServer key only)"
+  }
+}

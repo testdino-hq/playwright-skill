@@ -91,8 +91,8 @@ test('interact with the correct iframe among many', async ({ page }) => {
   // By src URL pattern
   const adFrame = page.frameLocator('iframe[src*="ads.example.com"]');
 
-  // By index — when nothing else works (0-indexed)
-  const thirdFrame = page.frameLocator('iframe').nth(2);
+  // By index — when nothing else works (0-indexed). FrameLocator.nth() is deprecated.
+  const thirdFrame = page.locator('iframe').nth(2).contentFrame();
 
   // By parent container — scope to a section first
   const sidebar = page.getByRole('complementary');
@@ -113,7 +113,7 @@ test('interact with the correct iframe among many', async ({ page }) => {
   const chatFrame = page.frameLocator('iframe[title="Live chat"]');
   const reportFrame = page.frameLocator('iframe[name="analytics-report"]');
   const adFrame = page.frameLocator('iframe[src*="ads.example.com"]');
-  const thirdFrame = page.frameLocator('iframe').nth(2);
+  const thirdFrame = page.locator('iframe').nth(2).contentFrame();
 
   await chatFrame.getByRole('textbox', { name: 'Message' }).fill('Help');
   await expect(reportFrame.getByRole('heading')).toBeVisible();
@@ -491,7 +491,7 @@ The rest of the locator still resolves inside a single frame, and it throws if t
 | `page.locator('#element-inside-iframe')` | Locators do not cross iframe boundaries | `page.frameLocator('iframe').locator('#element')` |
 | `page.frameLocator('iframe').frameLocator('iframe')` without specific selectors | Matches wrong iframes when multiple exist | Use specific attributes: `frameLocator('iframe[title="..."]')` |
 | `page.$('>>> .shadow-element')` | `>>>` piercing selector is not standard in Playwright | Use `page.locator('host-element').getByRole(...)` -- auto-piercing works |
-| Using `contentFrame()` on a locator for routine interactions | More complex API than `frameLocator` for simple cases | Use `frameLocator()` -- simpler, auto-waits |
+| `frameLocator('iframe').first()`, `.last()` or `.nth(i)` | Deprecated on `FrameLocator` | `page.locator('iframe').nth(i).contentFrame()` -- also auto-waits |
 | `page.evaluate` to query inside shadow DOM | Bypasses Playwright's auto-waiting and retry logic | Use `page.locator()` which auto-pierces |
 | Hardcoding iframe index (`nth(0)`) when attributes are available | Index changes when iframes are added/removed | Use `title`, `name`, or `src` pattern |
 

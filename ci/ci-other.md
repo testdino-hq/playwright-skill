@@ -8,7 +8,7 @@
 # Common across all CI platforms
 npx playwright install --with-deps    # install browsers + OS deps
 npx playwright test --shard=1/4       # shard for parallelism
-npx playwright merge-reports ./blob-report  # merge shard results
+npx playwright merge-reports --reporter=html ./blob-report  # merge shard results
 npx playwright test --reporter=dot,html     # multiple reporters
 ```
 
@@ -27,7 +27,7 @@ version: 2.1
 executors:
   playwright:
     docker:
-      - image: mcr.microsoft.com/playwright:v1.65.1-noble
+      - image: mcr.microsoft.com/playwright:v1.66.0-noble
     working_directory: ~/project
 
 jobs:
@@ -106,7 +106,7 @@ orbs:
 executors:
   playwright:
     docker:
-      - image: mcr.microsoft.com/playwright:v1.65.1-noble
+      - image: mcr.microsoft.com/playwright:v1.66.0-noble
 
 jobs:
   e2e:
@@ -289,7 +289,13 @@ stages:
               path: all-blob-reports
             displayName: 'Download all blob reports'
 
-          - script: npx playwright merge-reports --reporter=html ./all-blob-reports
+          # Each artifact downloads into its own subfolder, and merge-reports reads only top-level zips
+          - script: |
+              mkdir -p merged-blobs
+              find all-blob-reports -name '*.zip' -exec cp {} merged-blobs/ \;
+            displayName: 'Collect blob reports into one folder'
+
+          - script: npx playwright merge-reports --reporter=html ./merged-blobs
             displayName: 'Merge reports'
 
           - task: PublishPipelineArtifact@1
@@ -312,7 +318,7 @@ stages:
 pipeline {
     agent {
         docker {
-            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+            image 'mcr.microsoft.com/playwright:v1.66.0-noble'
             args '-u root'  // Playwright needs root in container
         }
     }
@@ -408,7 +414,7 @@ pipeline {
                 stage('Shard 1') {
                     agent {
                         docker {
-                            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+                            image 'mcr.microsoft.com/playwright:v1.66.0-noble'
                             args '-u root'
                         }
                     }
@@ -426,7 +432,7 @@ pipeline {
                 stage('Shard 2') {
                     agent {
                         docker {
-                            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+                            image 'mcr.microsoft.com/playwright:v1.66.0-noble'
                             args '-u root'
                         }
                     }
@@ -444,7 +450,7 @@ pipeline {
                 stage('Shard 3') {
                     agent {
                         docker {
-                            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+                            image 'mcr.microsoft.com/playwright:v1.66.0-noble'
                             args '-u root'
                         }
                     }
@@ -462,7 +468,7 @@ pipeline {
                 stage('Shard 4') {
                     agent {
                         docker {
-                            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+                            image 'mcr.microsoft.com/playwright:v1.66.0-noble'
                             args '-u root'
                         }
                     }
@@ -519,7 +525,7 @@ pipeline {
 
 ```yaml
 docker:
-  - image: mcr.microsoft.com/playwright:v1.65.1-noble  # match package.json version
+  - image: mcr.microsoft.com/playwright:v1.66.0-noble  # match package.json version
 ```
 
 ### Azure DevOps: Test results not showing in Tests tab
@@ -550,7 +556,7 @@ reporter: [['junit', { outputFile: 'test-results/junit.xml' }]],
 ```groovy
 agent {
     docker {
-        image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+        image 'mcr.microsoft.com/playwright:v1.66.0-noble'
         args '-u root'
     }
 }

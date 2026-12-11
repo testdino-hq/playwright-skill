@@ -15,6 +15,8 @@ playwright-cli run-code "async page => {
 }"
 ```
 
+The code runs in an isolated context, not in Node.js: `require`, `import`, `process` and the file system aren't available, and `console.log` output never reaches the CLI. Return the values you need instead. Timers, `fetch`, `URL` and `Buffer` work.
+
 ## Geolocation
 
 Override the browser's reported location — essential for testing location-based features like store locators, delivery zones, and weather apps.

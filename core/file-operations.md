@@ -15,15 +15,17 @@ await page.getByLabel('Upload').setInputFiles(['fixtures/a.png', 'fixtures/b.png
 // Upload — clear selection
 await page.getByLabel('Upload').setInputFiles([]);
 
-// Download — wait and save
-const download = await page.waitForEvent('download');
+// Download — start waiting before the click (no await), then save
+const downloadPromise = page.waitForEvent('download');
 await page.getByRole('button', { name: 'Export CSV' }).click();
+const download = await downloadPromise;
 const path = await download.path();           // temp path
 await download.saveAs('test-results/export.csv'); // permanent path
 
-// File chooser dialog — non-input uploads
-const fileChooser = await page.waitForEvent('filechooser');
+// File chooser dialog — non-input uploads; same order
+const fileChooserPromise = page.waitForEvent('filechooser');
 await page.getByRole('button', { name: 'Choose file' }).click();
+const fileChooser = await fileChooserPromise;
 await fileChooser.setFiles('fixtures/photo.jpg');
 ```
 
@@ -206,15 +208,12 @@ test('drop file onto upload zone', async ({ page }) => {
   const filePath = path.join(__dirname, '../fixtures/data.csv');
   const buffer = fs.readFileSync(filePath);
 
-  // Create a DataTransfer with the file and dispatch drop event
+  // Playwright 1.60+: fires native dragenter/dragover/drop with a real DataTransfer.
+  // dispatchEvent('drop', { dataTransfer: { files } }) throws: a plain object is not a DataTransfer.
   const dropZone = page.getByTestId('drop-zone');
 
-  await dropZone.dispatchEvent('drop', {
-    dataTransfer: {
-      files: [
-        { name: 'data.csv', mimeType: 'text/csv', buffer },
-      ],
-    },
+  await dropZone.drop({
+    files: { name: 'data.csv', mimeType: 'text/csv', buffer },
   });
 
   await expect(page.getByText('data.csv')).toBeVisible();
@@ -250,12 +249,8 @@ test('drop file onto upload zone', async ({ page }) => {
 
   const dropZone = page.getByTestId('drop-zone');
 
-  await dropZone.dispatchEvent('drop', {
-    dataTransfer: {
-      files: [
-        { name: 'data.csv', mimeType: 'text/csv', buffer },
-      ],
-    },
+  await dropZone.drop({
+    files: { name: 'data.csv', mimeType: 'text/csv', buffer },
   });
 
   await expect(page.getByText('data.csv')).toBeVisible();
@@ -657,7 +652,7 @@ test.describe('large file operations', () => {
 | Standard `<input type="file">` | `setInputFiles()` on the locator | `locator.setInputFiles(path)` |
 | Hidden file input | Find the input even if hidden, call `setInputFiles()` | `page.locator('input[type="file"]').setInputFiles()` |
 | Custom button opens file picker | Listen for `filechooser` event before clicking | `page.waitForEvent('filechooser')` |
-| Drag-and-drop zone with no input | Dispatch `drop` event with `DataTransfer` | `locator.dispatchEvent('drop', ...)` |
+| Drag-and-drop zone with no input | Drop files onto the zone (Playwright 1.60+) | `locator.drop({ files })` |
 | DnD zone with hidden input fallback | Prefer `setInputFiles()` on the hidden input | Check `input[type="file"]` count first |
 | Multiple files at once | Pass array to `setInputFiles()` | `setInputFiles([path1, path2])` |
 | In-memory test file (no disk) | Pass object with `name`, `mimeType`, `buffer` | `setInputFiles({ name, mimeType, buffer })` |

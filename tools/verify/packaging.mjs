@@ -88,7 +88,11 @@ try {
     fs.mkdirSync(path.dirname(path.join(scratch, f)), { recursive: true });
     fs.copyFileSync(src, path.join(scratch, f));
   }
-  for (const f of git(ROOT, 'ls-files', '-d').split('\n').filter(Boolean)) fs.rmSync(path.join(scratch, f), { force: true });
+  // Remove anything deleted from the working tree, whether staged or not.
+  const present = new Set(files.filter((f) => fs.existsSync(path.join(ROOT, f))));
+  for (const f of git(scratch, 'ls-files').split('\n').filter(Boolean)) {
+    if (!present.has(f)) fs.rmSync(path.join(scratch, f), { force: true });
+  }
   git(scratch, 'add', '-A');
   git(scratch, '-c', 'user.name=check', '-c', 'user.email=check@local', 'commit', '--quiet', '--allow-empty', '-m', 'working tree');
   const CURRENT = git(scratch, 'rev-parse', 'HEAD');
@@ -132,6 +136,9 @@ try {
       check(`fresh default install contains ${dir}/SKILL.md`,
         fs.existsSync(path.join(fresh, '.claude', 'skills', ROOT_SKILL, dir, 'SKILL.md')));
     }
+    // Audit records live on the audit/2026-12 branch and must never ship.
+    check('fresh default install ships no audit/',
+      !fs.existsSync(path.join(fresh, '.claude', 'skills', ROOT_SKILL, 'audit')));
 
   });
 

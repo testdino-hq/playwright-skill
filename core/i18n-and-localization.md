@@ -436,12 +436,12 @@ test.describe('timezone rendering', () => {
     // Event stored as 2025-03-15T14:00:00Z (2 PM UTC)
     const contextNY = await browser.newContext({
       locale: 'en-US',
-      timezoneId: 'America/New_York', // UTC-5 in March (EST)
+      timezoneId: 'America/New_York', // UTC-4 on March 15 (EDT; DST began March 9)
     });
     const pageNY = await contextNY.newPage();
     await pageNY.goto('/events/123');
-    // Should display 9:00 AM
-    await expect(pageNY.getByTestId('event-time')).toContainText('9:00 AM');
+    // Should display 10:00 AM
+    await expect(pageNY.getByTestId('event-time')).toContainText('10:00 AM');
     await contextNY.close();
 
     const contextTokyo = await browser.newContext({
@@ -462,10 +462,10 @@ test.describe('timezone rendering', () => {
     });
     const page = await context.newPage();
 
-    // Test a deadline that crosses DST (March second Sunday)
+    // DST began on March 9, 2025 (second Sunday). A fixed UTC-8 offset would give
+    // 11 PM on March 9; with DST (UTC-7) it is 12:00 AM on March 10.
     await page.goto('/tasks?deadline=2025-03-10T07:00:00Z');
-    // Before DST: UTC-8, so 11 PM on March 9
-    await expect(page.getByTestId('deadline')).toContainText('Mar 9');
+    await expect(page.getByTestId('deadline')).toContainText('Mar 10');
 
     await context.close();
   });
@@ -483,7 +483,8 @@ test('event times adjust to user timezone', async ({ browser }) => {
   });
   const page = await context.newPage();
   await page.goto('/events/123');
-  await expect(page.getByTestId('event-time')).toContainText('9:00 AM');
+  // 2025-03-15T14:00:00Z is 10:00 AM in New York (EDT, UTC-4)
+  await expect(page.getByTestId('event-time')).toContainText('10:00 AM');
   await context.close();
 });
 ```

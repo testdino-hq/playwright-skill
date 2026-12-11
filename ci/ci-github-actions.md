@@ -9,7 +9,7 @@
 npx playwright install --with-deps    # install browsers + OS deps
 npx playwright test --shard=1/4       # run 1 of 4 shards
 npx playwright test --reporter=github # annotate PR with failures
-npx playwright merge-reports ./blob-report  # merge shard reports
+npx playwright merge-reports --reporter=html ./blob-report  # merge shard reports
 npx playwright test --fail-on-flaky-tests  # exit 1 if any test passed only on retry
 npx playwright test --last-failed --last-failed-file=prev/.last-run.json  # re-run a downloaded run's failures (file flag 1.61+)
 ```
@@ -54,6 +54,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Optional: Playwright's docs don't recommend caching browsers; restoring takes about as long as downloading.
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
@@ -131,6 +132,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Optional: Playwright's docs don't recommend caching browsers; restoring takes about as long as downloading.
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
@@ -238,7 +240,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJson(format('[{0}]', join(fromJson(format('[{0}]', inputs.shard-total == 1 && '"1/1"' || '"1/4","2/4","3/4","4/4"')), ','))) }}
+        # shard-total 1 runs one job; any other value runs 4 shards
+        shard: ${{ fromJson(inputs.shard-total == 1 && '["1/1"]' || '["1/4","2/4","3/4","4/4"]') }}
 
     env:
       CI: true
@@ -255,6 +258,7 @@ jobs:
 
       - run: npm ci
 
+      # Optional: Playwright's docs don't recommend caching browsers; restoring takes about as long as downloading.
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
@@ -319,7 +323,7 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
 
     steps:
@@ -381,6 +385,7 @@ jobs:
 
       - run: npm ci
 
+      # Optional: Playwright's docs don't recommend caching browsers; restoring takes about as long as downloading.
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
@@ -520,7 +525,6 @@ steps:
 |---|---|---|
 | No `concurrency` group | Duplicate runs waste minutes on every push | Add `concurrency: { group: ..., cancel-in-progress: true }` |
 | `fail-fast: true` with sharding | One shard failure cancels others; you lose their results | Set `fail-fast: false` to collect all failures |
-| Installing browsers without caching | 60-90 seconds wasted every run | Cache `~/.cache/ms-playwright` keyed on lockfile hash |
 | `timeout-minutes` not set | Stuck jobs run for 6 hours (GitHub default) | Set explicit timeout: 20-30 minutes |
 | Uploading artifacts only on failure | No report when tests pass; can't verify results | Use `if: ${{ !cancelled() }}` to always upload |
 | Hardcoding secrets in workflow files | Security breach | Use GitHub Secrets and Environments |

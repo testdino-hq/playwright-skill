@@ -4,6 +4,58 @@
 
 ---
 
+## Test Data: A Fresh Product per Test
+
+Recipes 3 to 6 and the optimistic-update variation edit or delete existing products. Give every test its own product, created through the API, so no test depends on another test's data or on run order (Golden Rule 4).
+
+**TypeScript**
+
+```typescript
+// tests/fixtures.ts: recipes 3 to 6 import test and expect from here
+import { test as base, expect } from '@playwright/test';
+
+type Product = { id: string; name: string; sku: string; price: number };
+
+export const test = base.extend<{ product: Product }>({
+  product: async ({ request }, use, testInfo) => {
+    const suffix = `${testInfo.workerIndex}-${Date.now()}`;
+    const response = await request.post('/api/products', {
+      data: { name: `Wireless Keyboard ${suffix}`, sku: `KB-${suffix}`, price: 79.99 },
+    });
+    expect(response.ok()).toBeTruthy();
+    const product: Product = await response.json();
+    await use(product);
+    // Delete tests have already removed it, so a 404 here is fine
+    await request.delete(`/api/products/${product.id}`);
+  },
+});
+export { expect };
+```
+
+**JavaScript**
+
+```javascript
+// tests/fixtures.js
+const { test: base, expect } = require('@playwright/test');
+
+const test = base.extend({
+  product: async ({ request }, use, testInfo) => {
+    const suffix = `${testInfo.workerIndex}-${Date.now()}`;
+    const response = await request.post('/api/products', {
+      data: { name: `Wireless Keyboard ${suffix}`, sku: `KB-${suffix}`, price: 79.99 },
+    });
+    expect(response.ok()).toBeTruthy();
+    const product = await response.json();
+    await use(product);
+    await request.delete(`/api/products/${product.id}`);
+  },
+});
+
+module.exports = { test, expect };
+```
+
+---
+
 ## Recipe 1: Creating a Resource (Fill Form, Submit, Verify)
 
 ### Complete Example
@@ -14,14 +66,17 @@
 import { test, expect } from '@playwright/test';
 
 test('creates a new product via form', async ({ page }) => {
+  // Unique values: a fixed SKU would hit the duplicate-SKU rule on the next run
+  const name = `Wireless Keyboard ${Date.now()}`;
+  const sku = `KB-${Date.now()}`;
   await page.goto('/products');
 
   // Click the create button
   await page.getByRole('button', { name: 'Add product' }).click();
 
   // Fill out the creation form
-  await page.getByLabel('Product name').fill('Wireless Keyboard');
-  await page.getByLabel('SKU').fill('KB-WIRELESS-001');
+  await page.getByLabel('Product name').fill(name);
+  await page.getByLabel('SKU').fill(sku);
   await page.getByLabel('Price').fill('79.99');
   await page.getByLabel('Description').fill('Ergonomic wireless keyboard with backlit keys');
   await page.getByLabel('Category').selectOption('Electronics');
@@ -34,9 +89,9 @@ test('creates a new product via form', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Product created successfully');
 
   // Verify the new item appears in the list
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).toBeVisible();
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).toContainText('$79.99');
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).toContainText('KB-WIRELESS-001');
+  await expect(page.getByRole('row', { name })).toBeVisible();
+  await expect(page.getByRole('row', { name })).toContainText('$79.99');
+  await expect(page.getByRole('row', { name })).toContainText(sku);
 });
 
 test('shows validation errors for invalid form data', async ({ page }) => {
@@ -80,12 +135,15 @@ test('prevents duplicate resource creation', async ({ page }) => {
 const { test, expect } = require('@playwright/test');
 
 test('creates a new product via form', async ({ page }) => {
+  // Unique values: a fixed SKU would hit the duplicate-SKU rule on the next run
+  const name = `Wireless Keyboard ${Date.now()}`;
+  const sku = `KB-${Date.now()}`;
   await page.goto('/products');
 
   await page.getByRole('button', { name: 'Add product' }).click();
 
-  await page.getByLabel('Product name').fill('Wireless Keyboard');
-  await page.getByLabel('SKU').fill('KB-WIRELESS-001');
+  await page.getByLabel('Product name').fill(name);
+  await page.getByLabel('SKU').fill(sku);
   await page.getByLabel('Price').fill('79.99');
   await page.getByLabel('Description').fill('Ergonomic wireless keyboard with backlit keys');
   await page.getByLabel('Category').selectOption('Electronics');
@@ -94,8 +152,8 @@ test('creates a new product via form', async ({ page }) => {
   await page.getByRole('button', { name: 'Save product' }).click();
 
   await expect(page.getByRole('alert')).toContainText('Product created successfully');
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).toBeVisible();
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).toContainText('$79.99');
+  await expect(page.getByRole('row', { name })).toBeVisible();
+  await expect(page.getByRole('row', { name })).toContainText('$79.99');
 });
 ```
 
@@ -131,32 +189,23 @@ test.describe('reading resources in a table', () => {
   test('sorts table by column', async ({ page }) => {
     await page.goto('/products');
 
-    // Click the Price header to sort
+    // The Price cell (third column) of every data row. Chaining .getByRole('cell').nth(2)
+    // onto all rows would pick a single cell in the whole table, not one per row.
+    const readPrices = async () => {
+      const rows = await page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') }).all();
+      return Promise.all(rows.map(async (row) =>
+        parseFloat((await row.getByRole('cell').nth(2).innerText()).replace(/[$,]/g, ''))));
+    };
+    const isSorted = (values: number[], direction: 1 | -1) =>
+      values.length > 1 && values.every((v, i) => i === 0 || direction * (v - values[i - 1]) >= 0);
+
+    // Poll: the table re-renders after the click, so a single read can see the old order
     await page.getByRole('columnheader', { name: 'Price' }).click();
-
-    // Get all prices from the table
-    const priceCells = page.getByRole('row')
-      .filter({ hasNot: page.getByRole('columnheader') })
-      .getByRole('cell')
-      .nth(2);
-
-    const prices = await priceCells.allTextContents();
-    const numericPrices = prices.map((p) => parseFloat(p.replace(/[$,]/g, '')));
-
-    // Verify sorted ascending
-    for (let i = 1; i < numericPrices.length; i++) {
-      expect(numericPrices[i]).toBeGreaterThanOrEqual(numericPrices[i - 1]);
-    }
+    await expect.poll(async () => isSorted(await readPrices(), 1)).toBe(true);
 
     // Click again for descending
     await page.getByRole('columnheader', { name: 'Price' }).click();
-
-    const pricesDesc = await priceCells.allTextContents();
-    const numericDesc = pricesDesc.map((p) => parseFloat(p.replace(/[$,]/g, '')));
-
-    for (let i = 1; i < numericDesc.length; i++) {
-      expect(numericDesc[i]).toBeLessThanOrEqual(numericDesc[i - 1]);
-    }
+    await expect.poll(async () => isSorted(await readPrices(), -1)).toBe(true);
   });
 
   test('paginates through results', async ({ page }) => {
@@ -276,22 +325,22 @@ test('paginates through results', async ({ page }) => {
 **TypeScript**
 
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
-test('updates an existing product', async ({ page }) => {
+test('updates an existing product', async ({ page, product }) => {
   await page.goto('/products');
 
   // Find the target row and click edit
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const row = page.getByRole('row', { name: product.name });
   await row.getByRole('button', { name: 'Edit' }).click();
 
   // Verify the edit form is pre-filled with existing data
-  await expect(page.getByLabel('Product name')).toHaveValue('Wireless Keyboard');
+  await expect(page.getByLabel('Product name')).toHaveValue(product.name);
   await expect(page.getByLabel('Price')).toHaveValue('79.99');
 
   // Update the fields
   await page.getByLabel('Product name').clear();
-  await page.getByLabel('Product name').fill('Wireless Keyboard Pro');
+  await page.getByLabel('Product name').fill(`${product.name} Pro`);
   await page.getByLabel('Price').clear();
   await page.getByLabel('Price').fill('99.99');
 
@@ -302,40 +351,44 @@ test('updates an existing product', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Product updated successfully');
 
   // Verify the list reflects the changes
-  await expect(page.getByRole('row', { name: /Wireless Keyboard Pro/ })).toBeVisible();
-  await expect(page.getByRole('row', { name: /Wireless Keyboard Pro/ })).toContainText('$99.99');
+  await expect(page.getByRole('row', { name: `${product.name} Pro` })).toBeVisible();
+  await expect(page.getByRole('row', { name: `${product.name} Pro` })).toContainText('$99.99');
 
-  // Verify old name is gone
-  await expect(page.getByRole('row', { name: /^Wireless Keyboard$/ })).not.toBeVisible();
+  // Verify the old name is gone. Match the cell: a row's name is the text of all its
+  // cells, so an anchored row regex such as /^Old name$/ matches no row at all.
+  await expect(page.getByRole('cell', { name: product.name, exact: true })).toHaveCount(0);
 });
 
-test('edit form preserves data when navigating away and back', async ({ page }) => {
+test('edit form preserves data when navigating away and back', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const row = page.getByRole('row', { name: product.name });
   await row.getByRole('button', { name: 'Edit' }).click();
 
   // Make changes but do not save
   await page.getByLabel('Product name').clear();
   await page.getByLabel('Product name').fill('Modified Name');
 
-  // Try navigating away
-  await page.getByRole('link', { name: 'Dashboard' }).click();
-
-  // Expect unsaved changes warning
+  // Listen before navigating away; a dialog with no listener is auto-dismissed unseen.
+  // Browsers ignore custom beforeunload text, so dialog.message() is empty: assert the type.
+  const dialogTypes: string[] = [];
   page.on('dialog', async (dialog) => {
-    expect(dialog.message()).toContain('unsaved changes');
+    dialogTypes.push(dialog.type());
     await dialog.dismiss(); // Stay on page
   });
+
+  // Try navigating away
+  await page.getByRole('link', { name: 'Dashboard' }).click();
+  await expect.poll(() => dialogTypes).toEqual(['beforeunload']);
 
   // Verify data is still there after dismissing navigation
   await expect(page.getByLabel('Product name')).toHaveValue('Modified Name');
 });
 
-test('cancelling edit discards changes', async ({ page }) => {
+test('cancelling edit discards changes', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const row = page.getByRole('row', { name: product.name });
   await row.getByRole('button', { name: 'Edit' }).click();
 
   // Make changes
@@ -346,7 +399,7 @@ test('cancelling edit discards changes', async ({ page }) => {
   await page.getByRole('button', { name: 'Cancel' }).click();
 
   // Verify original data is preserved
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: product.name })).toBeVisible();
   await expect(page.getByRole('row', { name: /Should Not Save/ })).not.toBeVisible();
 });
 ```
@@ -354,33 +407,33 @@ test('cancelling edit discards changes', async ({ page }) => {
 **JavaScript**
 
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
-test('updates an existing product', async ({ page }) => {
+test('updates an existing product', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const row = page.getByRole('row', { name: product.name });
   await row.getByRole('button', { name: 'Edit' }).click();
 
-  await expect(page.getByLabel('Product name')).toHaveValue('Wireless Keyboard');
+  await expect(page.getByLabel('Product name')).toHaveValue(product.name);
   await expect(page.getByLabel('Price')).toHaveValue('79.99');
 
   await page.getByLabel('Product name').clear();
-  await page.getByLabel('Product name').fill('Wireless Keyboard Pro');
+  await page.getByLabel('Product name').fill(`${product.name} Pro`);
   await page.getByLabel('Price').clear();
   await page.getByLabel('Price').fill('99.99');
 
   await page.getByRole('button', { name: 'Save changes' }).click();
 
   await expect(page.getByRole('alert')).toContainText('Product updated successfully');
-  await expect(page.getByRole('row', { name: /Wireless Keyboard Pro/ })).toBeVisible();
-  await expect(page.getByRole('row', { name: /Wireless Keyboard Pro/ })).toContainText('$99.99');
+  await expect(page.getByRole('row', { name: `${product.name} Pro` })).toBeVisible();
+  await expect(page.getByRole('row', { name: `${product.name} Pro` })).toContainText('$99.99');
 });
 
-test('cancelling edit discards changes', async ({ page }) => {
+test('cancelling edit discards changes', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const row = page.getByRole('row', { name: product.name });
   await row.getByRole('button', { name: 'Edit' }).click();
 
   await page.getByLabel('Product name').clear();
@@ -388,7 +441,7 @@ test('cancelling edit discards changes', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Cancel' }).click();
 
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: product.name })).toBeVisible();
   await expect(page.getByRole('row', { name: /Should Not Save/ })).not.toBeVisible();
 });
 ```
@@ -402,17 +455,13 @@ test('cancelling edit discards changes', async ({ page }) => {
 **TypeScript**
 
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
-test('deletes a product with confirmation dialog', async ({ page }) => {
+test('deletes a product with confirmation dialog', async ({ page, product }) => {
   await page.goto('/products');
 
-  // Count items before deletion
-  const rowsBefore = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-  const countBefore = await rowsBefore.count();
-
   // Click delete on a specific product
-  const targetRow = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const targetRow = page.getByRole('row', { name: product.name });
   await expect(targetRow).toBeVisible();
   await targetRow.getByRole('button', { name: 'Delete' }).click();
 
@@ -420,7 +469,7 @@ test('deletes a product with confirmation dialog', async ({ page }) => {
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Are you sure you want to delete');
-  await expect(dialog).toContainText('Wireless Keyboard');
+  await expect(dialog).toContainText(product.name);
   await expect(dialog.getByText(/cannot be undone/i)).toBeVisible();
 
   // Confirm the deletion
@@ -433,17 +482,13 @@ test('deletes a product with confirmation dialog', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Product deleted');
 
   // Verify the item is removed from the list
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).not.toBeVisible();
-
-  // Verify count decreased
-  const rowsAfter = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-  await expect(rowsAfter).toHaveCount(countBefore - 1);
+  await expect(page.getByRole('row', { name: product.name })).not.toBeVisible();
 });
 
-test('cancel delete preserves the resource', async ({ page }) => {
+test('cancel delete preserves the resource', async ({ page, product }) => {
   await page.goto('/products');
 
-  const targetRow = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const targetRow = page.getByRole('row', { name: product.name });
   await targetRow.getByRole('button', { name: 'Delete' }).click();
 
   const dialog = page.getByRole('dialog');
@@ -454,10 +499,10 @@ test('cancel delete preserves the resource', async ({ page }) => {
 
   // Dialog closes, item is still present
   await expect(dialog).not.toBeVisible();
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: product.name })).toBeVisible();
 });
 
-test('handles delete error gracefully', async ({ page }) => {
+test('handles delete error gracefully', async ({ page, product }) => {
   // Mock the delete endpoint to fail
   await page.route('**/api/products/*', async (route) => {
     if (route.request().method() === 'DELETE') {
@@ -475,7 +520,7 @@ test('handles delete error gracefully', async ({ page }) => {
 
   await page.goto('/products');
 
-  const targetRow = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const targetRow = page.getByRole('row', { name: product.name });
   await targetRow.getByRole('button', { name: 'Delete' }).click();
 
   const dialog = page.getByRole('dialog');
@@ -485,49 +530,43 @@ test('handles delete error gracefully', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Cannot delete product with active orders');
 
   // Item should still be in the list
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: product.name })).toBeVisible();
 });
 ```
 
 **JavaScript**
 
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
-test('deletes a product with confirmation dialog', async ({ page }) => {
+test('deletes a product with confirmation dialog', async ({ page, product }) => {
   await page.goto('/products');
 
-  const rowsBefore = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-  const countBefore = await rowsBefore.count();
-
-  const targetRow = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const targetRow = page.getByRole('row', { name: product.name });
   await targetRow.getByRole('button', { name: 'Delete' }).click();
 
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Wireless Keyboard');
+  await expect(dialog).toContainText(product.name);
 
   await dialog.getByRole('button', { name: 'Delete' }).click();
 
   await expect(dialog).not.toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Product deleted');
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).not.toBeVisible();
-
-  const rowsAfter = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-  await expect(rowsAfter).toHaveCount(countBefore - 1);
+  await expect(page.getByRole('row', { name: product.name })).not.toBeVisible();
 });
 
-test('cancel delete preserves the resource', async ({ page }) => {
+test('cancel delete preserves the resource', async ({ page, product }) => {
   await page.goto('/products');
 
-  const targetRow = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const targetRow = page.getByRole('row', { name: product.name });
   await targetRow.getByRole('button', { name: 'Delete' }).click();
 
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
   await expect(dialog).not.toBeVisible();
-  await expect(page.getByRole('row', { name: /Wireless Keyboard/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: product.name })).toBeVisible();
 });
 ```
 
@@ -540,12 +579,13 @@ test('cancel delete preserves the resource', async ({ page }) => {
 **TypeScript**
 
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
-test('edits a field inline by double-clicking', async ({ page }) => {
+test('edits a field inline by double-clicking', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  // Key the row on the SKU: the row's name includes the input's value, so it changes while editing
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const nameCell = row.getByRole('cell').first();
 
   // Double-click to enter edit mode
@@ -554,27 +594,27 @@ test('edits a field inline by double-clicking', async ({ page }) => {
   // The cell should now contain an input
   const inlineInput = nameCell.getByRole('textbox');
   await expect(inlineInput).toBeVisible();
-  await expect(inlineInput).toHaveValue('Wireless Keyboard');
+  await expect(inlineInput).toHaveValue(product.name);
 
   // Edit the value
   await inlineInput.clear();
-  await inlineInput.fill('Wireless Keyboard v2');
+  await inlineInput.fill(`${product.name} v2`);
 
   // Press Enter to save
   await inlineInput.press('Enter');
 
   // Verify the cell shows the updated value (no longer an input)
   await expect(nameCell.getByRole('textbox')).not.toBeVisible();
-  await expect(nameCell).toHaveText('Wireless Keyboard v2');
+  await expect(nameCell).toHaveText(`${product.name} v2`);
 
   // Verify a success indicator appears
   await expect(page.getByRole('alert')).toContainText(/saved|updated/i);
 });
 
-test('cancels inline edit with Escape key', async ({ page }) => {
+test('cancels inline edit with Escape key', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const nameCell = row.getByRole('cell').first();
 
   await nameCell.dblclick();
@@ -587,14 +627,14 @@ test('cancels inline edit with Escape key', async ({ page }) => {
   await inlineInput.press('Escape');
 
   // Verify original value is restored
-  await expect(nameCell).toHaveText('Wireless Keyboard');
+  await expect(nameCell).toHaveText(product.name);
   await expect(nameCell.getByRole('textbox')).not.toBeVisible();
 });
 
-test('inline edit with click-away saves changes', async ({ page }) => {
+test('inline edit with click-away saves changes', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const nameCell = row.getByRole('cell').first();
 
   await nameCell.dblclick();
@@ -609,10 +649,10 @@ test('inline edit with click-away saves changes', async ({ page }) => {
   await expect(nameCell).toHaveText('Keyboard Updated');
 });
 
-test('inline edit shows validation error', async ({ page }) => {
+test('inline edit shows validation error', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const priceCell = row.getByRole('cell').nth(2);
 
   await priceCell.dblclick();
@@ -633,32 +673,33 @@ test('inline edit shows validation error', async ({ page }) => {
 **JavaScript**
 
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./fixtures');
 
-test('edits a field inline by double-clicking', async ({ page }) => {
+test('edits a field inline by double-clicking', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  // Key the row on the SKU: the row's name includes the input's value, so it changes while editing
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const nameCell = row.getByRole('cell').first();
 
   await nameCell.dblclick();
 
   const inlineInput = nameCell.getByRole('textbox');
   await expect(inlineInput).toBeVisible();
-  await expect(inlineInput).toHaveValue('Wireless Keyboard');
+  await expect(inlineInput).toHaveValue(product.name);
 
   await inlineInput.clear();
-  await inlineInput.fill('Wireless Keyboard v2');
+  await inlineInput.fill(`${product.name} v2`);
   await inlineInput.press('Enter');
 
   await expect(nameCell.getByRole('textbox')).not.toBeVisible();
-  await expect(nameCell).toHaveText('Wireless Keyboard v2');
+  await expect(nameCell).toHaveText(`${product.name} v2`);
 });
 
-test('cancels inline edit with Escape key', async ({ page }) => {
+test('cancels inline edit with Escape key', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const nameCell = row.getByRole('cell').first();
 
   await nameCell.dblclick();
@@ -667,7 +708,7 @@ test('cancels inline edit with Escape key', async ({ page }) => {
   await inlineInput.fill('Temporary Value');
   await inlineInput.press('Escape');
 
-  await expect(nameCell).toHaveText('Wireless Keyboard');
+  await expect(nameCell).toHaveText(product.name);
 });
 ```
 
@@ -680,17 +721,41 @@ test('cancels inline edit with Escape key', async ({ page }) => {
 **TypeScript**
 
 ```typescript
-import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test as base, expect } from './fixtures';
 
-test('selects multiple items and performs bulk delete', async ({ page }) => {
+type Product = { id: string; name: string; sku: string; price: number };
+
+// Bulk actions need several rows. Seed this test's own products and select them by SKU,
+// never the first rows of the table, which can belong to a test running in parallel.
+// Assumes /products shows newly created items on the first page (e.g. sorted newest first).
+const test = base.extend<{ products: Product[] }>({
+  products: async ({ request }, use, testInfo) => {
+    const suffix = `${testInfo.workerIndex}-${Date.now()}`;
+    const products: Product[] = [];
+    for (const n of [1, 2, 3]) {
+      const response = await request.post('/api/products', {
+        data: { name: `Bulk Item ${n} ${suffix}`, sku: `BULK-${n}-${suffix}`, price: 10 },
+      });
+      expect(response.ok()).toBeTruthy();
+      products.push(await response.json());
+    }
+    await use(products);
+    // The delete test has already removed them, so a 404 here is fine
+    for (const product of products) await request.delete(`/api/products/${product.id}`);
+  },
+});
+
+const rowFor = (page: Page, product: Product) =>
+  page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
+
+test('selects multiple items and performs bulk delete', async ({ page, products }) => {
   await page.goto('/products');
 
-  // Select multiple items via checkboxes
-  const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-
-  await rows.nth(0).getByRole('checkbox').check();
-  await rows.nth(1).getByRole('checkbox').check();
-  await rows.nth(2).getByRole('checkbox').check();
+  // Select this test's products via their checkboxes
+  for (const product of products) {
+    await rowFor(page, product).getByRole('checkbox').check();
+  }
 
   // Verify selection count is shown
   await expect(page.getByText('3 items selected')).toBeVisible();
@@ -709,6 +774,9 @@ test('selects multiple items and performs bulk delete', async ({ page }) => {
 
   // Verify items removed
   await expect(page.getByRole('alert')).toContainText('3 products deleted');
+  for (const product of products) {
+    await expect(rowFor(page, product)).toHaveCount(0);
+  }
 
   // Verify selection count is cleared
   await expect(page.getByText('items selected')).not.toBeVisible();
@@ -749,12 +817,12 @@ test('select all and deselect all', async ({ page }) => {
   await expect(page.getByText('items selected')).not.toBeVisible();
 });
 
-test('bulk status change', async ({ page }) => {
+test('bulk status change', async ({ page, products }) => {
   await page.goto('/products');
 
-  const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-  await rows.nth(0).getByRole('checkbox').check();
-  await rows.nth(1).getByRole('checkbox').check();
+  const [first, second] = products;
+  await rowFor(page, first).getByRole('checkbox').check();
+  await rowFor(page, second).getByRole('checkbox').check();
 
   const bulkToolbar = page.getByRole('toolbar', { name: /bulk actions/i });
   await bulkToolbar.getByRole('button', { name: 'Change status' }).click();
@@ -765,16 +833,15 @@ test('bulk status change', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('2 products archived');
 
   // Verify status changed in the rows
-  await expect(rows.nth(0)).toContainText('Archived');
-  await expect(rows.nth(1)).toContainText('Archived');
+  await expect(rowFor(page, first)).toContainText('Archived');
+  await expect(rowFor(page, second)).toContainText('Archived');
 });
 
-test('bulk export selected items', async ({ page }) => {
+test('bulk export selected items', async ({ page, products }) => {
   await page.goto('/products');
 
-  const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-  await rows.nth(0).getByRole('checkbox').check();
-  await rows.nth(1).getByRole('checkbox').check();
+  await rowFor(page, products[0]).getByRole('checkbox').check();
+  await rowFor(page, products[1]).getByRole('checkbox').check();
 
   const bulkToolbar = page.getByRole('toolbar', { name: /bulk actions/i });
 
@@ -790,15 +857,35 @@ test('bulk export selected items', async ({ page }) => {
 **JavaScript**
 
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test: base, expect } = require('./fixtures');
 
-test('selects multiple items and performs bulk delete', async ({ page }) => {
+// Seed this test's own products and select them by SKU, never the first rows of the table.
+// Assumes /products shows newly created items on the first page.
+const test = base.extend({
+  products: async ({ request }, use, testInfo) => {
+    const suffix = `${testInfo.workerIndex}-${Date.now()}`;
+    const products = [];
+    for (const n of [1, 2, 3]) {
+      const response = await request.post('/api/products', {
+        data: { name: `Bulk Item ${n} ${suffix}`, sku: `BULK-${n}-${suffix}`, price: 10 },
+      });
+      expect(response.ok()).toBeTruthy();
+      products.push(await response.json());
+    }
+    await use(products);
+    for (const product of products) await request.delete(`/api/products/${product.id}`);
+  },
+});
+
+const rowFor = (page, product) =>
+  page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
+
+test('selects multiple items and performs bulk delete', async ({ page, products }) => {
   await page.goto('/products');
 
-  const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-  await rows.nth(0).getByRole('checkbox').check();
-  await rows.nth(1).getByRole('checkbox').check();
-  await rows.nth(2).getByRole('checkbox').check();
+  for (const product of products) {
+    await rowFor(page, product).getByRole('checkbox').check();
+  }
 
   await expect(page.getByText('3 items selected')).toBeVisible();
 
@@ -810,6 +897,9 @@ test('selects multiple items and performs bulk delete', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Delete' }).click();
 
   await expect(page.getByRole('alert')).toContainText('3 products deleted');
+  for (const product of products) {
+    await expect(rowFor(page, product)).toHaveCount(0);
+  }
 });
 
 test('select all and deselect all', async ({ page }) => {
@@ -893,7 +983,9 @@ test('create and verify via API', async ({ page, request }) => {
 ### Optimistic UI Updates
 
 ```typescript
-test('shows optimistic update then confirms', async ({ page }) => {
+import { test, expect } from './fixtures';
+
+test('shows optimistic update then confirms', async ({ page, product }) => {
   // Slow down the API response to observe optimistic behavior
   await page.route('**/api/products/*', async (route) => {
     if (route.request().method() === 'PATCH') {
@@ -905,7 +997,7 @@ test('shows optimistic update then confirms', async ({ page }) => {
   });
 
   await page.goto('/products');
-  const row = page.getByRole('row', { name: /Wireless Keyboard/ });
+  const row = page.getByRole('row', { name: product.name });
 
   await row.getByRole('button', { name: 'Toggle status' }).click();
 
@@ -939,7 +1031,6 @@ test('shows optimistic update then confirms', async ({ page }) => {
 
 ## Related
 
-- `recipes/search-and-filter.md` -- Filter and search within resource lists
-- `recipes/file-upload-download.md` -- Upload files as part of resource creation
-- `patterns/page-objects.md` -- Encapsulate CRUD forms in page objects
-- `foundations/selectors.md` -- Best practices for selecting table cells and form fields
+- [core/search-and-filter.md](search-and-filter.md) -- Filter and search within resource lists
+- [core/file-upload-download.md](file-upload-download.md) -- Upload files as part of resource creation
+- [core/locators.md](locators.md) -- Best practices for selecting table cells and form fields

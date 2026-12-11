@@ -14,7 +14,7 @@ npx playwright test --shard=1/4          # run first quarter
 npx playwright test --shard=2/4          # run second quarter
 
 # Merging shard results
-npx playwright merge-reports ./blob-report          # merge to default HTML
+npx playwright merge-reports --reporter=html ./blob-report  # without --reporter: list/dot output only, no HTML report
 npx playwright merge-reports --reporter=html,json ./blob-report  # multiple formats
 
 # Fully parallel mode
@@ -41,6 +41,7 @@ export default defineConfig({
   // - undefined: auto-detect (half CPU cores, capped at a reasonable number)
   // - number: fixed count
   // - string percentage: '50%' of CPU cores
+  // Playwright's docs recommend 1 in CI for stability; '50%' assumes isolated tests.
   workers: process.env.CI ? '50%' : undefined,
 });
 ```
@@ -75,7 +76,7 @@ test('step 2: choose plan', async ({ page }) => {
 **Use when**: Suite is too slow for a single machine even with maximum workers. Split work across N separate CI jobs.
 **Avoid when**: Suite runs under 5 minutes on one machine.
 
-Sharding splits the test file list into N equal groups. Each shard runs one group.
+With `fullyParallel: true`, sharding splits individual tests into N even groups. Without it, whole files are assigned to shards, so one large file can make its shard the slowest. Each shard runs one group.
 
 ```bash
 # Machine 1          Machine 2          Machine 3          Machine 4
@@ -343,7 +344,7 @@ jobs:
 
 | Question | `workers` (in-process) | `--shard` (across machines) |
 |---|---|---|
-| What does it split? | Tests across CPU cores on one machine | Test files across separate CI jobs |
+| What does it split? | Tests across CPU cores on one machine | Tests (with `fullyParallel`) or whole files across separate CI jobs |
 | Controlled by? | `playwright.config.ts` or `--workers` CLI | `--shard=X/Y` CLI flag |
 | Shares memory? | Yes (same machine) | No (separate machines) |
 | Report merging needed? | No (single process) | Yes (`merge-reports`) |
@@ -354,11 +355,11 @@ jobs:
 | Anti-Pattern | Problem | Do This Instead |
 |---|---|---|
 | `fullyParallel: false` with no reason | Tests within files run serially; slow suite | Set `fullyParallel: true` unless specific tests need serial |
-| `workers: 1` in CI "to be safe" | Negates parallelism entirely | Fix isolation issues; use `workers: '50%'` |
+| `workers: 1` to hide tests that share state | The isolation bug comes back the moment you parallelize | Fix isolation first. Playwright recommends `1` in CI for stability; raise it (e.g. `'50%'`) once tests are isolated |
 | Tests sharing a hardcoded user account | Race conditions when parallel -- both tests modify same data | Each test creates unique data via API or fixture |
 | `--shard=1/4` without blob reporter | Each shard produces its own HTML report; no merged view | Configure `reporter: [['blob']]` for sharded CI runs |
 | Sharding with 3 tests | Overhead of shard setup exceeds time saved | Only shard when suite exceeds 5 minutes |
-| `test.describe.serial()` everywhere | Kills parallelism, creates hidden dependencies | Use only when tests genuinely depend on prior state |
+| `test.describe.serial()` everywhere | Kills parallelism, creates hidden dependencies | Use `test.describe.configure({ mode: 'serial' })` only when tests genuinely depend on prior state |
 | Worker count higher than CPU cores | Context switching overhead; slower, not faster | Use `'50%'` or let Playwright auto-detect |
 | Not using `fail-fast: false` in CI matrix | One shard failure cancels others; incomplete results | Always set `fail-fast: false` for sharded strategies |
 

@@ -146,11 +146,12 @@ test('debounced search triggers after user stops typing', async ({ page }) => {
   });
 
   // Type quickly (simulating real user typing)
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await searchInput.pressSequentially('keyboard', { delay: 50 });
 
   // Wait for debounce to settle and results to appear
   // The debounce delay is typically 300-500ms after the last keystroke
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Only one API call should have been made (debounced), not one per keystroke
   expect(apiCallCount).toBeLessThanOrEqual(2); // Allow for at most 2 calls
@@ -201,10 +202,11 @@ test('clears search results when input is emptied', async ({ page }) => {
     .count();
 
   // Clear the search
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await searchInput.clear();
 
   // Wait for results to reset (debounce + API call)
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   const unfilteredCount = await page
     .getByRole('row')
@@ -232,9 +234,10 @@ test('debounced search triggers after user stops typing', async ({ page }) => {
     await route.continue();
   });
 
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await searchInput.pressSequentially('keyboard', { delay: 50 });
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   expect(apiCallCount).toBeLessThanOrEqual(2);
 });
@@ -277,10 +280,11 @@ test('filters products by a single category', async ({ page }) => {
   const totalCount = await totalRows.count();
 
   // Select a category filter
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByLabel('Category').selectOption('Electronics');
 
   // Wait for filtered results
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Verify fewer results (or at minimum, a different set)
   const filteredRows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
@@ -308,9 +312,10 @@ test('filters by category using sidebar checkboxes', async ({ page }) => {
 
   // Click a category checkbox in the sidebar
   const sidebar = page.getByRole('complementary');
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await sidebar.getByLabel('Electronics').check();
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   const count = await rows.count();
@@ -324,8 +329,9 @@ test('changing category replaces previous filter', async ({ page }) => {
   await page.goto('/products');
 
   // Select first category
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByLabel('Category').selectOption('Electronics');
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   const electronicsCount = await page
     .getByRole('row')
@@ -333,8 +339,9 @@ test('changing category replaces previous filter', async ({ page }) => {
     .count();
 
   // Change to a different category
+  const responsePromise2 = page.waitForResponse('**/api/products?*');
   await page.getByLabel('Category').selectOption('Clothing');
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise2;
 
   const clothingCount = await page
     .getByRole('row')
@@ -361,9 +368,10 @@ test('filters products by a single category', async ({ page }) => {
   const totalRows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   const totalCount = await totalRows.count();
 
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByLabel('Category').selectOption('Electronics');
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   const filteredRows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   const filteredCount = await filteredRows.count();
@@ -396,10 +404,12 @@ test('filters by multiple categories simultaneously', async ({ page }) => {
 
   // Select multiple category checkboxes
   await sidebar.getByLabel('Electronics').check();
+  // Match the Clothing request: the Electronics response may still be in flight
+  const responsePromise = page.waitForResponse((r) => r.url().includes('/api/products?') && /clothing/i.test(r.url()));
   await sidebar.getByLabel('Clothing').check();
 
   // Wait for results to update
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Verify results include items from both categories
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
@@ -434,8 +444,10 @@ test('removes one filter from a multi-select filter', async ({ page }) => {
 
   // Apply two filters
   await sidebar.getByLabel('Electronics').check();
+  // Match the Clothing request: the Electronics response may still be in flight
+  const responsePromise = page.waitForResponse((r) => r.url().includes('/api/products?') && /clothing/i.test(r.url()));
   await sidebar.getByLabel('Clothing').check();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   const bothCount = await page
     .getByRole('row')
@@ -443,8 +455,9 @@ test('removes one filter from a multi-select filter', async ({ page }) => {
     .count();
 
   // Remove one filter by clicking the filter chip's remove button
+  const responsePromise2 = page.waitForResponse('**/api/products?*');
   await page.getByRole('button', { name: /Clothing.*×|Remove Clothing/i }).click();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise2;
 
   // Verify only Electronics results remain
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
@@ -469,6 +482,8 @@ test('multi-select dropdown filter', async ({ page }) => {
 
   // Select multiple options from the dropdown
   await page.getByRole('option', { name: 'Featured' }).click();
+  // Match the On Sale request: the Featured response may still be in flight
+  const responsePromise = page.waitForResponse((r) => r.url().includes('/api/products?') && /sale/i.test(r.url()));
   await page.getByRole('option', { name: 'On Sale' }).click();
 
   // Close the dropdown
@@ -479,7 +494,7 @@ test('multi-select dropdown filter', async ({ page }) => {
   await expect(page.getByText('On Sale')).toBeVisible();
 
   // Wait for results
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   await expect(rows.first()).toBeVisible();
@@ -497,9 +512,11 @@ test('filters by multiple categories simultaneously', async ({ page }) => {
   const sidebar = page.getByRole('complementary');
 
   await sidebar.getByLabel('Electronics').check();
+  // Match the Clothing request: the Electronics response may still be in flight
+  const responsePromise = page.waitForResponse((r) => r.url().includes('/api/products?') && /clothing/i.test(r.url()));
   await sidebar.getByLabel('Clothing').check();
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   const count = await rows.count();
@@ -515,11 +532,14 @@ test('removes one filter from a multi-select filter', async ({ page }) => {
   const sidebar = page.getByRole('complementary');
 
   await sidebar.getByLabel('Electronics').check();
+  // Match the Clothing request: the Electronics response may still be in flight
+  const responsePromise = page.waitForResponse((r) => r.url().includes('/api/products?') && /clothing/i.test(r.url()));
   await sidebar.getByLabel('Clothing').check();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
+  const responsePromise2 = page.waitForResponse('**/api/products?*');
   await page.getByRole('button', { name: /Clothing.*×|Remove Clothing/i }).click();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise2;
 
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   const count = await rows.count();
@@ -549,10 +569,11 @@ test('filters records by date range', async ({ page }) => {
   await page.getByLabel('To date').fill('2024-03-31');
 
   // Apply the filter
+  const responsePromise = page.waitForResponse('**/api/orders?*');
   await page.getByRole('button', { name: 'Apply filter' }).click();
 
   // Wait for filtered results
-  await page.waitForResponse('**/api/orders?*');
+  await responsePromise;
 
   // Verify all results fall within the date range
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
@@ -595,13 +616,14 @@ test('filters using a date picker component', async ({ page }) => {
   await calendar.getByRole('gridcell', { name: '28' }).click();
 
   // Apply
+  const responsePromise = page.waitForResponse('**/api/orders?*');
   await calendar.getByRole('button', { name: 'Apply' }).click();
   await expect(calendar).not.toBeVisible();
 
   // Verify the date range is displayed
   await expect(page.getByText(/Jan 15.*Jan 28/i)).toBeVisible();
 
-  await page.waitForResponse('**/api/orders?*');
+  await responsePromise;
 
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   await expect(rows.first()).toBeVisible();
@@ -623,9 +645,10 @@ test('uses preset date ranges', async ({ page }) => {
   await page.goto('/orders');
 
   // Click a preset date range shortcut
+  const responsePromise = page.waitForResponse('**/api/orders?*');
   await page.getByRole('button', { name: 'Last 30 days' }).click();
 
-  await page.waitForResponse('**/api/orders?*');
+  await responsePromise;
 
   // Verify the from date input reflects approximately 30 days ago
   const fromValue = await page.getByLabel('From date').inputValue();
@@ -651,9 +674,10 @@ test('filters records by date range', async ({ page }) => {
 
   await page.getByLabel('From date').fill('2024-01-01');
   await page.getByLabel('To date').fill('2024-03-31');
+  const responsePromise = page.waitForResponse('**/api/orders?*');
   await page.getByRole('button', { name: 'Apply filter' }).click();
 
-  await page.waitForResponse('**/api/orders?*');
+  await responsePromise;
 
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   const count = await rows.count();
@@ -666,9 +690,10 @@ test('filters records by date range', async ({ page }) => {
 test('uses preset date ranges', async ({ page }) => {
   await page.goto('/orders');
 
+  const responsePromise = page.waitForResponse('**/api/orders?*');
   await page.getByRole('button', { name: 'Last 30 days' }).click();
 
-  await page.waitForResponse('**/api/orders?*');
+  await responsePromise;
 
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   await expect(rows.first()).toBeVisible();
@@ -696,10 +721,11 @@ test('clears all active filters at once', async ({ page }) => {
   await page.getByLabel('Min price').fill('50');
   await page.getByLabel('Max price').fill('200');
   await page.getByRole('searchbox', { name: /search/i }).fill('keyboard');
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('searchbox', { name: /search/i }).press('Enter');
 
   // Wait for filtered results
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   const filteredCount = await page
     .getByRole('row')
@@ -710,10 +736,11 @@ test('clears all active filters at once', async ({ page }) => {
   await expect(page.getByText(/\d+ active filter/i)).toBeVisible();
 
   // Click "Clear all filters"
+  const responsePromise2 = page.waitForResponse('**/api/products?*');
   await page.getByRole('button', { name: /clear all|reset filters/i }).click();
 
   // Wait for unfiltered results
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise2;
 
   // Verify all filters are reset
   await expect(sidebar.getByLabel('Electronics')).not.toBeChecked();
@@ -743,15 +770,17 @@ test('clear all button only appears when filters are active', async ({ page }) =
   await expect(page.getByRole('button', { name: /clear all|reset filters/i })).not.toBeVisible();
 
   // Apply a filter
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('complementary').getByLabel('Electronics').check();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Clear button should now be visible
   await expect(page.getByRole('button', { name: /clear all|reset filters/i })).toBeVisible();
 
   // Remove the filter manually
+  const responsePromise2 = page.waitForResponse('**/api/products?*');
   await page.getByRole('complementary').getByLabel('Electronics').uncheck();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise2;
 
   // Clear button should disappear again
   await expect(page.getByRole('button', { name: /clear all|reset filters/i })).not.toBeVisible();
@@ -772,13 +801,15 @@ test('clears all active filters at once', async ({ page }) => {
   await page.getByLabel('Min price').fill('50');
   await page.getByLabel('Max price').fill('200');
   await page.getByRole('searchbox', { name: /search/i }).fill('keyboard');
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('searchbox', { name: /search/i }).press('Enter');
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
+  const responsePromise2 = page.waitForResponse('**/api/products?*');
   await page.getByRole('button', { name: /clear all|reset filters/i }).click();
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise2;
 
   await expect(sidebar.getByLabel('Electronics')).not.toBeChecked();
   await expect(page.getByLabel('Min price')).toHaveValue('');
@@ -974,10 +1005,11 @@ test('shows "no results" state for unmatched search', async ({ page }) => {
 
   const searchInput = page.getByRole('searchbox', { name: /search/i });
   await searchInput.fill('xyznonexistentproduct123');
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await searchInput.press('Enter');
 
   // Wait for the API response
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Verify no results message is displayed
   await expect(page.getByText(/no results|no products found|nothing found/i)).toBeVisible();
@@ -1005,18 +1037,20 @@ test('no results state with active filters offers to clear them', async ({ page 
   // Apply a very restrictive filter combination
   await page.getByRole('complementary').getByLabel('Electronics').check();
   await page.getByLabel('Min price').fill('99999');
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('button', { name: 'Apply filter' }).click();
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Verify the no results state mentions the active filters
   await expect(page.getByText(/no results|no products found/i)).toBeVisible();
   await expect(page.getByRole('button', { name: /clear filters|reset/i })).toBeVisible();
 
   // Click clear filters and verify results appear
+  const responsePromise2 = page.waitForResponse('**/api/products?*');
   await page.getByRole('button', { name: /clear filters|reset/i }).click();
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise2;
 
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   expect(await rows.count()).toBeGreaterThan(0);
@@ -1026,9 +1060,10 @@ test('no results state illustration is displayed', async ({ page }) => {
   await page.goto('/products');
 
   await page.getByRole('searchbox', { name: /search/i }).fill('zzzznotfound');
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('searchbox', { name: /search/i }).press('Enter');
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Verify an illustration or icon is shown
   await expect(
@@ -1049,9 +1084,10 @@ test('shows "no results" state for unmatched search', async ({ page }) => {
 
   const searchInput = page.getByRole('searchbox', { name: /search/i });
   await searchInput.fill('xyznonexistentproduct123');
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await searchInput.press('Enter');
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   await expect(page.getByText(/no results|no products found|nothing found/i)).toBeVisible();
 
@@ -1066,14 +1102,16 @@ test('no results state with filters offers to clear them', async ({ page }) => {
 
   await page.getByRole('complementary').getByLabel('Electronics').check();
   await page.getByLabel('Min price').fill('99999');
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('button', { name: 'Apply filter' }).click();
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   await expect(page.getByText(/no results|no products found/i)).toBeVisible();
 
+  const responsePromise2 = page.waitForResponse('**/api/products?*');
   await page.getByRole('button', { name: /clear filters|reset/i }).click();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise2;
 
   const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
   expect(await rows.count()).toBeGreaterThan(0);
@@ -1101,11 +1139,12 @@ test('pagination resets to page 1 when a filter is applied', async ({ page }) =>
   await expect(page).toHaveURL(/page=3/);
 
   // Apply a filter
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('complementary').getByLabel('Electronics').check();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
-  // Should reset to page 1
-  await expect(page).toHaveURL(/page=1|(?!.*page=)/);
+  // Should reset to page 1: either page=1 or no page param
+  await expect(page).toHaveURL((url) => [null, '1'].includes(url.searchParams.get('page')));
   await expect(pagination.getByRole('button', { name: '1' })).toHaveAttribute(
     'aria-current',
     'page'
@@ -1116,8 +1155,9 @@ test('filters persist across pagination', async ({ page }) => {
   await page.goto('/products');
 
   // Apply a filter
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('complementary').getByLabel('Electronics').check();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Get page 1 results
   const page1FirstItem = await page
@@ -1128,8 +1168,9 @@ test('filters persist across pagination', async ({ page }) => {
 
   // Navigate to page 2
   const pagination = page.getByRole('navigation', { name: /pagination/i });
+  const responsePromise2 = page.waitForResponse('**/api/products?*');
   await pagination.getByRole('button', { name: '2' }).click();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise2;
 
   // Verify the filter is still applied (URL has both params)
   await expect(page).toHaveURL(/category=electronics/i);
@@ -1164,8 +1205,9 @@ test('total result count updates with filters', async ({ page }) => {
   const totalCount = parseInt(totalMatch?.[1] || '0');
 
   // Apply a filter
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('complementary').getByLabel('Electronics').check();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Total count should be less or equal
   const filteredText = await page.getByText(/showing.*of \d+/i).textContent();
@@ -1217,21 +1259,24 @@ test('pagination resets to page 1 when a filter is applied', async ({ page }) =>
   await pagination.getByRole('button', { name: '3' }).click();
   await expect(page).toHaveURL(/page=3/);
 
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('complementary').getByLabel('Electronics').check();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
-  await expect(page).toHaveURL(/page=1|(?!.*page=)/);
+  await expect(page).toHaveURL((url) => [null, '1'].includes(url.searchParams.get('page')));
 });
 
 test('filters persist across pagination', async ({ page }) => {
   await page.goto('/products');
 
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('complementary').getByLabel('Electronics').check();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   const pagination = page.getByRole('navigation', { name: /pagination/i });
+  const responsePromise2 = page.waitForResponse('**/api/products?*');
   await pagination.getByRole('button', { name: '2' }).click();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise2;
 
   await expect(page).toHaveURL(/category=electronics/i);
   await expect(page).toHaveURL(/page=2/);
@@ -1270,9 +1315,10 @@ test('highlights matching terms in search results', async ({ page }) => {
   await page.goto('/products');
 
   await page.getByRole('searchbox', { name: /search/i }).fill('wireless');
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('searchbox', { name: /search/i }).press('Enter');
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Verify matching text is wrapped in a highlight element
   const highlights = page.locator('mark, .highlight, [data-highlight]');
@@ -1292,11 +1338,16 @@ test('highlights matching terms in search results', async ({ page }) => {
 test('search results are shareable via URL', async ({ page, context }) => {
   await page.goto('/products');
 
-  await page.getByRole('searchbox', { name: /search/i }).fill('keyboard');
+  // The category filter applies on its own; let its response land before searching
+  const filterPromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('complementary').getByLabel('Electronics').check();
+  await filterPromise;
+
+  await page.getByRole('searchbox', { name: /search/i }).fill('keyboard');
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('searchbox', { name: /search/i }).press('Enter');
 
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Get the current URL
   const searchUrl = page.url();
@@ -1330,8 +1381,9 @@ test('filter options show result counts', async ({ page }) => {
   await expect(sidebar.getByText(/Books \(\d+\)/)).toBeVisible();
 
   // Apply a filter and verify counts update
+  const responsePromise = page.waitForResponse('**/api/products?*');
   await sidebar.getByLabel('Electronics').check();
-  await page.waitForResponse('**/api/products?*');
+  await responsePromise;
 
   // Other category counts should update to reflect cross-filtering
   const clothingText = await sidebar.getByText(/Clothing \(\d+\)/).textContent();
@@ -1348,7 +1400,7 @@ test('filter options show result counts', async ({ page }) => {
 
 1. **Always verify the URL reflects the filter state**. Search queries, category selections, date ranges, and pagination should all be encoded in query parameters. This ensures deep linking, bookmarking, and browser back/forward work correctly. If your app does not do this, file a bug.
 
-2. **Use `waitForResponse` instead of arbitrary waits**. After applying a filter or search, wait for the specific API call to complete: `await page.waitForResponse('**/api/products?*')`. This is deterministic and faster than `waitForTimeout`.
+2. **Use `waitForResponse` instead of arbitrary waits, and start it before the action**. Create the promise first, apply the filter or search, then await it: `const responsePromise = page.waitForResponse('**/api/products?*'); await filter.check(); await responsePromise;`. Registered after the action, it misses a fast response and times out. This is deterministic and faster than `waitForTimeout`.
 
 3. **Test filter combinations, not just individual filters**. Users apply multiple filters simultaneously -- category + price range + search term. Test that filters compose correctly and that the resulting URL contains all parameters.
 
@@ -1360,7 +1412,5 @@ test('filter options show result counts', async ({ page }) => {
 
 ## Related
 
-- `recipes/crud-testing.md` -- Filter and search within CRUD resource lists
-- `foundations/assertions.md` -- Assertion patterns for dynamic content
-- `patterns/page-objects.md` -- Encapsulate search and filter controls
-- `foundations/waiting.md` -- Waiting strategies for async search results
+- [core/crud-testing.md](crud-testing.md) -- Filter and search within CRUD resource lists
+- [core/assertions-and-waiting.md](assertions-and-waiting.md) -- Assertions and waiting for async search results
