@@ -37,8 +37,8 @@ What kind of reusable code are you writing?
 |   |
 |   +-- Does the page/component have 5+ interactions (fill, click, navigate, assert)?
 |   |   |
-|   |   +-- YES: Is it used in 3+ test files?
-|   |   |   +-- YES --> PAGE OBJECT
+|   |   +-- YES: Is it used in 2+ test files?
+|   |   |   +-- YES --> PAGE OBJECT (3+ files: inject it as a fixture)
 |   |   |   +-- NO --> Inline the interactions or use a small helper function
 |   |   |
 |   |   +-- NO (< 5 interactions) --> HELPER FUNCTION
@@ -225,7 +225,7 @@ test('should apply promo code and update total', async ({ page }) => {
 - Locators are `readonly` properties assigned in the constructor
 - Methods represent user-intent actions (`signIn`, `addToCart`), not low-level clicks
 - Navigation methods (`goto`) belong on the page object
-- Assertions can live on the page object when they verify page-specific state
+- Assertions on the page object (like `expectTotal()` above) are a suite convention; [page-object-model.md](page-object-model.md) keeps them in tests. Pick one rule per suite
 
 ## When to Use Custom Fixtures
 

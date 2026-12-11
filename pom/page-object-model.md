@@ -20,7 +20,7 @@ Page objects encapsulate **actions**, not locators. A test should read like a us
 
 ### 1. Basic POM Class
 
-**Use when**: A page has 3+ interactions across multiple tests.
+**Use when**: A page has 5+ interactions and is used in 2+ test files.
 **Avoid when**: A page is used in a single test file with trivial interactions -- use a helper function instead.
 
 **TypeScript**
