@@ -11,7 +11,7 @@
 | Grouping | By feature/domain, not by page or URL |
 | Test names | `test('should ...')` or `test('user can ...')` — describe behavior |
 | Nesting | Max 2 levels of `test.describe()` |
-| Default execution | `fullyParallel: true` — tests run in parallel by default |
+| Parallel execution | Files run in parallel by default, tests inside a file in order; set `fullyParallel: true` to run every test in parallel |
 | Serial tests | Almost never use `test.describe.serial()` |
 | Test dependencies | Avoid — each test sets up its own state |
 | Tags | `@smoke`, `@regression`, `@slow` — filter with `--grep` |
@@ -513,7 +513,7 @@ module.exports = defineConfig({
 **Use when**: Deciding how tests run relative to each other.
 **Avoid when**: You have < 5 tests (parallelism doesn't matter).
 
-**Default: always parallel.** Set `fullyParallel: true` in config.
+**Default: files run in parallel, but the tests inside one file run in order in one worker.** Set `fullyParallel: true` in config to run every test in parallel.
 
 **TypeScript:**
 
@@ -522,8 +522,8 @@ module.exports = defineConfig({
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  fullyParallel: true, // All tests run in parallel by default
-  workers: process.env.CI ? 1 : undefined, // Use all cores locally, 1 in CI (or adjust)
+  fullyParallel: true, // Tests inside a file also run in parallel
+  workers: process.env.CI ? 1 : undefined, // Half the CPU cores locally (the default), 1 in CI
 });
 ```
 
