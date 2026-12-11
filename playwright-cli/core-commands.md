@@ -1,7 +1,7 @@
 # Core Commands
 
 > **When to use**: Starting browser automation sessions, navigating pages, interacting with elements, filling forms, and performing basic browser operations via the CLI.
-> **Prerequisites**: `playwright-cli install --skills && playwright-cli install-browser`
+> **Prerequisites**: `playwright-cli install-browser`
 
 ## Quick Reference
 
