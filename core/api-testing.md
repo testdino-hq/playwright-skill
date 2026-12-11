@@ -1604,7 +1604,7 @@ const body = await response.json(); // now you know what failed
 
 ### "401 Unauthorized" when using `request` fixture
 
-**Cause**: The built-in `request` fixture does not carry browser cookies or auth tokens automatically. It starts with a clean slate.
+**Cause**: The built-in `request` fixture has its own cookie jar. It inherits `use` options, including a configured `storageState` and `extraHTTPHeaders`, but it does not share cookies the page receives at runtime, such as those from a UI login in the same test.
 
 **Fix**:
 - Set `extraHTTPHeaders` in your config or create a custom authenticated fixture.
