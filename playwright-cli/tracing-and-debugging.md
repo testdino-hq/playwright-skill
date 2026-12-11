@@ -27,9 +27,9 @@ npx playwright trace snapshot 9 --phase after
 npx playwright trace close
 
 # View console messages
-playwright-cli console                # All levels
+playwright-cli console                # info and above (the default)
 playwright-cli console error          # Errors only
-playwright-cli console warning        # Warnings only
+playwright-cli console warning        # Warnings and errors
 
 # View network activity
 playwright-cli requests
@@ -160,11 +160,11 @@ View JavaScript console output from the page — essential for catching errors:
 # Show all console messages
 playwright-cli console
 
-# Filter by severity level
-playwright-cli console error         # Only errors
-playwright-cli console warning       # Only warnings
-playwright-cli console info          # Only info messages
-playwright-cli console log           # Only log messages
+# Minimum severity: each level includes the more severe ones
+playwright-cli console error         # Errors only
+playwright-cli console warning       # Warnings and errors
+playwright-cli console info          # Info, warnings and errors (the default)
+playwright-cli console debug         # Everything, including debug messages
 ```
 
 `console` shows messages since the last navigation. In a multi-page flow (login → redirect → dashboard), a warning on the first page is gone by the time you check, so add `--all` to include messages from earlier pages: `playwright-cli console error --all`.

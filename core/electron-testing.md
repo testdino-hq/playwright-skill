@@ -423,7 +423,7 @@ test('clicking tray "Show" menu item opens the window', async ({ electronApp }) 
     trayMenu.items.find((item: any) => item.label === 'Show')?.click();
   });
 
-  // document.visibilityState stays 'visible' for a hidden window; ask the main process
+  // A window created with show: false still reports visibilityState 'visible'; ask the main process
   const isVisible = await electronApp.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows()[0].isVisible()
   );

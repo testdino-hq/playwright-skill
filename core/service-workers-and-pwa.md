@@ -23,7 +23,7 @@ console.log('SW URL:', sw.url());
 **Use when**: You need to verify that your service worker registers successfully, activates, and controls the page.
 **Avoid when**: Your app does not use service workers.
 
-Service workers run in the default test context: they register, take control and keep it across navigations without a persistent profile. Playwright supports them in Chromium only, so the fixture skips other browsers.
+Service workers run in the default test context: they register, take control and keep it across navigations without a persistent profile. On a first visit, control arrives only after the worker activates and calls `clients.claim()`, so wait for it rather than reading it once. Playwright supports them in Chromium only, so the fixture skips other browsers.
 
 **TypeScript**
 ```typescript
@@ -55,11 +55,10 @@ test('service worker registers and activates', async ({ swContext }) => {
   const sw = await swPromise;
   expect(sw.url()).toContain('service-worker.js');
 
-  // Verify the SW is controlling the page
-  const isControlled = await page.evaluate(() => {
-    return navigator.serviceWorker.controller !== null;
-  });
-  expect(isControlled).toBe(true);
+  // On a first visit control arrives after activation, so wait instead of reading it once.
+  // Needs clients.claim() in the worker; without it, reload the page first.
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 });
 ```
 
@@ -92,10 +91,10 @@ test('service worker registers and activates', async ({ swContext }) => {
   const sw = await swPromise;
   expect(sw.url()).toContain('service-worker.js');
 
-  const isControlled = await page.evaluate(() => {
-    return navigator.serviceWorker.controller !== null;
-  });
-  expect(isControlled).toBe(true);
+  // On a first visit control arrives after activation, so wait instead of reading it once.
+  // Needs clients.claim() in the worker; without it, reload the page first.
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 });
 ```
 

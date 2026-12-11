@@ -668,7 +668,7 @@ test('login via mocked OAuth flow', async ({ page }) => {
     const callbackUrl = new URL('http://localhost:3000/auth/callback');
     callbackUrl.searchParams.set('code', 'mock-auth-code-12345');
     callbackUrl.searchParams.set('state', 'expected-state-value');
-    // A page that navigates, not a 302: WebKit rejects a fulfilled cross-origin redirect,
+    // A page that navigates, not a 302: WebKit rejects redirect statuses (301, 302) in route.fulfill(),
     // and a redirect target is never routed again
     await route.fulfill({
       contentType: 'text/html',
@@ -721,7 +721,7 @@ test('login via mocked OAuth flow', async ({ page }) => {
     const callbackUrl = new URL('http://localhost:3000/auth/callback');
     callbackUrl.searchParams.set('code', 'mock-auth-code-12345');
     callbackUrl.searchParams.set('state', 'expected-state-value');
-    // A page that navigates, not a 302: WebKit rejects a fulfilled cross-origin redirect,
+    // A page that navigates, not a 302: WebKit rejects redirect statuses (301, 302) in route.fulfill(),
     // and a redirect target is never routed again
     await route.fulfill({
       contentType: 'text/html',

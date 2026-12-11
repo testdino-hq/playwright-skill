@@ -273,15 +273,17 @@ playwright-cli route "**/*.css" --status=404
 # Block analytics and tracking
 playwright-cli run-code "async page => {
   await page.route('**/*', route => {
-    const url = route.request().url();
+    // Match the hostname, not the whole URL, so query strings that mention a domain don't match
+    const host = new URL(route.request().url()).hostname;
     const blocked = [
       'google-analytics.com',
       'googletagmanager.com',
       'facebook.net',
       'hotjar.com',
-      'segment.io'
+      'segment.io',
+      'segment.com'
     ];
-    if (blocked.some(domain => url.includes(domain))) {
+    if (blocked.some(domain => host === domain || host.endsWith('.' + domain))) {
       route.abort('blockedbyclient');
     } else {
       route.continue();

@@ -307,13 +307,18 @@ test('WebGL canvas is not blank', async ({ page }) => {
   await expect(page.getByTestId('render-status')).toHaveText('Ready');
 
   // Only works if the app creates its context with preserveDrawingBuffer: true; otherwise
-  // toDataURL() returns a blank image after each frame, so use toHaveScreenshot instead.
+  // the buffer reads back empty after each frame, so use toHaveScreenshot instead.
+  // Blank means every pixel equals the first: a cleared opaque buffer (three.js's default
+  // alpha: false) is solid black, so comparing with a transparent canvas would never match.
   const isBlank = await page.evaluate(() => {
     const canvas = document.querySelector('canvas#scene') as HTMLCanvasElement;
-    const blank = document.createElement('canvas');
-    blank.width = canvas.width;
-    blank.height = canvas.height;
-    return canvas.toDataURL() === blank.toDataURL();
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const ctx = copy.getContext('2d')!;
+    ctx.drawImage(canvas, 0, 0);
+    const pixels = new Uint32Array(ctx.getImageData(0, 0, copy.width, copy.height).data.buffer);
+    return pixels.every((p) => p === pixels[0]);
   });
 
   expect(isBlank).toBe(false);
@@ -357,13 +362,16 @@ test('WebGL canvas is not blank', async ({ page }) => {
   await page.goto('/3d-viewer');
   await expect(page.getByTestId('render-status')).toHaveText('Ready');
 
-  // Needs preserveDrawingBuffer: true in the app; otherwise toDataURL() is always blank
+  // Needs preserveDrawingBuffer: true in the app. Blank means every pixel equals the first.
   const isBlank = await page.evaluate(() => {
     const canvas = document.querySelector('canvas#scene');
-    const blank = document.createElement('canvas');
-    blank.width = canvas.width;
-    blank.height = canvas.height;
-    return canvas.toDataURL() === blank.toDataURL();
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const ctx = copy.getContext('2d');
+    ctx.drawImage(canvas, 0, 0);
+    const pixels = new Uint32Array(ctx.getImageData(0, 0, copy.width, copy.height).data.buffer);
+    return pixels.every((p) => p === pixels[0]);
   });
 
   expect(isBlank).toBe(false);

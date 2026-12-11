@@ -458,7 +458,7 @@ test('logs in via mocked Google OAuth callback', async ({ page }) => {
     callbackUrl.searchParams.set('code', 'mock-auth-code-12345');
     callbackUrl.searchParams.set('state', route.request().url().match(/state=([^&]+)/)?.[1] || '');
 
-    // A page that navigates, not a 302: WebKit rejects a fulfilled cross-origin redirect,
+    // A page that navigates, not a 302: WebKit rejects redirect statuses (301, 302) in route.fulfill(),
     // and a redirect target is never routed again
     await route.fulfill({
       contentType: 'text/html',
@@ -466,7 +466,9 @@ test('logs in via mocked Google OAuth callback', async ({ page }) => {
     });
   });
 
-  // Mock the token exchange on our backend
+  // This only works when your callback page exchanges the code from the browser (an SPA calling
+  // your API). If your server exchanges it with the provider, the browser never sees that call:
+  // point the backend at a mock identity provider instead.
   await page.route('**/api/auth/callback/google**', async (route) => {
     await route.fulfill({
       status: 200,
@@ -500,7 +502,7 @@ test('handles OAuth login failure gracefully', async ({ page }) => {
     callbackUrl.searchParams.set('error', 'access_denied');
     callbackUrl.searchParams.set('error_description', 'User denied access');
 
-    // A page that navigates, not a 302: WebKit rejects a fulfilled cross-origin redirect,
+    // A page that navigates, not a 302: WebKit rejects redirect statuses (301, 302) in route.fulfill(),
     // and a redirect target is never routed again
     await route.fulfill({
       contentType: 'text/html',
@@ -527,7 +529,7 @@ test('logs in via mocked Google OAuth callback', async ({ page }) => {
     callbackUrl.searchParams.set('code', 'mock-auth-code-12345');
     callbackUrl.searchParams.set('state', route.request().url().match(/state=([^&]+)/)?.[1] || '');
 
-    // A page that navigates, not a 302: WebKit rejects a fulfilled cross-origin redirect,
+    // A page that navigates, not a 302: WebKit rejects redirect statuses (301, 302) in route.fulfill(),
     // and a redirect target is never routed again
     await route.fulfill({
       contentType: 'text/html',
@@ -535,6 +537,9 @@ test('logs in via mocked Google OAuth callback', async ({ page }) => {
     });
   });
 
+  // This only works when your callback page exchanges the code from the browser (an SPA calling
+  // your API). If your server exchanges it with the provider, the browser never sees that call:
+  // point the backend at a mock identity provider instead.
   await page.route('**/api/auth/callback/google**', async (route) => {
     await route.fulfill({
       status: 200,

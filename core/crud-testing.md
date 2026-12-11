@@ -728,6 +728,7 @@ type Product = { id: string; name: string; sku: string; price: number };
 
 // Bulk actions need several rows. Seed this test's own products and select them by SKU,
 // never the first rows of the table, which can belong to a test running in parallel.
+// Assumes /products shows newly created items on the first page (e.g. sorted newest first).
 const test = base.extend<{ products: Product[] }>({
   products: async ({ request }, use, testInfo) => {
     const suffix = `${testInfo.workerIndex}-${Date.now()}`;
@@ -858,7 +859,8 @@ test('bulk export selected items', async ({ page, products }) => {
 ```javascript
 const { test: base, expect } = require('./fixtures');
 
-// Seed this test's own products and select them by SKU, never the first rows of the table
+// Seed this test's own products and select them by SKU, never the first rows of the table.
+// Assumes /products shows newly created items on the first page.
 const test = base.extend({
   products: async ({ request }, use, testInfo) => {
     const suffix = `${testInfo.workerIndex}-${Date.now()}`;

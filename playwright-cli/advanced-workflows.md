@@ -630,7 +630,7 @@ playwright-cli click e3    # Submit
 playwright-cli screenshot --filename=feature-result.png
 
 # 6. Check for JS errors and uncaught exceptions
-playwright-cli console error
+playwright-cli console error --all   # --all: since the session began, not just since the last navigation
 
 # 7. Stop tracing and clean up
 playwright-cli tracing-stop

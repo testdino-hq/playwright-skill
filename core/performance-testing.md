@@ -15,7 +15,7 @@ const lcp = await page.evaluate(() => {
     }).observe({ type: 'largest-contentful-paint', buffered: true });
   });
 });
-expect(lcp).toBeLessThan(2500); // Good LCP threshold
+expect(lcp).toBeLessThanOrEqual(2500); // Good LCP threshold: <=2.5s
 
 // Throttle network to 3G (CDP: Chromium only)
 const client = await page.context().newCDPSession(page);
@@ -76,9 +76,9 @@ test('Core Web Vitals meet thresholds on homepage', async ({ page }) => {
 
   const vitals = await page.evaluate(() => (window as any).__webVitals);
 
-  expect(vitals.lcp).toBeLessThan(2500);   // Good: <2.5s
-  expect(vitals.cls).toBeLessThan(0.1);    // Good: <0.1
-  expect(vitals.inp).toBeLessThan(200);   // Good: <=200ms
+  expect(vitals.lcp).toBeLessThanOrEqual(2500); // Good: <=2.5s
+  expect(vitals.cls).toBeLessThanOrEqual(0.1);  // Good: <=0.1
+  expect(vitals.inp).toBeLessThanOrEqual(200);  // Good: <=200ms
 });
 ```
 
@@ -99,7 +99,7 @@ test('LCP meets threshold on homepage', async ({ page }) => {
   await page.waitForTimeout(1000);
 
   const lcp = await page.evaluate(() => window.__lcp);
-  expect(lcp).toBeLessThan(2500);
+  expect(lcp).toBeLessThanOrEqual(2500);
 });
 ```
 
