@@ -33,7 +33,7 @@ Use these during debugging, refactors, and authoring. Do not treat them as a sub
 ### `page.pickLocator()` For Interactive Discovery
 
 **Use when**: You are exploring a page, debugging a selector, or migrating a legacy suite and want Playwright to suggest a locator for the element under your cursor.
-**Avoid when**: Writing final production tests without review. Treat the picked locator as a starting point, not the final answer.
+**Avoid when**: Writing final production tests without review, or running headless or in CI: `pickLocator()` waits for you to click an element, so a headless run never resolves. Run it headed (`--headed` or `--debug`).
 
 **TypeScript**
 ```typescript
@@ -234,7 +234,7 @@ test('role-based locators cover most UI elements', async ({ page }) => {
 
 #### Disambiguating by accessible description (`description`, Playwright 1.60+)
 
-When two controls share the same accessible name but differ by their accessible *description* (`aria-describedby` / `aria-description`), Playwright 1.60's `description` option on `getByRole()` (and the other `getBy*` roles) targets the right one without falling back to CSS.
+When two controls share the same accessible name but differ by their accessible *description* (`aria-describedby` / `aria-description`), Playwright 1.60's `description` option on `getByRole()` (the only `getBy*` method that has it) targets the right one without falling back to CSS.
 
 **TypeScript**
 ```typescript
@@ -724,7 +724,7 @@ test('handle dynamic content without manual waits', async ({ page }) => {
 | `page.locator('xpath=//div[@class="form"]//input[2]')` | Fragile, unreadable, position-dependent | `page.getByLabel('Last name')` |
 | `page.getByText('Submit')` for a button | Text locators don't assert the element is interactive | `page.getByRole('button', { name: 'Submit' })` |
 | `page.locator('.item').nth(0)` on dynamic lists | Index changes when items are added/removed/reordered | `.filter({ hasText: 'Specific item' })` |
-| `page.getByText('Aceptar')` hardcoded i18n text | Fails when locale changes | `page.getByRole('button', { name: /accept/i })` or `getByTestId('confirm-btn')` |
+| `page.getByText('Aceptar')` hardcoded i18n text | Fails when locale changes | `getByTestId('confirm-btn')`, or take the expected name from your translation files for the test's locale (an English `/accept/i` fails on `Aceptar` too) |
 | `await page.waitForTimeout(3000)` | Arbitrary delay; too slow in fast environments, too short in slow ones | `await expect(locator).toBeVisible()` |
 | `page.locator('.card').locator('.card-title').locator('a')` | Deep CSS chaining breaks on any structural change | `page.getByRole('link', { name: 'Card title text' })` |
 | `page.$('selector')` (ElementHandle API) | Returns a snapshot, not auto-waiting; discouraged pattern | `page.locator('selector')` — locators are lazy and auto-wait |

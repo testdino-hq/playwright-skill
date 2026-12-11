@@ -12,8 +12,8 @@ npm init playwright@latest
 # Run tests with Angular dev server managed by Playwright
 npx playwright test
 
-# Run against a production build (recommended for CI)
-npx playwright test --project=chromium
+# Run against a production build (recommended for CI): the webServer config below builds when CI is set
+CI=1 npx playwright test
 
 # Debug a single test
 npx playwright test tests/home.spec.ts --headed --debug
