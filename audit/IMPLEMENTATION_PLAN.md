@@ -245,6 +245,18 @@ Reproduce each one first; then fix it or reject it.
 - All blocking checks are green.
 - Every FINDINGS.md item is in a final state.
 
+**Outcome (PR #35, `d101025`):** done.
+- **Blocking checks:** `check:content` is clean and blocks CI, so all three checks are blocking.
+- **Snippet exclusions:** the only `defect` entries left are the 11 deferred F-74 blocks.
+- **Final install regression** (`skills` 1.10.1, `main` vs PR #35):
+  - pack names and installed file lists are identical;
+  - the root install gives `playwright-skill`, where `main` gives seven packs (F-00);
+  - a root install has no `audit/` files;
+  - within-pack links resolve in every install. Cross-pack links (F-55, deferred) are unchanged: core has 47, as on `main`.
+- **Findings:** every finding is Resolved or Deferred.
+- **README:** the F-48 note was already in PR #28, so the README needed no further change.
+- **`audit/`:** it lives only on this branch and has never been on a PR branch.
+
 ---
 
 ## Deferred (with reasons)
