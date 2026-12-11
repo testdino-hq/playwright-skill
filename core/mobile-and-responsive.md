@@ -9,16 +9,17 @@
 import { devices } from '@playwright/test';
 
 // Predefined device profiles (viewport, userAgent, touch, deviceScaleFactor)
-devices['iPhone 14']           // 390x844, touch, Safari mobile UA
-devices['iPhone 14 Pro Max']   // 430x932, touch, Safari mobile UA
-devices['Pixel 7']             // 412x915, touch, Chrome mobile UA
+// Sizes are the viewport the page sees, which is smaller than the device screen.
+devices['iPhone 14']           // 390x664, touch, Safari mobile UA
+devices['iPhone 14 Pro Max']   // 430x740, touch, Safari mobile UA
+devices['Pixel 7']             // 412x839, touch, Chrome mobile UA
 devices['iPad Pro 11']         // 834x1194, touch, Safari tablet UA
 devices['Galaxy S9+']          // 320x658, touch, Chrome mobile UA
 devices['Desktop Chrome']      // 1280x720, no touch, Chrome desktop UA
 devices['Desktop Safari']      // 1280x720, no touch, Safari desktop UA
 
 // Landscape variants
-devices['iPhone 14 landscape'] // 844x390, touch, Safari mobile UA
+devices['iPhone 14 landscape'] // 750x340, touch, Safari mobile UA
 devices['iPad Pro 11 landscape'] // 1194x834, touch, Safari tablet UA
 ```
 
@@ -31,7 +32,7 @@ npx playwright test --project=mobile-safari
 npx playwright test
 
 # List available device names
-npx playwright test --list-devices 2>/dev/null || node -e "const {devices}=require('@playwright/test');console.log(Object.keys(devices).join('\n'))"
+node -e "const {devices}=require('@playwright/test');console.log(Object.keys(devices).join('\n'))"
 ```
 
 ## Patterns
@@ -1635,19 +1636,6 @@ test('throttle network', async ({ page, browserName }) => {
 test('offline mode', async ({ page }) => {
   await page.context().setOffline(true); // Works everywhere
 });
-```
-
-### Viewport change does not trigger CSS media queries
-
-**Cause**: `page.setViewportSize()` changes the viewport but does not trigger `resize` or `orientationchange` events in some frameworks that rely on JavaScript-based responsive logic rather than CSS media queries.
-
-```typescript
-// If media queries don't fire after setViewportSize, dispatch manually
-await page.setViewportSize({ width: 375, height: 667 });
-await page.evaluate(() => window.dispatchEvent(new Event('resize')));
-
-// Better: use the viewport in test.use() so it's set before page load
-test.use({ viewport: { width: 375, height: 667 } });
 ```
 
 ### Service worker not registering in tests
