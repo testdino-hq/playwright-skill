@@ -54,6 +54,7 @@ test('checkout dialog exposes the expected accessibility structure', async ({ pa
   await page.getByRole('button', { name: 'Open checkout' }).click();
 
   // Retries until the tree matches; a one-shot ariaSnapshot() read can miss content that renders late.
+  // Nesting must match the real tree: a button inside a named form or group goes under that node.
   await expect(page.getByRole('dialog', { name: 'Checkout' })).toMatchAriaSnapshot(`
     - heading "Checkout"
     - button "Apply coupon"
@@ -94,6 +95,7 @@ test('checkout dialog exposes the expected accessibility structure', async ({ pa
   await page.getByRole('button', { name: 'Open checkout' }).click();
 
   // Retries until the tree matches; a one-shot ariaSnapshot() read can miss content that renders late.
+  // Nesting must match the real tree: a button inside a named form or group goes under that node.
   await expect(page.getByRole('dialog', { name: 'Checkout' })).toMatchAriaSnapshot(`
     - heading "Checkout"
     - button "Apply coupon"

@@ -595,7 +595,7 @@ await page.context().storageState({ path: 'playwright/.auth/user.json' });
 use: { storageState: 'playwright/.auth/user.json' }  // must match exactly
 ```
 
-Add `.auth` to `.gitignore`:
+Add `playwright/.auth/` to `.gitignore`:
 
 ```bash
 echo "playwright/.auth/" >> .gitignore

@@ -147,7 +147,7 @@ Locates by placeholder attribute value.
 
 ---
 
-### Tier 5: `getByTestId()` -- Last Resort
+### Tier 5: `getByTestId()` -- When No User-Facing Locator Fits
 
 Locates by `data-testid` attribute.
 
@@ -160,7 +160,7 @@ Locates by `data-testid` attribute.
 - Pollutes production markup (unless stripped in build)
 - Tells you nothing about what the element looks like or does
 
-**Use only when**: The component has no semantic role, no label, no text, and you cannot change the markup. Common cases: canvas elements, third-party widgets, complex custom components.
+**Use only when**: The component has no semantic role, no label and no text, and giving it an accessible name isn't practical. Common cases: canvas elements, third-party widgets, complex custom components.
 
 ---
 

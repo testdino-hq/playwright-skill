@@ -835,7 +835,7 @@ Convert `cy.session()` or login-in-`beforeEach` patterns to Playwright's `storag
 
 1. Create an `auth.setup.ts` file (see Example 4 above).
 2. Add a `setup` project to `playwright.config.ts`.
-3. Add `.auth/` to `.gitignore`.
+3. Add `playwright/.auth/` to `.gitignore`.
 4. Remove all login code from individual test files.
 
 ### Step 5: Migrate tests file by file

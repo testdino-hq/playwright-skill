@@ -376,7 +376,7 @@ test('only one user can claim the last item', async ({ alicePage, bobPage }) => 
 import { test, expect, Browser, Page } from '@playwright/test';
 
 async function createUser(browser: Browser, name: string, room: string): Promise<Page> {
-  const context = await browser.newContext({ storageState: `auth/${name}.json` });
+  const context = await browser.newContext({ storageState: `playwright/.auth/${name}.json` });
   const page = await context.newPage();
   await page.goto(`/chat/${room}`);
   return page;
@@ -409,7 +409,7 @@ test('five users in a chat room all see each other', async ({ browser }) => {
 const { test, expect } = require('@playwright/test');
 
 async function createUser(browser, name, room) {
-  const context = await browser.newContext({ storageState: `auth/${name}.json` });
+  const context = await browser.newContext({ storageState: `playwright/.auth/${name}.json` });
   const page = await context.newPage();
   await page.goto(`/chat/${room}`);
   return page;

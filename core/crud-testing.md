@@ -584,7 +584,8 @@ import { test, expect } from './fixtures';
 test('edits a field inline by double-clicking', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: product.name });
+  // Key the row on the SKU: the row's name includes the input's value, so it changes while editing
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const nameCell = row.getByRole('cell').first();
 
   // Double-click to enter edit mode
@@ -613,7 +614,7 @@ test('edits a field inline by double-clicking', async ({ page, product }) => {
 test('cancels inline edit with Escape key', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: product.name });
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const nameCell = row.getByRole('cell').first();
 
   await nameCell.dblclick();
@@ -633,7 +634,7 @@ test('cancels inline edit with Escape key', async ({ page, product }) => {
 test('inline edit with click-away saves changes', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: product.name });
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const nameCell = row.getByRole('cell').first();
 
   await nameCell.dblclick();
@@ -651,7 +652,7 @@ test('inline edit with click-away saves changes', async ({ page, product }) => {
 test('inline edit shows validation error', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: product.name });
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const priceCell = row.getByRole('cell').nth(2);
 
   await priceCell.dblclick();
@@ -677,7 +678,8 @@ const { test, expect } = require('./fixtures');
 test('edits a field inline by double-clicking', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: product.name });
+  // Key the row on the SKU: the row's name includes the input's value, so it changes while editing
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const nameCell = row.getByRole('cell').first();
 
   await nameCell.dblclick();
@@ -697,7 +699,7 @@ test('edits a field inline by double-clicking', async ({ page, product }) => {
 test('cancels inline edit with Escape key', async ({ page, product }) => {
   await page.goto('/products');
 
-  const row = page.getByRole('row', { name: product.name });
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
   const nameCell = row.getByRole('cell').first();
 
   await nameCell.dblclick();

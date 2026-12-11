@@ -742,7 +742,7 @@ setup('authenticate as admin', async ({ page }) => {
 });
 ```
 
-Add `.auth/` to `.gitignore` — storage state files contain session tokens.
+Add `playwright/.auth/` to `.gitignore` — storage state files contain session tokens.
 
 ---
 

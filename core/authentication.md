@@ -592,7 +592,7 @@ export const test = base.extend<RoleFixtures>({
     await use(async (role) => {
       const statePath = `playwright/.auth/${role}.json`;
       if (!fs.existsSync(statePath)) {
-        throw new Error(`Auth state for role "${role}" not found at ${statePath}. Run global setup first.`);
+        throw new Error(`Auth state for role "${role}" not found at ${statePath}. Run the auth setup first.`);
       }
       const context = await browser.newContext({ storageState: statePath });
       const page = await context.newPage();
@@ -1380,7 +1380,7 @@ test.describe('unauthenticated access', () => {
 |---|---|---|---|---|
 | Most tests need auth | Setup project + `storageState` | Fastest | Shared session | Default for nearly every project. Login runs once as a traced test; all tests reuse the session file. `globalSetup` also works, without traces or fixtures. |
 | Tests modify user state | Per-worker fixture | Fast | Per worker | Tests update profile, change settings, or mutate data that could conflict between parallel workers. |
-| Multiple user roles | Per-project `storageState` | Fastest | Per role | App has admin/user/viewer roles. Each project gets its own state file from the setup project. |
+| Multiple user roles | Per-project `storageState` | Fastest | Per role | App has admin/user/viewer roles. Each project gets its own state file, saved by a setup project or `globalSetup`. |
 | Testing the login page | No `storageState` | N/A | Full | Use `test.use({ storageState: { cookies: [], origins: [] } })` to override defaults. |
 | OAuth/SSO provider | Mock the callback | Fast | Per test | Never hit real OAuth providers in CI. Mock the redirect or use API session injection. |
 | MFA is required | TOTP generation or bypass | Moderate | Per test | Generate real TOTP codes from a shared secret, or use a test-mode bypass code. |

@@ -889,7 +889,7 @@ test.beforeAll(async ({ request }) => {
 });
 
 test.afterAll(async ({ request }) => {
-  await request.delete(`/api/users/${testUser.id}`); // Cleanup may not run
+  await request.delete(`/api/users/${testUser.id}`); // Runs once, after every test has shared this user
 });
 
 test('test 1', async ({ page }) => {
@@ -898,7 +898,7 @@ test('test 1', async ({ page }) => {
 ```
 
 ```typescript
-// GOOD: Worker-scoped fixture — isolated per worker, cleanup next to setup
+// GOOD: Per-test fixture — each test gets its own user, cleanup next to setup
 import { test as base } from '@playwright/test';
 
 export const test = base.extend<{ testUser: { id: string; email: string } }>({
