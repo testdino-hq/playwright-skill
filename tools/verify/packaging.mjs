@@ -116,58 +116,76 @@ try {
   const lockCommit = (dir, name) =>
     JSON.parse(fs.readFileSync(path.join(dir, 'skills-lock.json'), 'utf8')).skills[name]?.commit;
   const read = (dir, skill, file) => fs.readFileSync(path.join(dir, '.claude', 'skills', skill, file), 'utf8');
-
-  publish(CURRENT);
+  // Each scenario runs even if an earlier one throws, so a broken SKILL.md still exercises the update paths.
+  const scenario = (label, fn) => {
+    try { fn(); } catch (e) {
+      check(`${label} ran`, false, (e.stderr?.toString() || e.message).split('\n').slice(0, 3).join(' | '));
+    }
+  };
 
   // Fresh default install: the root skill, containing every pack.
-  const fresh = project('fresh-default');
-  check('fresh default install = [playwright-skill]', sameList(add(fresh, URL), [ROOT_SKILL]), installed(fresh).join(','));
-  for (const dir of Object.keys(PACKS)) {
-    check(`fresh default install contains ${dir}/SKILL.md`,
-      fs.existsSync(path.join(fresh, '.claude', 'skills', ROOT_SKILL, dir, 'SKILL.md')));
-  }
+  scenario('fresh default install', () => {
+    publish(CURRENT);
+    const fresh = project('fresh-default');
+    check('fresh default install = [playwright-skill]', sameList(add(fresh, URL), [ROOT_SKILL]), installed(fresh).join(','));
+    for (const dir of Object.keys(PACKS)) {
+      check(`fresh default install contains ${dir}/SKILL.md`,
+        fs.existsSync(path.join(fresh, '.claude', 'skills', ROOT_SKILL, dir, 'SKILL.md')));
+    }
+
+  });
 
   // Explicit root install.
-  const root = project('explicit-root');
-  check('explicit --skill playwright-skill installs the root skill',
-    sameList(add(root, URL, '--skill', ROOT_SKILL), [ROOT_SKILL]), installed(root).join(','));
+  scenario('explicit root install', () => {
+    publish(CURRENT);
+    const root = project('explicit-root');
+    check('explicit --skill playwright-skill installs the root skill',
+      sameList(add(root, URL, '--skill', ROOT_SKILL), [ROOT_SKILL]), installed(root).join(','));
+  });
 
   // Individual packs via the public subpath form (owner/repo/<pack>), exercised as a local subfolder.
-  for (const [dir, name] of Object.entries(PACKS)) {
+  for (const [dir, name] of Object.entries(PACKS)) scenario(`pack install ${dir}/`, () => {
     const p = project(`pack-${dir}`);
     const got = add(p, path.join(scratch, dir));
     check(`pack install ${dir}/ = [${name}]`, sameList(got, [name]), got.join(','));
     const contents = fs.readdirSync(path.join(p, '.claude', 'skills', name));
     check(`pack install ${dir}/ ships no audit/ or tools/`, !contents.includes('audit') && !contents.includes('tools'));
-  }
-  const byName = project('pack-by-name');
-  check('--skill playwright-core installs only that pack',
-    sameList(add(byName, URL, '--skill', 'playwright-core'), ['playwright-core']), installed(byName).join(','));
+  });
+  scenario('pack install by name', () => {
+    publish(CURRENT);
+    const byName = project('pack-by-name');
+    check('--skill playwright-core installs only that pack',
+      sameList(add(byName, URL, '--skill', 'playwright-core'), ['playwright-core']), installed(byName).join(','));
+  });
 
   // Existing user group 1: installed the root skill before October; must update.
-  const p1 = project('existing-root-user');
-  publish(PRE_OCTOBER);
-  check('pre-October install = [playwright-skill]', sameList(add(p1, URL), [ROOT_SKILL]), installed(p1).join(','));
-  publish(CURRENT);
-  skills(p1, 'update', '-p', '-y');
-  check('pre-October root user updates to the current commit', lockCommit(p1, ROOT_SKILL) === CURRENT,
-    `lock commit ${lockCommit(p1, ROOT_SKILL)}`);
-  check('pre-October root user receives the current SKILL.md',
-    read(p1, ROOT_SKILL, 'SKILL.md') === fs.readFileSync(path.join(scratch, 'SKILL.md'), 'utf8'));
+  scenario('pre-October root user update', () => {
+    const p1 = project('existing-root-user');
+    publish(PRE_OCTOBER);
+    check('pre-October install = [playwright-skill]', sameList(add(p1, URL), [ROOT_SKILL]), installed(p1).join(','));
+    publish(CURRENT);
+    skills(p1, 'update', '-p', '-y');
+    check('pre-October root user updates to the current commit', lockCommit(p1, ROOT_SKILL) === CURRENT,
+      `lock commit ${lockCommit(p1, ROOT_SKILL)}`);
+    check('pre-October root user receives the current SKILL.md',
+      read(p1, ROOT_SKILL, 'SKILL.md') === fs.readFileSync(path.join(scratch, 'SKILL.md'), 'utf8'));
+  });
 
   // Existing user group 2: installed the seven packs since October; must keep updating.
-  const p2 = project('existing-pack-user');
-  publish(SINCE_OCTOBER);
-  check('since-October install = seven packs', sameList(add(p2, URL), Object.values(PACKS)), installed(p2).join(','));
-  fs.appendFileSync(path.join(scratch, 'core', 'SKILL.md'), '\n<!-- packaging-probe -->\n');
-  git(scratch, '-c', 'user.name=check', '-c', 'user.email=check@local', 'commit', '--quiet', '-am', 'probe');
-  publish(git(scratch, 'rev-parse', 'HEAD'));
-  skills(p2, 'update', '-p', '-y');
-  check('since-October pack user still has the seven packs', sameList(installed(p2), Object.values(PACKS)), installed(p2).join(','));
-  check('since-October pack user receives pack content changes',
-    read(p2, 'playwright-core', 'SKILL.md').includes('packaging-probe'));
+  scenario('since-October pack user update', () => {
+    const p2 = project('existing-pack-user');
+    publish(SINCE_OCTOBER);
+    check('since-October install = seven packs', sameList(add(p2, URL), Object.values(PACKS)), installed(p2).join(','));
+    fs.appendFileSync(path.join(scratch, 'core', 'SKILL.md'), '\n<!-- packaging-probe -->\n');
+    git(scratch, '-c', 'user.name=check', '-c', 'user.email=check@local', 'commit', '--quiet', '-am', 'probe');
+    publish(git(scratch, 'rev-parse', 'HEAD'));
+    skills(p2, 'update', '-p', '-y');
+    check('since-October pack user still has the seven packs', sameList(installed(p2), Object.values(PACKS)), installed(p2).join(','));
+    check('since-October pack user receives pack content changes',
+      read(p2, 'playwright-core', 'SKILL.md').includes('packaging-probe'));
+  });
 } catch (e) {
-  check('install scenarios ran', false, (e.stderr?.toString() || e.message).split('\n').slice(0, 5).join(' | '));
+  check('install setup ran', false, (e.stderr?.toString() || e.message).split('\n').slice(0, 5).join(' | '));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
