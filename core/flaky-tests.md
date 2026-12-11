@@ -140,6 +140,8 @@ When debugging a noisy trace or a long UI Mode run, use the newer filtering opti
 
 The most common source of flakiness. The fix is always the same: replace arbitrary waits and manual checks with Playwright's auto-retrying mechanisms.
 
+Web-first assertions such as `toHaveCount()` keep retrying until slow data arrives, and actions such as `click()` already wait for an animating element to settle. `toBeVisible()` does not wait for an animation to finish.
+
 **TypeScript**
 ```typescript
 import { test, expect } from '@playwright/test';
@@ -161,49 +163,7 @@ test('good: uses auto-retrying assertion', async ({ page }) => {
   await expect(page.getByTestId('data-table')).toBeVisible();
 });
 
-// ---- FIX 2: Wait for network responses before asserting ----
-
-// BAD — clicks button and immediately asserts, but data comes from API
-test('bad: does not wait for API response', async ({ page }) => {
-  await page.goto('/users');
-  await page.getByRole('button', { name: 'Load More' }).click();
-  // Flaky: API response may not have arrived yet
-  await expect(page.getByRole('listitem')).toHaveCount(20);
-});
-
-// GOOD — waits for the specific API response that populates the data
-test('good: waits for API response', async ({ page }) => {
-  await page.goto('/users');
-
-  const responsePromise = page.waitForResponse(
-    (resp) => resp.url().includes('/api/users') && resp.status() === 200
-  );
-  await page.getByRole('button', { name: 'Load More' }).click();
-  await responsePromise;
-
-  await expect(page.getByRole('listitem')).toHaveCount(20);
-});
-
-// ---- FIX 3: Handle animations and transitions ----
-
-// BAD — element exists but is mid-animation, click lands on wrong target
-test('bad: clicks during animation', async ({ page }) => {
-  await page.goto('/modal-demo');
-  await page.getByRole('button', { name: 'Open' }).click();
-  // Modal is animating in — click may miss the button inside it
-  await page.getByRole('button', { name: 'Confirm' }).click();
-});
-
-// GOOD — wait for the modal to be fully stable before interacting
-test('good: waits for stable state', async ({ page }) => {
-  await page.goto('/modal-demo');
-  await page.getByRole('button', { name: 'Open' }).click();
-  // toBeVisible auto-waits for stability (no animation in progress)
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button', { name: 'Confirm' }).click();
-});
-
-// ---- FIX 4: Use toPass() for multi-step assertions that must succeed together ----
+// ---- FIX 2: Use toPass() for multi-step assertions that must succeed together ----
 
 test('good: retry entire assertion block', async ({ page }) => {
   await page.goto('/search');
@@ -230,28 +190,7 @@ test('good: uses auto-retrying assertion', async ({ page }) => {
   await expect(page.getByTestId('data-table')).toBeVisible();
 });
 
-// FIX 2: Wait for network responses before asserting
-test('good: waits for API response', async ({ page }) => {
-  await page.goto('/users');
-
-  const responsePromise = page.waitForResponse(
-    (resp) => resp.url().includes('/api/users') && resp.status() === 200
-  );
-  await page.getByRole('button', { name: 'Load More' }).click();
-  await responsePromise;
-
-  await expect(page.getByRole('listitem')).toHaveCount(20);
-});
-
-// FIX 3: Handle animations and transitions
-test('good: waits for stable state', async ({ page }) => {
-  await page.goto('/modal-demo');
-  await page.getByRole('button', { name: 'Open' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button', { name: 'Confirm' }).click();
-});
-
-// FIX 4: Use toPass() for multi-step assertions
+// FIX 2: Use toPass() for multi-step assertions
 test('good: retry entire assertion block', async ({ page }) => {
   await page.goto('/search');
 
