@@ -283,9 +283,9 @@
     "category": "defect",
     "reason": "F-74: processingStart on PerformanceEntry"
   },
-  "core/react.md#8bccdaa3d91f": {
-    "category": "defect",
-    "reason": "F-73: JSX in a .ct.ts file"
+  "core/react.md#35671bc4448b": {
+    "category": "other-language",
+    "reason": "JSX (tsx) in a typescript fence"
   },
   "core/test-architecture.md#f56075750a54": {
     "category": "other-language",
