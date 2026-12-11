@@ -11,7 +11,8 @@
 
 ```
 Is this service part of YOUR codebase (your API, your backend)?
-├── YES → Do NOT mock. Test the real integration.
+├── YES → Test the real integration for core flows.
+│   ├── Need an error, empty or slow state? → Mock it for that test only.
 │   ├── Is it slow? → Optimize the service, not the test.
 │   └── Is it flaky? → Fix the service. Flaky infra is a bug.
 └── NO → It's a third-party service.
@@ -31,7 +32,7 @@ Is this service part of YOUR codebase (your API, your backend)?
 
 | Scenario | Mock? | Why | Strategy |
 |---|---|---|---|
-| Your own REST/GraphQL API | Never | This IS the integration you are testing | Hit real API against staging or local dev |
+| Your own REST/GraphQL API | Only for hard-to-reproduce states | This IS the integration you are testing | Hit the real API for core flows; mock it only to force error, empty or slow states |
 | Your database (through your API) | Never | Data round-trips are the whole point of E2E | Seed via API or fixtures, never mock DB |
 | Authentication (your auth system) | Mostly no | Auth bugs are critical; test the real flow | Use `storageState` to skip login in most tests, but keep a few real login tests |
 | Stripe / payment gateway | Always | Costs money, rate-limited, flaky in CI | `route.fulfill()` with expected responses |
@@ -815,7 +816,7 @@ test.describe('mock contract validation', () => {
 | Mock at the wrong layer (intercepting your own frontend HTTP client) | Bypasses request/response serialization, headers, error handling. | Mock at the network level with `page.route()`. This tests your full HTTP client code. |
 | Copy-paste mock responses across dozens of test files | One API change requires updating 40 files. Mocks diverge. | Centralize mocks in fixtures or helper files. Single source of truth. |
 | Mock with `page.evaluate()` to stub `fetch`/`XMLHttpRequest` | Fragile, does not survive navigation, misses service workers. | Use `page.route()` which intercepts at the network layer. |
-| Block all network requests and whitelist | Extremely brittle. Every new API endpoint requires a whitelist update. Tests break on any backend change. | Allow all traffic by default. Selectively mock only the third-party services you need to. |
+| Block all network requests and whitelist | Extremely brittle. Every new API endpoint requires a whitelist update. Tests break on any backend change. | Allow all traffic by default. Mock the third-party services you need to, and your own API only to force error, empty or slow states. |
 
 ## Related
 
