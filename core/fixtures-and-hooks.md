@@ -767,14 +767,14 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   },
 
   adminPage: async ({ browser }, use) => {
-    const ctx = await browser.newContext({ storageState: 'auth/admin.json' });
+    const ctx = await browser.newContext({ storageState: 'playwright/.auth/admin.json' });
     const page = await ctx.newPage();
     await use(page);
     await ctx.close();
   },
 
   editorPage: async ({ browser }, use) => {
-    const ctx = await browser.newContext({ storageState: 'auth/editor.json' });
+    const ctx = await browser.newContext({ storageState: 'playwright/.auth/editor.json' });
     const page = await ctx.newPage();
     await use(page);
     await ctx.close();
@@ -962,7 +962,11 @@ export const test = base.extend({
 
 ```typescript
 // GOOD: Separate fixtures, each with one responsibility
-export const test = base.extend({
+export const test = base.extend<{
+  authenticatedPage: Page;
+  testProduct: { id: string; name: string };
+  blockAnalytics: void;
+}>({
   authenticatedPage: async ({ page }, use) => {
     await page.goto('/login');
     await page.getByLabel('Email').fill('user@test.com');
@@ -1004,16 +1008,16 @@ const editorTest = createFixture('editor', ['read', 'write'], { mfa: false });
 
 ```typescript
 // GOOD: Explicit fixtures — boring but readable
-export const test = base.extend({
+export const test = base.extend<{ adminPage: Page; editorPage: Page }>({
   adminPage: async ({ browser }, use) => {
-    const ctx = await browser.newContext({ storageState: 'auth/admin.json' });
+    const ctx = await browser.newContext({ storageState: 'playwright/.auth/admin.json' });
     const page = await ctx.newPage();
     await use(page);
     await ctx.close();
   },
 
   editorPage: async ({ browser }, use) => {
-    const ctx = await browser.newContext({ storageState: 'auth/editor.json' });
+    const ctx = await browser.newContext({ storageState: 'playwright/.auth/editor.json' });
     const page = await ctx.newPage();
     await use(page);
     await ctx.close();
@@ -1024,7 +1028,7 @@ export const test = base.extend({
 ### 5. Not Typing Fixtures in TypeScript
 
 ```typescript
-// BAD: No type parameter — no autocomplete, no compile-time errors
+// BAD: No type parameter — TypeScript rejects the fixture object and gives no autocomplete
 export const test = base.extend({
   myFixture: async ({ page }, use) => {
     await use({ count: 42 });

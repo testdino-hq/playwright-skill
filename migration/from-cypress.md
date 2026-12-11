@@ -49,7 +49,7 @@ Cypress is limited to a single browser tab and a single browser. Playwright can 
 
 ### 5. Custom commands vs fixtures
 
-Cypress extends via `Cypress.Commands.add()` -- a global mutable registry. Playwright uses `test.extend()` fixtures with dependency injection, guaranteed teardown, and type safety. Fixtures are dramatically more powerful.
+Cypress extends via `Cypress.Commands.add()` -- a global mutable registry. Playwright uses `test.extend()` fixtures with dependency injection, automatic teardown, and type safety. Fixtures are dramatically more powerful.
 
 ## Command Mapping Table
 
@@ -479,7 +479,7 @@ describe('Dashboard', () => {
 import { test as setup, expect } from '@playwright/test';
 import path from 'path';
 
-const authFile = path.join(__dirname, '../.auth/user.json');
+const authFile = path.join(__dirname, '../playwright/.auth/user.json');
 
 setup('authenticate', async ({ page }) => {
   await page.goto('/login');
@@ -507,7 +507,7 @@ export default defineConfig({
       name: 'chromium',
       dependencies: ['setup'],
       use: {
-        storageState: '.auth/user.json',
+        storageState: 'playwright/.auth/user.json',
       },
     },
   ],
@@ -532,7 +532,7 @@ test.describe('Dashboard', () => {
 const { test: setup, expect } = require('@playwright/test');
 const path = require('path');
 
-const authFile = path.join(__dirname, '../.auth/user.json');
+const authFile = path.join(__dirname, '../playwright/.auth/user.json');
 
 setup('authenticate', async ({ page }) => {
   await page.goto('/login');
@@ -556,7 +556,7 @@ module.exports = defineConfig({
       name: 'chromium',
       dependencies: ['setup'],
       use: {
-        storageState: '.auth/user.json',
+        storageState: 'playwright/.auth/user.json',
       },
     },
   ],
@@ -1093,8 +1093,8 @@ Test collaboration features with multiple independent browser contexts:
 
 ```typescript
 test('two users can collaborate', async ({ browser }) => {
-  const aliceContext = await browser.newContext({ storageState: 'auth/alice.json' });
-  const bobContext = await browser.newContext({ storageState: 'auth/bob.json' });
+  const aliceContext = await browser.newContext({ storageState: 'playwright/.auth/alice.json' });
+  const bobContext = await browser.newContext({ storageState: 'playwright/.auth/bob.json' });
   const alicePage = await aliceContext.newPage();
   const bobPage = await bobContext.newPage();
 

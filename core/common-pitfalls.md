@@ -682,7 +682,7 @@ test('viewer can view users', async ({ page }) => { /* ... */ });
 
 // GOOD — grouped by role, scoped configuration
 test.describe('admin users', () => {
-  test.use({ storageState: '.auth/admin.json' });
+  test.use({ storageState: 'playwright/.auth/admin.json' });
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/admin/users');
@@ -699,7 +699,7 @@ test.describe('admin users', () => {
 });
 
 test.describe('viewer users', () => {
-  test.use({ storageState: '.auth/viewer.json' });
+  test.use({ storageState: 'playwright/.auth/viewer.json' });
 
   test('can view user list', async ({ page }) => {
     await page.goto('/admin/users');
@@ -718,7 +718,7 @@ test.describe('viewer users', () => {
 const { test, expect } = require('@playwright/test');
 
 test.describe('admin users', () => {
-  test.use({ storageState: '.auth/admin.json' });
+  test.use({ storageState: 'playwright/.auth/admin.json' });
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/admin/users');

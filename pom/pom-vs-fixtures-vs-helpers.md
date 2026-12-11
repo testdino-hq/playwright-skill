@@ -404,7 +404,7 @@ test('new user sees onboarding prompt', async ({ authenticatedPage, testUser }) 
 **Key principles for custom fixtures:**
 - Use `test.extend()` to define fixtures -- never use module-level variables
 - The `use()` callback separates setup (before) from teardown (after)
-- Teardown runs even if the test fails or crashes -- this is the main advantage over `afterEach`
+- Teardown sits next to its setup and runs after a failed or timed-out test, as `afterEach` does; neither survives a worker crash
 - Fixtures compose: one fixture can depend on another (`authenticatedPage` depends on `testUser`)
 - Fixtures are lazy: they are only created when a test actually requests them
 - Wrap page objects in fixtures to get automatic lifecycle management
@@ -791,7 +791,7 @@ class LoginPage {
 }
 ```
 
-**Problem:** Page objects should only encapsulate UI interaction. Resource lifecycle (create user, seed database) belongs in fixtures where teardown is guaranteed.
+**Problem:** Page objects should only encapsulate UI interaction. Resource lifecycle (create user, seed database) belongs in fixtures, where teardown runs automatically.
 
 **Fix:** Move `createTestUser` and `deleteTestUser` into a `testUser` fixture. Keep only `signIn` in the page object.
 
@@ -907,7 +907,7 @@ export async function cleanupTestUser(request: APIRequestContext) {
 }
 ```
 
-**Problem:** Module-level state leaks between parallel tests. Cleanup is not guaranteed if the test crashes. This is a fixture pretending to be a helper.
+**Problem:** Module-level state leaks between parallel tests. Cleanup is skipped when the test fails before reaching it. This is a fixture pretending to be a helper.
 
 **Fix:** If it has side effects and needs cleanup, make it a fixture.
 

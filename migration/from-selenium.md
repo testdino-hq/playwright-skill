@@ -905,7 +905,7 @@ Each test gets a fresh browser context (like an incognito window). Cookies, loca
 
 ### Test Fixtures
 
-Playwright's fixture system provides dependency injection for test setup and teardown. Fixtures guarantee cleanup even if a test crashes. Selenium relies on `@BeforeEach` / `@AfterEach` which skip teardown on hard failures.
+Playwright's fixture system provides dependency injection for test setup and teardown. A fixture keeps cleanup next to its setup and runs it after failures and timeouts. Selenium spreads the same work across `@BeforeEach` / `@AfterEach` hooks.
 
 ```typescript
 // Custom fixture for authenticated user — reusable across all tests

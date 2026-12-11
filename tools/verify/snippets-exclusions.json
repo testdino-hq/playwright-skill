@@ -231,19 +231,11 @@
     "category": "intentional-bad",
     "reason": "BAD: one fixture doing everything"
   },
-  "core/fixtures-and-hooks.md#d86ec15e4bf3": {
-    "category": "defect",
-    "reason": "F-74: untyped base.extend (GOOD example)"
-  },
   "core/fixtures-and-hooks.md#0435da470fec": {
     "category": "intentional-bad",
     "reason": "BAD: fixture factory; setupRole is illustrative"
   },
-  "core/fixtures-and-hooks.md#75266ea215c2": {
-    "category": "defect",
-    "reason": "F-74: untyped base.extend (GOOD example)"
-  },
-  "core/fixtures-and-hooks.md#a44ca69bbc51": {
+  "core/fixtures-and-hooks.md#c29756693477": {
     "category": "intentional-bad",
     "reason": "BAD: untyped base.extend"
   },

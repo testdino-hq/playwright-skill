@@ -7,8 +7,8 @@
 
 ```typescript
 // Two independent browser contexts in one test = two users
-const alice = await browser.newContext({ storageState: 'auth/alice.json' });
-const bob = await browser.newContext({ storageState: 'auth/bob.json' });
+const alice = await browser.newContext({ storageState: 'playwright/.auth/alice.json' });
+const bob = await browser.newContext({ storageState: 'playwright/.auth/bob.json' });
 const alicePage = await alice.newPage();
 const bobPage = await bob.newPage();
 
@@ -32,8 +32,8 @@ import { test, expect } from '@playwright/test';
 
 test('alice sends a message and bob sees it', async ({ browser }) => {
   // Create two isolated contexts
-  const aliceContext = await browser.newContext({ storageState: 'auth/alice.json' });
-  const bobContext = await browser.newContext({ storageState: 'auth/bob.json' });
+  const aliceContext = await browser.newContext({ storageState: 'playwright/.auth/alice.json' });
+  const bobContext = await browser.newContext({ storageState: 'playwright/.auth/bob.json' });
 
   const alicePage = await aliceContext.newPage();
   const bobPage = await bobContext.newPage();
@@ -63,8 +63,8 @@ test('alice sends a message and bob sees it', async ({ browser }) => {
 const { test, expect } = require('@playwright/test');
 
 test('alice sends a message and bob sees it', async ({ browser }) => {
-  const aliceContext = await browser.newContext({ storageState: 'auth/alice.json' });
-  const bobContext = await browser.newContext({ storageState: 'auth/bob.json' });
+  const aliceContext = await browser.newContext({ storageState: 'playwright/.auth/alice.json' });
+  const bobContext = await browser.newContext({ storageState: 'playwright/.auth/bob.json' });
 
   const alicePage = await aliceContext.newPage();
   const bobPage = await bobContext.newPage();
@@ -102,7 +102,7 @@ type MultiUserFixtures = {
 
 export const test = base.extend<MultiUserFixtures>({
   aliceContext: async ({ browser }, use) => {
-    const context = await browser.newContext({ storageState: 'auth/alice.json' });
+    const context = await browser.newContext({ storageState: 'playwright/.auth/alice.json' });
     await use(context);
     await context.close();
   },
@@ -111,7 +111,7 @@ export const test = base.extend<MultiUserFixtures>({
     await use(page);
   },
   bobContext: async ({ browser }, use) => {
-    const context = await browser.newContext({ storageState: 'auth/bob.json' });
+    const context = await browser.newContext({ storageState: 'playwright/.auth/bob.json' });
     await use(context);
     await context.close();
   },
@@ -145,7 +145,7 @@ const { test: base, expect } = require('@playwright/test');
 
 const test = base.extend({
   aliceContext: async ({ browser }, use) => {
-    const context = await browser.newContext({ storageState: 'auth/alice.json' });
+    const context = await browser.newContext({ storageState: 'playwright/.auth/alice.json' });
     await use(context);
     await context.close();
   },
@@ -154,7 +154,7 @@ const test = base.extend({
     await use(page);
   },
   bobContext: async ({ browser }, use) => {
-    const context = await browser.newContext({ storageState: 'auth/bob.json' });
+    const context = await browser.newContext({ storageState: 'playwright/.auth/bob.json' });
     await use(context);
     await context.close();
   },

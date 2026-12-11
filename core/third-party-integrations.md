@@ -155,7 +155,7 @@ test('complete Stripe checkout with test card', async ({ page }) => {
   await page.goto('/checkout');
 
   // Stripe Elements load in an iframe
-  const stripeFrame = page.frameLocator('iframe[name*="__privateStripeFrame"]').first();
+  const stripeFrame = page.locator('iframe[name*="__privateStripeFrame"]').first().contentFrame();
 
   // Fill card details inside the Stripe iframe
   await stripeFrame.getByPlaceholder('Card number').fill('4242424242424242');
@@ -202,7 +202,7 @@ test('Stripe checkout with mocked API for speed', async ({ page }) => {
 test('handles declined card gracefully', async ({ page }) => {
   await page.goto('/checkout');
 
-  const stripeFrame = page.frameLocator('iframe[name*="__privateStripeFrame"]').first();
+  const stripeFrame = page.locator('iframe[name*="__privateStripeFrame"]').first().contentFrame();
   // Stripe test card that always declines
   await stripeFrame.getByPlaceholder('Card number').fill('4000000000000002');
   await stripeFrame.getByPlaceholder('MM / YY').fill('12/28');
@@ -221,7 +221,7 @@ const { test, expect } = require('@playwright/test');
 test('complete Stripe checkout with test card', async ({ page }) => {
   await page.goto('/checkout');
 
-  const stripeFrame = page.frameLocator('iframe[name*="__privateStripeFrame"]').first();
+  const stripeFrame = page.locator('iframe[name*="__privateStripeFrame"]').first().contentFrame();
   await stripeFrame.getByPlaceholder('Card number').fill('4242424242424242');
   await stripeFrame.getByPlaceholder('MM / YY').fill('12/28');
   await stripeFrame.getByPlaceholder('CVC').fill('123');

@@ -546,7 +546,7 @@ test('interact with content inside an iframe', async ({ page }) => {
   await expect(nestedFrame.getByText('Payment confirmed')).toBeVisible();
 
   // Frame by nth index — when no better selector exists
-  const secondFrame = page.frameLocator('iframe').nth(1);
+  const secondFrame = page.locator('iframe').nth(1).contentFrame();
   await expect(secondFrame.getByRole('heading')).toBeVisible();
 });
 ```
@@ -569,7 +569,7 @@ test('interact with content inside an iframe', async ({ page }) => {
     .frameLocator('#inner-frame');
   await expect(nestedFrame.getByText('Payment confirmed')).toBeVisible();
 
-  const secondFrame = page.frameLocator('iframe').nth(1);
+  const secondFrame = page.locator('iframe').nth(1).contentFrame();
   await expect(secondFrame.getByRole('heading')).toBeVisible();
 });
 ```

@@ -572,7 +572,7 @@ playwright-cli run-code "async page => {
   for (const sel of selectors) {
     try {
       const btn = page.locator(sel).first();
-      if (await btn.isVisible({ timeout: 1000 })) {
+      if (await btn.waitFor({ timeout: 1000 }).then(() => true, () => false)) {
         await btn.click();
         return 'Dismissed cookie banner with: ' + sel;
       }
