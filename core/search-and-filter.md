@@ -404,7 +404,8 @@ test('filters by multiple categories simultaneously', async ({ page }) => {
 
   // Select multiple category checkboxes
   await sidebar.getByLabel('Electronics').check();
-  const responsePromise = page.waitForResponse('**/api/products?*');
+  // Match the Clothing request: the Electronics response may still be in flight
+  const responsePromise = page.waitForResponse((r) => r.url().includes('/api/products?') && /clothing/i.test(r.url()));
   await sidebar.getByLabel('Clothing').check();
 
   // Wait for results to update
@@ -443,7 +444,8 @@ test('removes one filter from a multi-select filter', async ({ page }) => {
 
   // Apply two filters
   await sidebar.getByLabel('Electronics').check();
-  const responsePromise = page.waitForResponse('**/api/products?*');
+  // Match the Clothing request: the Electronics response may still be in flight
+  const responsePromise = page.waitForResponse((r) => r.url().includes('/api/products?') && /clothing/i.test(r.url()));
   await sidebar.getByLabel('Clothing').check();
   await responsePromise;
 
@@ -480,7 +482,8 @@ test('multi-select dropdown filter', async ({ page }) => {
 
   // Select multiple options from the dropdown
   await page.getByRole('option', { name: 'Featured' }).click();
-  const responsePromise = page.waitForResponse('**/api/products?*');
+  // Match the On Sale request: the Featured response may still be in flight
+  const responsePromise = page.waitForResponse((r) => r.url().includes('/api/products?') && /sale/i.test(r.url()));
   await page.getByRole('option', { name: 'On Sale' }).click();
 
   // Close the dropdown
@@ -509,7 +512,8 @@ test('filters by multiple categories simultaneously', async ({ page }) => {
   const sidebar = page.getByRole('complementary');
 
   await sidebar.getByLabel('Electronics').check();
-  const responsePromise = page.waitForResponse('**/api/products?*');
+  // Match the Clothing request: the Electronics response may still be in flight
+  const responsePromise = page.waitForResponse((r) => r.url().includes('/api/products?') && /clothing/i.test(r.url()));
   await sidebar.getByLabel('Clothing').check();
 
   await responsePromise;
@@ -528,7 +532,8 @@ test('removes one filter from a multi-select filter', async ({ page }) => {
   const sidebar = page.getByRole('complementary');
 
   await sidebar.getByLabel('Electronics').check();
-  const responsePromise = page.waitForResponse('**/api/products?*');
+  // Match the Clothing request: the Electronics response may still be in flight
+  const responsePromise = page.waitForResponse((r) => r.url().includes('/api/products?') && /clothing/i.test(r.url()));
   await sidebar.getByLabel('Clothing').check();
   await responsePromise;
 
@@ -1333,8 +1338,12 @@ test('highlights matching terms in search results', async ({ page }) => {
 test('search results are shareable via URL', async ({ page, context }) => {
   await page.goto('/products');
 
-  await page.getByRole('searchbox', { name: /search/i }).fill('keyboard');
+  // The category filter applies on its own; let its response land before searching
+  const filterPromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('complementary').getByLabel('Electronics').check();
+  await filterPromise;
+
+  await page.getByRole('searchbox', { name: /search/i }).fill('keyboard');
   const responsePromise = page.waitForResponse('**/api/products?*');
   await page.getByRole('searchbox', { name: /search/i }).press('Enter');
 
