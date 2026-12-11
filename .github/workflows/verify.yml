@@ -11,8 +11,6 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    # Report-only until the baseline is clean; flip to blocking per audit/IMPLEMENTATION_PLAN.md Phase 8.
-    continue-on-error: true
     defaults:
       run:
         working-directory: tools
@@ -26,11 +24,15 @@ jobs:
           cache: npm
           cache-dependency-path: tools/package-lock.json
       - run: npm ci
+      # content and snippets are report-only until their baselines are clean (plan Phase 8);
+      # packaging already passes on a verified baseline, so it blocks.
       - name: content
         if: always()
+        continue-on-error: true
         run: npm run -s check:content
       - name: snippets
         if: always()
+        continue-on-error: true
         run: npm run -s check:snippets
       - name: packaging
         if: always()
