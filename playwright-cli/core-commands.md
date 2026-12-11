@@ -312,9 +312,9 @@ playwright-cli eval "el => el.getBoundingClientRect()" e1
 playwright-cli eval "JSON.stringify(performance.timing)"
 playwright-cli eval "window.innerWidth + 'x' + window.innerHeight"
 
-# Machine-readable output (0.1.26+): --format=json prints valid JSON, e.g. for jq.
-# The default prints JavaScript inspection output, which is not JSON for objects.
-playwright-cli eval "({ title: document.title, links: document.links.length })" --format=json
+# Strict JSON for jq (0.1.26+): the default prints JSON only for JSON-compatible values,
+# so a Date, undefined or NaN in the result is not valid JSON; --format=json always JSON.stringifies.
+playwright-cli eval "({ title: document.title, loadedAt: new Date() })" --format=json
 ```
 
 ## Example Workflows

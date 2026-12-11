@@ -85,7 +85,7 @@ playwright-cli drag <src-ref> <dst-ref>      # Drag and drop
 playwright-cli upload ./file.pdf             # Upload to the open file chooser (click the input first)
 playwright-cli eval "document.title"         # Evaluate JS expression
 playwright-cli eval "el => el.textContent" <ref>  # Evaluate on element
-playwright-cli eval "({ a: 1 })" --format=json  # Print valid JSON (0.1.26+)
+playwright-cli eval "({ at: new Date() })" --format=json  # Always JSON.stringify (0.1.26+)
 playwright-cli close                         # Close the browser
 ```
 

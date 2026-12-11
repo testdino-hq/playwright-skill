@@ -75,8 +75,10 @@ playwright-cli route "**/api/search*" --body='[]' --content-type=application/jso
 ### Mock with Custom Headers
 
 ```bash
-# Let a cross-origin page read the mock (0.1.26+; on older versions, use --header="Access-Control-Allow-Origin: *")
-playwright-cli route "**/api/**" --body='{"ok":true}' --allow-origin='*' --header="X-Request-Id: mock-123"
+# A mocked response is readable cross-origin without any CORS header. Set one only to test the
+# app's CORS handling (0.1.26+; older: --header="Access-Control-Allow-Origin: ..."). For requests
+# sent with credentials, use the page's exact origin (not "*") and add Allow-Credentials.
+playwright-cli route "**/api/**" --body='{"ok":true}' --allow-origin='http://localhost:3000' --header="Access-Control-Allow-Credentials: true"
 
 # Set caching headers
 playwright-cli route "**/static/**" --header="Cache-Control: max-age=3600"
@@ -280,6 +282,8 @@ playwright-cli route "**/*" --resource-type=stylesheet --abort
 
 # Older versions: match by extension (misses URLs without one)
 playwright-cli route "**/*.{png,jpg,jpeg,gif,svg,webp}" --status=404
+playwright-cli route "**/*.{woff,woff2,ttf,eot}" --status=404
+playwright-cli route "**/*.css" --status=404
 ```
 
 ### Block Third-Party Scripts
