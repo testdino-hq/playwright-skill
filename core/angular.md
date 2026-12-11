@@ -150,7 +150,7 @@ Add scripts to `package.json`:
 
 ### Environment Configuration
 
-Angular uses `environment.ts` and `environment.prod.ts` for build-time configuration. For test-specific settings, use environment variables passed through the Playwright config.
+Angular uses `environment.ts` and `environment.prod.ts` for build-time configuration. The Angular CLI doesn't read environment variables into the browser bundle, so a variable set in `webServer.env` never reaches the app. For test-specific settings, add a build configuration (with its own environment file, or `define` in `angular.json`) and serve it.
 
 **TypeScript**
 ```typescript
@@ -162,9 +162,6 @@ webServer: {
   url: 'http://localhost:4200',
   reuseExistingServer: !process.env.CI,
   timeout: 120_000,
-  env: {
-    NG_APP_API_URL: 'http://localhost:4200/api',
-  },
 },
 ```
 
@@ -515,16 +512,17 @@ test.describe('Angular Material components', () => {
   test('mat-paginator controls table pagination', async ({ page }) => {
     await page.goto('/users');
 
-    await expect(page.getByText('1 - 10 of 50')).toBeVisible();
+    // MatPaginator's range label uses an en dash (–), not a hyphen
+    await expect(page.getByText('1 – 10 of 50')).toBeVisible();
 
     // Navigate to next page
     await page.getByRole('button', { name: 'Next page' }).click();
-    await expect(page.getByText('11 - 20 of 50')).toBeVisible();
+    await expect(page.getByText('11 – 20 of 50')).toBeVisible();
 
     // Change page size
     await page.getByRole('combobox', { name: 'Items per page' }).click();
     await page.getByRole('option', { name: '25' }).click();
-    await expect(page.getByText('1 - 25 of 50')).toBeVisible();
+    await expect(page.getByText('1 – 25 of 50')).toBeVisible();
   });
 
   test('mat-snack-bar notification appears and dismisses', async ({ page }) => {
@@ -1010,7 +1008,7 @@ Angular uses Zone.js to detect async operations and trigger change detection. Pl
 |---|---|---|
 | Local development | `npx ng serve` | Fast rebuild, source maps, no optimization |
 | CI (production build) | `npx ng build && npx http-server dist/your-app/browser -p 4200 -s` | Tests the real production bundle |
-| CI (SSR/Universal) | `npx ng build --ssr && node dist/your-app/server/server.mjs` | Tests server-side rendered Angular |
+| CI (SSR/Universal) | `npx ng build --ssr && PORT=4200 node dist/your-app/server/server.mjs` | Tests server-side rendered Angular. The SSR server listens on `PORT` (default 4000), so set it to match `webServer.url` |
 | Staging environment | No `webServer` needed | Point `baseURL` to the staging URL |
 
 The `-s` flag on `http-server` enables SPA fallback (sends `index.html` for all routes), which is essential for Angular Router to work correctly.
@@ -1036,8 +1034,9 @@ If your Angular app uses server-side rendering:
 webServer: {
   command: process.env.CI
     ? 'npx ng build --ssr && node dist/your-app/server/server.mjs'
-    : 'npx ng serve --ssr',
+    : 'npx ng serve', // renders with SSR when the project has SSR configured; there is no --ssr flag
   url: 'http://localhost:4200',
+  env: { PORT: '4200' }, // the built SSR server listens on PORT, default 4000
   reuseExistingServer: !process.env.CI,
   timeout: 180_000, // SSR builds are slower
 },

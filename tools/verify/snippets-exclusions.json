@@ -75,14 +75,6 @@
     "category": "fragment",
     "reason": "continues the AxeBuilder example above"
   },
-  "core/angular.md#8740179a94d5": {
-    "category": "fragment",
-    "reason": "config excerpt (webServer key only)"
-  },
-  "core/angular.md#965b5c171cd5": {
-    "category": "fragment",
-    "reason": "config excerpt (webServer key only)"
-  },
   "core/api-testing.md#89b4e258b31a": {
     "category": "fragment",
     "reason": "User is the reader's own type"
@@ -390,5 +382,13 @@
   "core/flaky-tests.md#57ddf769f3e6": {
     "category": "intentional-bad",
     "reason": "BAD/GOOD pair"
+  },
+  "core/angular.md#f5640ff39270": {
+    "category": "fragment",
+    "reason": "config excerpt (webServer key only)"
+  },
+  "core/angular.md#2ea018ac08e3": {
+    "category": "fragment",
+    "reason": "config excerpt (webServer key only)"
   }
 }

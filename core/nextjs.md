@@ -354,7 +354,8 @@ test.describe('dynamic routes', () => {
   test('non-existent slug shows 404 page', async ({ page }) => {
     const response = await page.goto('/blog/this-post-does-not-exist');
 
-    // Next.js returns 404 for pages that call notFound() or return { notFound: true }
+    // notFound() sets 404 only before streaming starts; once a loading.js or <Suspense>
+    // fallback has been sent, the status is already 200 and only the page shows the 404
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
   });
@@ -396,6 +397,7 @@ test.describe('dynamic routes', () => {
   test('non-existent slug shows 404 page', async ({ page }) => {
     const response = await page.goto('/blog/this-post-does-not-exist');
 
+    // 404 only if notFound() runs before streaming starts; otherwise the status is 200
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
   });
@@ -670,8 +672,12 @@ test.describe('hydration', () => {
     });
 
     await page.goto('/');
-    // Wait for hydration to complete -- interactive elements become clickable
-    await page.getByRole('button', { name: 'Get started' }).click();
+    // click() doesn't wait for hydration: a server-rendered button is clickable before React
+    // attaches its handler. Retry until a client-only handler responds, then read the console.
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Increment' }).click();
+      await expect(page.getByTestId('counter-value')).not.toHaveText('0', { timeout: 1000 });
+    }).toPass();
 
     // Filter for hydration-specific errors
     const hydrationErrors = consoleErrors.filter(
@@ -687,13 +693,15 @@ test.describe('hydration', () => {
   test('interactive elements work after hydration', async ({ page }) => {
     await page.goto('/');
 
-    // This button relies on a client component event handler
-    // If hydration fails, the click will do nothing
+    // This button relies on a client component event handler. A click before hydration is
+    // lost, so retry it; if hydration never happens, toPass times out and the test fails.
     const counter = page.getByTestId('counter-value');
     await expect(counter).toHaveText('0');
 
-    await page.getByRole('button', { name: 'Increment' }).click();
-    await expect(counter).toHaveText('1');
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Increment' }).click();
+      await expect(counter).not.toHaveText('0', { timeout: 1000 });
+    }).toPass();
   });
 
   test('date/time renders without hydration mismatch', async ({ page }) => {
@@ -724,7 +732,10 @@ test.describe('hydration', () => {
     });
 
     await page.goto('/');
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Increment' }).click();
+      await expect(page.getByTestId('counter-value')).not.toHaveText('0', { timeout: 1000 });
+    }).toPass();
 
     const hydrationErrors = consoleErrors.filter(
       (e) =>
@@ -742,8 +753,10 @@ test.describe('hydration', () => {
     const counter = page.getByTestId('counter-value');
     await expect(counter).toHaveText('0');
 
-    await page.getByRole('button', { name: 'Increment' }).click();
-    await expect(counter).toHaveText('1');
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Increment' }).click();
+      await expect(counter).not.toHaveText('0', { timeout: 1000 });
+    }).toPass();
   });
 
   test('date/time renders without hydration mismatch', async ({ page }) => {
