@@ -227,7 +227,7 @@
     "category": "defect",
     "reason": "F-74: untyped base.extend"
   },
-  "core/fixtures-and-hooks.md#d9ccddaf8559": {
+  "core/fixtures-and-hooks.md#12aeec6eb54a": {
     "category": "intentional-bad",
     "reason": "BAD: one fixture doing everything"
   },
@@ -239,7 +239,7 @@
     "category": "intentional-bad",
     "reason": "BAD: untyped base.extend"
   },
-  "core/flaky-tests.md#2955e2ad2f8c": {
+  "core/flaky-tests.md#2bd8619851eb": {
     "category": "defect",
     "reason": "F-74: untyped base.extend"
   },

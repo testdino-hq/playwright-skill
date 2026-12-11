@@ -405,7 +405,7 @@ export const test = base.extend({
   // Auto fixture: block all external services in every test
   stubExternals: [async ({ page }, use) => {
     // Block third-party scripts that vary between environments
-    await page.route(/google-analytics|segment|hotjar|intercom/, (route) =>
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
       route.abort()
     );
 
@@ -464,7 +464,7 @@ const { test: base, expect } = require('@playwright/test');
 
 const test = base.extend({
   stubExternals: [async ({ page }, use) => {
-    await page.route(/google-analytics|segment|hotjar|intercom/, (route) =>
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
       route.abort()
     );
 

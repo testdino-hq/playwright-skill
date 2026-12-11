@@ -487,7 +487,7 @@ test('override feature flags from real config', async ({ page }) => {
 import { test, expect } from '@playwright/test';
 
 test('block analytics and tracking scripts', async ({ page }) => {
-  await page.route(/(google-analytics|segment|hotjar|mixpanel)/, (route) =>
+  await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
     route.abort()
   );
 
@@ -540,7 +540,7 @@ test('block by resource type', async ({ context }) => {
 const { test, expect } = require('@playwright/test');
 
 test('block analytics and tracking scripts', async ({ page }) => {
-  await page.route(/(google-analytics|segment|hotjar|mixpanel)/, (route) =>
+  await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
     route.abort()
   );
 
