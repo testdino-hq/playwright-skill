@@ -17,6 +17,8 @@ When using examples from these guides against staging or production systems, tre
 
 ## Golden Rules
 
+These apply to every guide. A guide may narrow a rule for its context, and says so when it does; it never contradicts one.
+
 1. **`getByRole()` over CSS/XPath** — resilient to markup changes, mirrors how users see the page
 2. **Never `page.waitForTimeout()`** — use `expect(locator).toBeVisible()` or `page.waitForURL()`
 3. **Web-first assertions** — `expect(locator)` auto-retries; `expect(await locator.textContent())` does not
@@ -26,7 +28,8 @@ When using examples from these guides against staging or production systems, tre
 7. **Traces: `'on-first-retry'`** — rich debugging artifacts without CI slowdown
 8. **Fixtures over globals** — share state via `test.extend()`, not module-level variables
 9. **One behavior per test** — multiple related `expect()` calls are fine
-10. **Mock external services only** — never mock your own app; mock third-party APIs, payment gateways, email
+10. **Prefer mocking third-party services** — mock your own API only to force states that are hard to reproduce (errors, empty, slow); keep real-backend coverage for core flows
+11. **Start waiting before you act** — create `waitForResponse()`, `waitForEvent()` and `page.on('dialog')` before the click or navigation that triggers them
 
 ## Guide Index
 

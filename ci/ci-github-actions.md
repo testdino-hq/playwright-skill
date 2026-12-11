@@ -54,6 +54,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Optional: Playwright's docs don't recommend caching browsers; restoring takes about as long as downloading.
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
@@ -131,6 +132,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Optional: Playwright's docs don't recommend caching browsers; restoring takes about as long as downloading.
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
@@ -255,6 +257,7 @@ jobs:
 
       - run: npm ci
 
+      # Optional: Playwright's docs don't recommend caching browsers; restoring takes about as long as downloading.
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
@@ -381,6 +384,7 @@ jobs:
 
       - run: npm ci
 
+      # Optional: Playwright's docs don't recommend caching browsers; restoring takes about as long as downloading.
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
@@ -520,7 +524,6 @@ steps:
 |---|---|---|
 | No `concurrency` group | Duplicate runs waste minutes on every push | Add `concurrency: { group: ..., cancel-in-progress: true }` |
 | `fail-fast: true` with sharding | One shard failure cancels others; you lose their results | Set `fail-fast: false` to collect all failures |
-| Installing browsers without caching | 60-90 seconds wasted every run | Cache `~/.cache/ms-playwright` keyed on lockfile hash |
 | `timeout-minutes` not set | Stuck jobs run for 6 hours (GitHub default) | Set explicit timeout: 20-30 minutes |
 | Uploading artifacts only on failure | No report when tests pass; can't verify results | Use `if: ${{ !cancelled() }}` to always upload |
 | Hardcoding secrets in workflow files | Security breach | Use GitHub Secrets and Environments |

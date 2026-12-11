@@ -5,7 +5,7 @@
 
 ## Quick Answer
 
-**Mock at the boundary, test your stack end-to-end.** Mock third-party services you do not own (Stripe, SendGrid, OAuth providers, analytics). Never mock your own frontend-to-backend communication. Your tests should prove that YOUR code works, not that third-party APIs are up.
+**Mock at the boundary, test your stack end-to-end.** Mock third-party services you do not own (Stripe, SendGrid, OAuth providers, analytics). Keep your own frontend-to-backend traffic real for core flows; mock it only to force states that are hard to reproduce (server errors, empty lists, slow responses). Your tests should prove that YOUR code works, not that third-party APIs are up.
 
 ## Decision Flowchart
 
@@ -808,7 +808,7 @@ test.describe('mock contract validation', () => {
 
 | Don't Do This | Problem | Do This Instead |
 |---|---|---|
-| Mock your own API (`page.route('**/api/users', ...)` when you own the `/api/users` endpoint) | You are testing a fiction. Your frontend and backend may be completely incompatible. | Hit your real API. Mock only third-party services behind your API. |
+| Mock your own API in core-flow tests (`page.route('**/api/users', ...)` when you own the `/api/users` endpoint) | You are testing a fiction. Your frontend and backend may be completely incompatible. | Hit your real API for core flows. Mock your own API only to force error, empty or slow states. |
 | Mock everything for speed | Tests pass, app breaks. You have zero integration coverage. | Mock only external boundaries. Optimize your own services for test speed. |
 | Never mock anything | Tests are slow, flaky, and fail when Stripe has an outage. You test third-party uptime, not your code. | Mock third-party services. Your CI should not depend on someone else's infrastructure. |
 | Use outdated mocks that do not match the real API | Mock returns `{ status: "ok" }` but real API returns `{ status: "success", data: {...} }`. Tests pass, production breaks. | Run contract validation tests periodically. Re-record HAR files monthly. |

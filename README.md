@@ -96,7 +96,7 @@ The patterns every guide assumes (full list with rationale in [SKILL.md](SKILL.m
 2. **Never `page.waitForTimeout()`** — use web-first assertions or `page.waitForURL()`
 3. **Isolate every test** — no shared state, no order dependencies
 4. **`baseURL` in config** — zero hardcoded URLs in tests
-5. **Mock external services only** — never mock your own app
+5. **Prefer mocking third-party services** — mock your own API only to force hard-to-reproduce states
 
 ## Core Skills
 

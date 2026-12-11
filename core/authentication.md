@@ -182,7 +182,7 @@ use: {
 
 ### Global Setup Authentication
 
-**Use when**: You want to authenticate once before the entire test suite runs, then reuse that session everywhere. The standard Playwright-recommended approach.
+**Use when**: You want to authenticate once before the entire test suite runs, then reuse that session everywhere. Playwright's docs recommend a setup project listed in `dependencies` instead; `globalSetup` is a supported alternative that runs outside the test runner, so it gets no automatic trace or fixtures.
 **Avoid when**: Different tests need different users, or your tokens expire faster than your suite runs.
 
 Global setup runs once per `npx playwright test` invocation. It logs in, saves the state, and every test project that references that state file starts authenticated.
