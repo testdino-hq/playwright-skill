@@ -63,8 +63,8 @@ test.describe('XSS protection', () => {
       await expect(
         displayName.locator('script, img, svg, iframe, object, embed, [onerror], [onload]')
       ).toHaveCount(0);
-      // onerror/onload handlers fire asynchronously; the element check above catches them
-      // even if the dialog hasn't fired yet.
+      // Covers this sink only: a payload rendered elsewhere, or later by client-side code,
+      // needs its own check after that content has rendered.
       expect(dialogs).toEqual([]);
     });
   }
@@ -115,6 +115,7 @@ test.describe('XSS protection', () => {
       await page.goto('/profile');
       const displayName = page.getByTestId('display-name');
       await expect(displayName).toBeAttached();
+      // Covers this sink only; check other places the payload renders separately.
       await expect(
         displayName.locator('script, img, svg, iframe, object, embed, [onerror], [onload]')
       ).toHaveCount(0);

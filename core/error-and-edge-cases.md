@@ -1118,12 +1118,12 @@ test('page works when third-party chat widget fails to load', async ({ page }) =
 **Cause**: The URL pattern does not match, or the route was registered after the navigation that triggers the request.
 
 ```typescript
+// Debug: log all requests to find the actual URL pattern (before navigating, like routes)
+page.on('request', (req) => console.log(req.url()));
+
 // Always register routes BEFORE navigating
 await page.route('**/api/data', (route) => route.fulfill({ status: 500 }));
 await page.goto('/dashboard'); // route is active before the page loads
-
-// Debug: log all requests to find the actual URL pattern
-page.on('request', (req) => console.log(req.url()));
 ```
 
 ### `context.setOffline(true)` does not affect Service Worker
