@@ -4,13 +4,15 @@
 
 ## Quick Reference
 
-| Mechanism | Scope | Cleanup guaranteed? | Parallelism-safe? | Use for |
+| Mechanism | Scope | Setup and cleanup together? | Parallelism-safe? | Use for |
 |---|---|---|---|---|
 | `test.extend()` fixture | per-test | Yes (via `use()` callback) | Yes | Most setup/teardown needs |
 | Worker-scoped fixture | per-worker | Yes | Yes (isolated per worker) | Expensive resources: DB connections, auth state |
 | Auto fixture | per-test or per-worker | Yes | Yes | Side effects that must always run: blocking analytics, logging |
-| `beforeEach` / `afterEach` | per-test | No (`afterEach` skipped on crash) | Yes | Simple, one-off setup that doesn't need cleanup |
-| `beforeAll` / `afterAll` | per-worker | No (`afterAll` skipped on crash) | Dangerous if mutating shared state | One-time worker setup with no cleanup needs |
+| `beforeEach` / `afterEach` | per-test | No (two separate hooks) | Yes | Simple, one-off setup that doesn't need cleanup |
+| `beforeAll` / `afterAll` | per-worker | No (two separate hooks) | Dangerous if mutating shared state | One-time worker setup with no cleanup needs |
+
+Fixture teardown and `afterEach` both run after a failed or timed-out test, and neither runs if the worker process crashes. Fixtures are preferred because setup and teardown live together and only run for tests that use them.
 
 **The rule**: If it needs cleanup, use a fixture. If it doesn't need cleanup and is simple, a hook is acceptable. When in doubt, use a fixture.
 
@@ -18,10 +20,10 @@
 
 ### 1. Custom Test Fixture
 
-**Use when**: Tests need a resource with guaranteed setup and teardown.
+**Use when**: Tests need a resource with paired setup and teardown.
 **Avoid when**: The setup is a single line with no teardown — a `beforeEach` is fine.
 
-Fixtures use a `use()` callback. Everything before `use()` is setup; everything after is teardown. Teardown runs even if the test crashes.
+Fixtures use a `use()` callback. Everything before `use()` is setup; everything after is teardown. Teardown runs even if the test fails or times out.
 
 **TypeScript**
 ```typescript
@@ -54,7 +56,7 @@ export const test = base.extend<TodoFixtures>({
     // Hand the fixture to the test
     await use(todoPage);
 
-    // Teardown — runs even if test fails or crashes
+    // Teardown — runs even if the test fails or times out
     await page.evaluate(() => localStorage.clear());
   },
 });
@@ -722,7 +724,7 @@ test('homepage loads', async ({ page }) => {
 });
 ```
 
-`beforeAll` / `afterAll` receive only worker-scoped fixtures: `request`, `browser`, and any custom worker fixtures. They do **not** receive `page` or `context` (those are per-test).
+`beforeAll` / `afterAll` can't use `page` or `context`, which are created per test. They can use `browser`, `request` and custom worker fixtures.
 
 ### 10. Typed Fixtures in TypeScript
 
@@ -896,7 +898,7 @@ test('test 1', async ({ page }) => {
 ```
 
 ```typescript
-// GOOD: Worker-scoped fixture — isolated per worker, guaranteed cleanup
+// GOOD: Worker-scoped fixture — isolated per worker, cleanup next to setup
 import { test as base } from '@playwright/test';
 
 export const test = base.extend<{ testUser: { id: string; email: string } }>({
@@ -914,24 +916,24 @@ export const test = base.extend<{ testUser: { id: string; email: string } }>({
 ### 2. Cleanup in `afterEach` Instead of Fixture Teardown
 
 ```typescript
-// BAD: afterEach is not guaranteed to run on crash
+// BAD: setup and cleanup live in two hooks that run for every test in the file
 test.beforeEach(async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('debug', 'true'));
 });
 
 test.afterEach(async ({ page }) => {
-  // This might NOT run if the test crashes or times out
+  // Runs after failures too, but nothing keeps it in sync with beforeEach
   await page.evaluate(() => localStorage.clear());
 });
 ```
 
 ```typescript
-// GOOD: Fixture teardown always runs
+// GOOD: setup and teardown together, only for tests that use the fixture
 export const test = base.extend<{ debugMode: void }>({
   debugMode: async ({ page }, use) => {
     await page.evaluate(() => localStorage.setItem('debug', 'true'));
     await use();
-    await page.evaluate(() => localStorage.clear()); // Guaranteed
+    await page.evaluate(() => localStorage.clear());
   },
 });
 ```
@@ -1055,8 +1057,8 @@ export const test = base.extend<MyFixtures>({
 |---|---|---|
 | `Cannot use a test-scoped fixture in a worker-scoped fixture` | Worker fixture depends on `page`, `context`, or test-scoped custom fixture | Worker fixtures can only depend on other worker fixtures or built-in worker fixtures (`browser`, `playwright`) |
 | `Fixture "X" has already been registered` | Two fixture files define the same fixture name and are both extended | Use `mergeTests()` instead of chaining `.extend()` calls, or rename one fixture |
-| Fixture teardown not running | You used `afterEach` instead of the `use()` callback pattern | Move cleanup code after the `await use()` call inside the fixture |
-| `beforeAll` can't access `page` | `page` is test-scoped; `beforeAll` only gets worker-scoped fixtures | Use a worker-scoped fixture, or move logic to `beforeEach` |
+| Fixture teardown not running | The worker process crashed (out of memory, `process.exit`), so neither teardown nor `afterEach` ran | Fix the crash; for critical cleanup, also remove leftovers at the start of setup |
+| `beforeAll` can't access `page` | `page` and `context` are created per test | Use a worker-scoped fixture, or move logic to `beforeEach` |
 | Test hangs inside fixture | `await use()` was never called — Playwright waits indefinitely for the fixture to yield | Ensure every fixture code path calls `await use(value)` exactly once |
 | Fixture runs but test doesn't see the value | Fixture not declared in the test's destructured arguments | Add the fixture name to the test function signature: `test('name', async ({ myFixture }) => { ... })` |
 | Option fixture value ignored | `test.use()` called inside `test()` instead of `test.describe()` | `test.use()` must be at the top level of a `describe` block or file, not inside a test |
