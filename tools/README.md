@@ -1,6 +1,6 @@
 # Maintainer checks
 
-Not part of any skill. Nothing in a `SKILL.md` or guide links here, and `check:packaging` enforces that. Skill users install nothing from this folder.
+Not part of any skill. Nothing in a `SKILL.md` or guide links here, and `check:packaging` enforces that. Skill users never run or install its dependencies. A root install (`npx skills add testdino-hq/playwright-skill`) still copies this folder, because the installer has no ignore mechanism; the files are inert there.
 
 Finding ids (F-nn) and the implementation plan live on the [`audit/2026-12`](https://github.com/testdino-hq/playwright-skill/tree/audit/2026-12) branch, not on `main`.
 

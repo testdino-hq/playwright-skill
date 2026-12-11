@@ -82,7 +82,11 @@ test('XSS via URL parameters is prevented', async ({ page }) => {
 
   // Echoing the term back as text or as the input's value is safe; only an injected
   // script element or a dialog means the payload was interpreted as HTML.
-  await expect(page.locator('script', { hasText: 'alert("xss")' })).toHaveCount(0);
+  // Read scripts from the DOM: locator hasText never matches <script> content.
+  const injected = await page.evaluate(() =>
+    [...document.scripts].some((script) => script.text.includes('alert("xss")'))
+  );
+  expect(injected).toBe(false);
   expect(dialogs).toEqual([]);
 });
 ```

@@ -29,8 +29,10 @@ const prepare = (code) => {
 const blocks = [];
 for (const file of shippedMarkdown(ROOT)) {
   const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
-  for (const m of text.matchAll(/^```(?:ts|typescript)\s*\n([\s\S]*?)^```/gm)) {
-    const code = m[1];
+  // Fences may be indented inside a list item; the indent is removed before compiling.
+  for (const m of text.matchAll(/^( *)```(?:ts|typescript)\s*\n([\s\S]*?)^\1```/gm)) {
+    const indent = m[1].length;
+    const code = indent ? m[2].split('\n').map((l) => l.slice(Math.min(indent, l.search(/\S|$/)))).join('\n') : m[2];
     blocks.push({
       file,
       line: text.slice(0, m.index).split('\n').length,
@@ -62,10 +64,13 @@ const program = ts.createProgram([...names, path.join(dir, 'ambient.d.ts')], {
   paths: { '@playwright/test': [path.join(import.meta.dirname, '../node_modules/@playwright/test')] },
 });
 const errorsByFile = new Map();
+// Errors with no file come from the compiler setup itself (e.g. unresolved types) and invalidate the run.
+const setupErrors = [];
 // 2709 and 2347 only arise because unresolved imports are typed `any` by the wildcard module.
 const WILDCARD_ARTIFACTS = new Set([2709, 2347]);
 for (const d of ts.getPreEmitDiagnostics(program)) {
-  if (!d.file || WILDCARD_ARTIFACTS.has(d.code)) continue;
+  if (!d.file) { setupErrors.push(`TS${d.code}: ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`); continue; }
+  if (WILDCARD_ARTIFACTS.has(d.code)) continue;
   const list = errorsByFile.get(d.file.fileName) ?? [];
   list.push(ts.flattenDiagnosticMessageText(d.messageText, ' '));
   errorsByFile.set(d.file.fileName, list);
@@ -91,7 +96,8 @@ for (const b of unclassified) {
 }
 for (const k of stale) console.log(`STALE exclusion ${k} (block changed or removed; re-classify)`);
 for (const k of unneeded) console.log(`UNNEEDED exclusion ${k} (block now compiles; remove the entry)`);
+for (const e of setupErrors) console.log(`SETUP ${e}`);
 for (const [k] of badCategory) console.log(`INVALID exclusion ${k} (category must be one of ${[...CATEGORIES].join(', ')} with a reason; defects start with a finding id)`);
-const problems = unclassified.length + stale.length + unneeded.length + badCategory.length;
+const problems = setupErrors.length + unclassified.length + stale.length + unneeded.length + badCategory.length;
 console.log(problems ? `\n${problems} snippet problem(s)` : '\nall snippets compile or are classified');
 process.exit(problems ? 1 : 0);
