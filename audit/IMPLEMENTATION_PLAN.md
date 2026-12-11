@@ -40,7 +40,7 @@
 | D-4 | **Eval budget** for Phase 6 (it runs an agent many times) | Number of tasks × runs | 12 tasks × 3 runs × 3 configurations (approved: 12 × 1 × 3 = 36) |
 
 **Decisions recorded (2026-12-11):**
-- **D-1:** `audit/` and `tools/` stay in the repo. Per-pack installs exclude them. Root installs include them, inert and unreferenced; enforced by `check:packaging`. No workaround (F-00).
+- **D-1 (revised after the tooling review):** permanent `tools/` and `.github/` stay on `main`. They ship inertly in root installs and are never referenced; `check:packaging` enforces this. `audit/` (findings, plan, `audit/evidence`) is archived to the branch `audit/2026-12` after final verification and removed from the branch before it merges to `main`.
 - **D-2:** approved. Dev-only, exact-pinned, lockfile committed, isolated in `tools/`.
 - **D-3:** approved. Report-only until a verified baseline exists.
 - **D-4:** 36 runs (12 tasks × 1 run × 3 configurations); expand if inconclusive.
@@ -61,26 +61,19 @@
 
 **Depends on:** Phase 0 (D-1, D-2, D-3).
 
-| Step | Deliverable | Detail |
+**Status: done (2026-12-11).** Rescoped after the tooling review: permanent checks only where they catch a regression in the guides themselves.
+
+| Step | Deliverable | Outcome |
 |---|---|---|
-| 1.1 | `tools/verify/` package with pinned dev dependencies | Promote `audit/evidence/` into `tools/verify/claims/`. Keep all current claim tests; they document runtime facts the guides rely on. |
-| 1.2 | **Snippet extractor + type-check** (`tools/verify/snippets.mjs`) | Extract every ```` ```typescript ````/```` ```ts ```` block, wrap it in a module with `@playwright/test` ambient types, and run `tsc --noEmit`. Many snippets are deliberate fragments (no imports, `// ...`), so they are classified as *complete* or *fragment* by a deterministic rule (has an `import` and a `test(`), not by annotating 79 files. Report counts per file. |
-| 1.3 | **Lint** | Run `eslint-plugin-playwright` (`flat/recommended` + `no-wait-for-timeout`, `missing-playwright-await`, `prefer-web-first-assertions`) on the extracted complete snippets. Blocks labelled BAD / anti-pattern (detected by the nearest preceding comment or heading containing `BAD`, `Don't`, `Anti-pattern`, `❌`) are excluded. |
-| 1.4 | **Reference checker** | Markdown links (existing behaviour) **plus** plain-text `.md` path references (catches F-54). Report cross-pack `../` links separately (F-55: informational, not an error). |
-| 1.5 | **False-green harness** (`tools/verify/false-green/`) | For each *corrected* recipe in later phases, a pair of tests: the recipe against a correct fixture page **must pass**, and against a deliberately broken fixture page **must fail**. Implemented with `test.fail()` on the broken case, so a recipe that passes on broken behaviour turns the suite red. Starts with the F-05 XSS recipe. |
-| 1.6 | **Golden Rules sync check** | Assert that the Golden Rules block in `core/SKILL.md` is identical to the root block (see Phase 3 for why copies exist), and that `ci/SKILL.md` contains no rule contradicting root. |
-| 1.7 | CI workflow (report-only) | Runs 1.1–1.6 on PRs and uploads the report as an artifact. Does not block merges yet. |
+| 1.1 | `tools/` package, exact-pinned: `@playwright/test` (types only), `@types/node`, `typescript`, `yaml`, `skills` | Done. No browsers installed. |
+| 1.2 | `check:snippets` | Done. Exclusions are explicit per block (file + hash, category, reason) in `snippets-exclusions.json`, not a heuristic. Coverage and limits in `tools/README.md`. |
+| 1.3 | Lint (`eslint-plugin-playwright`) | **Rejected.** Guides deliberately show BAD code, so it would need the fragile BAD-label heuristic. It also misses the defect classes actually found (listener ordering, wrong semantics). |
+| 1.4 + 1.6 | `check:content`: links, prose paths, Golden Rules sync | Done, in one dependency-free script. Cross-pack `../` links (F-55) are not checked (deferred). |
+| 1.5 | False-green harness | **Moved to temporary evidence.** Each corrected recipe gets a pass/fail pair in `audit/evidence` during its fix, not a permanent suite that copies recipes and drifts. |
+| 1.7 | `.github/workflows/verify.yml` | Done. Report-only (`continue-on-error`), actions pinned by SHA. |
+| — | Claims suite | **Moved back to `audit/evidence`.** It verifies Playwright behaviour, not guide text, so it is reproduction evidence, not a regression check. |
 
-**Acceptance criteria:**
-- The claims suite passes on 1.65.1 (26 pass, 1 flaky by design).
-- The snippet type-check **detects** the known compile errors: F-06 (`page.accessibility`), F-15 (`mode: 'summary'`), F-67 (duplicate `video` key, redeclared `test`). A baseline error count is recorded.
-- The reference checker reports the F-54 dead paths.
-- The false-green harness shows that the *current* F-05 recipe passes on a vulnerable page (proving the harness catches it).
-- No file under `core/`, `ci/`, `pom/`, `qa/`, `frontend/`, `migration/` or `playwright-cli/` has changed.
-
-**Verification:** run the tooling locally and in CI; attach the baseline report to the PR.
-
-**Risk:** a high false-positive rate in the fragment classifier. Mitigation: report-only until the rule is tuned; the classifier rule is documented in the tool.
+**Baseline:** FINDINGS §3.4.1. The snippet check found 4 new findings (F-71 to F-74).
 
 ---
 
@@ -228,12 +221,12 @@ Reproduce each one first; then fix it or reject it.
 
 ## Phase 8: Hardening and release
 
-- Switch the CI checks from report-only to **blocking** for: snippet type-check on complete snippets, reference checker, sync check and claims suite. Lint stays a warning.
+- Switch `verify.yml` from report-only to **blocking** (remove `continue-on-error`) once `check:content` is clean (F-54 fixed) and the snippet exclusions contain no `defect` entries other than deferred ones.
 - Final regression pass:
   - install the root skill and each subpack into a temp agent directory with `npx skills add <local path>`;
   - confirm discovery, the `name` fields and that file layout are unchanged;
   - confirm that links inside each pack resolve.
-- Update the README only where facts changed (the install-scope note from F-48). Move `audit/` out per D-1.
+- Update the README only where facts changed (the install-scope note from F-48). Archive `audit/` to `audit/2026-12` and delete it from this branch per D-1, then verify a root install contains no `audit/` files.
 
 **Acceptance criteria:**
 - Install paths and skill names are byte-identical to `main`.

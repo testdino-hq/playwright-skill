@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import fs from 'fs';
 
 test('C1 awaiting waitForEvent(download) before the click times out', async ({ page }) => {
   await page.goto('/');
@@ -158,11 +157,3 @@ test('service-workers:326 toHaveLength(expect.any(Number)) fails', async () => {
 
 test('beforeAll may use the request fixture', async () => {});
 test.beforeAll(async ({ request }) => { expect(request).toBeTruthy(); });
-
-test('api-testing:1607 explicit storageState on a request context (see neg/req-state.spec.ts for the config case)', async ({ playwright }) => {
-  const ctx = await playwright.request.newContext({ baseURL: 'http://localhost:4321',
-    storageState: { cookies: [{ name: 'sid', value: 'fromState', domain: 'localhost', path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' }], origins: [] } });
-  const body = await (await ctx.get('/whoami')).text();
-  fs.writeFileSync('test-results-request-storage.txt', body);
-  await ctx.dispose();
-});

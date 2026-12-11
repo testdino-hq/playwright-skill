@@ -7,10 +7,15 @@
     "node": ">=22.20.0"
   },
   "scripts": {
+    "check:content": "node verify/content.mjs",
+    "check:snippets": "node verify/snippets.mjs",
     "check:packaging": "node verify/packaging.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.8",
     "skills": "1.10.1",
+    "typescript": "5.9.3",
     "yaml": "2.9.1"
   }
 }

@@ -208,6 +208,23 @@ Columns:
 | F-68 | `toHaveLength(expect.any(Number))` (`service-workers-and-pwa.md:326`, RUN: throws); `toBeLessThanOrEqual(1)` for the double-submit check | Open |
 | F-69 | Misc wording: `pickLocator` in headless runs, `description` "other getBy*", `css:light`, the `/accept/i` comment, `--project=chromium` labelled "production build" | Verify-first |
 | F-70 | POM: "assertions never in page objects" vs the sibling guide's `expectTotal()`; different thresholds for when to use a page object | Op. Label as opinion, pick one threshold. Open. |
+| F-71 | Missing imports: `core/auth-flows.md:934` uses `expect` (imports only `test as setup`); `core/browser-apis.md:617` uses `test` (imports only `chromium` from `playwright`). Copied as-is, both throw a ReferenceError. **Medium.** TYPE (snippet check). | Open (Phase 4) |
+| F-72 | `core/service-workers-and-pwa.md:110,196,282,360,432` import `test` from `@playwright/test` but use the `swContext` fixture defined in the block at :39. RUN: `Test has unknown parameter "swContext"`. **Medium.** Fix: import from the fixture file. | Open (Phase 4) |
+| F-73 | `core/react.md:180` puts JSX in `tests/components/Counter.ct.ts`; JSX needs `.tsx`. TYPE: `'>' expected`. Also uses the deprecated `@playwright/experimental-ct-react` (see F-50). **Low.** | Open (Phase 4) |
+| F-74 | Type-only errors that run but show red under `tsc`/IDE (16 blocks): untyped `base.extend({...})` ×9 (including two GOOD examples; `fixtures-and-hooks.md:1024` says the untyped form gives "no compile-time errors", but it is a compile error); custom project `use` options without `defineConfig<T>` ×3; option default `'viewer'` widened to `string`; `ReturnType<typeof base['page']>` (`pom-vs-fixtures-vs-helpers.md:245`); `new Promise((resolve) => stream.on('finish', resolve))`; `JSON.parse(message)` on `string \| Buffer` ×2; `processingStart` on `PerformanceEntry`. **Low.** Fix the GOOD examples and the invalid type; defer the rest unless a file is touched anyway. | Open (Phase 4) |
+
+### 3.4.1 Phase 1 tooling baseline (2026-12-11)
+
+- **`check:snippets`:**
+  - 844 TypeScript blocks: 731 compile, 113 explicitly classified in `tools/verify/snippets-exclusions.json` (63 fragment, 16 intentional-bad, 6 other-language, 28 defect).
+  - Defect entries cite F-03, F-06, F-15, F-67, F-71, F-72, F-73 and F-74; each disappears when its block is fixed (the hash changes and the entry goes stale).
+  - Regression proof: appending `page.accessibility.snapshot()` to a guide turns it red.
+- **`check:content`:**
+  - 17 problems, all F-54 (plain-text `recipes/`, `foundations/`, `patterns/` paths); 0 dead markdown links.
+  - Golden Rules: root and `core/SKILL.md` identical.
+  - Regression proof: a dead link and a one-word rule edit both turn it red.
+- **`check:packaging`:** 48/48 (see F-00).
+- **Reproduction evidence** (`audit/evidence`, temporary, archived with this file): 25 claims plus 1 flaky by design (`npm run verify`); 4 negative cases plus `req-state`, including F-72.
 
 ### 3.5 Verified correct (Keep)
 

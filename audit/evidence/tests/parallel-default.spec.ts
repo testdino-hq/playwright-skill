@@ -1,5 +1,9 @@
-import { test } from '@playwright/test';
-import fs from 'fs';
-// no fullyParallel: both tests should land on the same worker, in order
-test('pd-1', async ({}, ti) => { fs.appendFileSync('pd.log', `pd-1 w${ti.workerIndex}\n`); });
-test('pd-2', async ({}, ti) => { fs.appendFileSync('pd.log', `pd-2 w${ti.workerIndex}\n`); });
+import { test, expect } from '@playwright/test';
+
+// core/test-organization.md:14 claims tests run in parallel by default.
+// Without fullyParallel, tests in one file share a worker and run in order.
+const seen: number[] = [];
+test('pd-1', async ({}, testInfo) => { seen.push(testInfo.workerIndex); });
+test('pd-2 runs after pd-1 in the same worker', async ({}, testInfo) => {
+  expect(seen).toEqual([testInfo.workerIndex]);
+});
