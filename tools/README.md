@@ -25,6 +25,7 @@ Dependencies are exact-pinned. `@playwright/test` is used for its types only; no
   - `other-language`: Cypress, JSON or JSX;
   - `defect`: a known error; the reason starts with its finding id.
 - **Editing a block:** changing a block changes its hash, so the old entry is reported as stale. Either the block now compiles, or it must be classified again.
+- **Upgrading dependencies:** an excluded block that starts compiling is reported as unneeded, so its entry gets removed.
 
 **Limits.**
 - **Not checked at all:**

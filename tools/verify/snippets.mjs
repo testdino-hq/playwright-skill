@@ -77,6 +77,8 @@ const failing = blocks.filter((_, i) => errorsByFile.has(names[i]));
 const unclassified = failing.filter((b) => !exclusions[key(b)]);
 const live = new Set(blocks.map(key));
 const stale = Object.keys(exclusions).filter((k) => !live.has(k));
+// After a dependency bump an excluded block may start compiling; its entry should go.
+const unneeded = blocks.filter((b, i) => exclusions[key(b)] && !errorsByFile.has(names[i])).map(key);
 // A defect entry must name its finding, so it is removed when the finding is fixed.
 const badCategory = Object.entries(exclusions).filter(([, v]) =>
   !CATEGORIES.has(v.category) || !v.reason || (v.category === 'defect' && !/^F-\d+:/.test(v.reason)));
@@ -88,7 +90,8 @@ for (const b of unclassified) {
   console.log(`FAIL ${b.file}:${b.line} (${b.hash})\n     ${errorsByFile.get(names[blocks.indexOf(b)]).slice(0, 2).join('\n     ')}`);
 }
 for (const k of stale) console.log(`STALE exclusion ${k} (block changed or removed; re-classify)`);
+for (const k of unneeded) console.log(`UNNEEDED exclusion ${k} (block now compiles; remove the entry)`);
 for (const [k] of badCategory) console.log(`INVALID exclusion ${k} (category must be one of ${[...CATEGORIES].join(', ')} with a reason; defects start with a finding id)`);
-const problems = unclassified.length + stale.length + badCategory.length;
+const problems = unclassified.length + stale.length + unneeded.length + badCategory.length;
 console.log(problems ? `\n${problems} snippet problem(s)` : '\nall snippets compile or are classified');
 process.exit(problems ? 1 : 0);

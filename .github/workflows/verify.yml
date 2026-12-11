@@ -24,15 +24,14 @@ jobs:
           cache: npm
           cache-dependency-path: tools/package-lock.json
       - run: npm ci
-      # content and snippets are report-only until their baselines are clean (plan Phase 8);
-      # packaging already passes on a verified baseline, so it blocks.
+      # content is report-only until the known F-54 paths are fixed (plan Phase 8);
+      # snippets and packaging pass on a verified baseline, so they block.
       - name: content
         if: always()
         continue-on-error: true
         run: npm run -s check:content
       - name: snippets
         if: always()
-        continue-on-error: true
         run: npm run -s check:snippets
       - name: packaging
         if: always()
