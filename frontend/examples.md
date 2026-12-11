@@ -195,18 +195,17 @@ await page.getByTestId(testIds.userRowDelete(42)).click();
 
 Only if your team decides test IDs shouldn't ship to real production. **Keep them in dev, CI, and staging** — those are the environments tests and agents run against.
 
-React (Babel) — `.babelrc` for production builds only:
+Gate stripping on an explicit flag that only the production deploy sets, such as `STRIP_TEST_IDS=true`. Don't gate it on `NODE_ENV` or the build mode: `next build`, `vite build` and most React build scripts produce a `production` build for staging and CI too, which would strip the IDs your tests use.
 
-```json
-{
-  "env": {
-    "production": {
-      "plugins": [
-        ["react-remove-properties", { "properties": ["data-testid"] }]
-      ]
-    }
-  }
-}
+React (Babel) — `babel.config.js`:
+
+```js
+module.exports = {
+  // ...your presets
+  plugins: process.env.STRIP_TEST_IDS === 'true'
+    ? [['react-remove-properties', { properties: ['data-testid'] }]]
+    : [],
+};
 ```
 
 Next.js — `next.config.js`:
@@ -214,13 +213,13 @@ Next.js — `next.config.js`:
 ```js
 module.exports = {
   compiler: {
-    // Strips in production builds; leaves dev/test untouched.
-    reactRemoveProperties: process.env.NODE_ENV === 'production',
+    // `true` would strip everything matching ^data-test in every `next build`, staging included.
+    reactRemoveProperties: process.env.STRIP_TEST_IDS === 'true' ? { properties: ['^data-testid$'] } : false,
   },
 };
 ```
 
-Vue/Vite — a template compiler node transform, enabled only in production mode:
+Vue/Vite — a template compiler node transform, enabled only by the flag:
 
 ```js
 // vite.config.js
@@ -236,11 +235,11 @@ function stripTestIds(node) {
     !(p.type === DIRECTIVE && p.name === 'bind' && p.arg?.content === 'data-testid'));
 }
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   plugins: [
-    vue({ template: { compilerOptions: { nodeTransforms: mode === 'production' ? [stripTestIds] : [] } } }),
+    vue({ template: { compilerOptions: { nodeTransforms: process.env.STRIP_TEST_IDS === 'true' ? [stripTestIds] : [] } } }),
   ],
-}));
+});
 ```
 
 Verify your staging/CI build does **not** strip, or your suite will lose every locator.
