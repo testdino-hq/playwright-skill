@@ -128,7 +128,7 @@ import { defineConfig, devices } from '@playwright/experimental-ct-react';
 
 export default defineConfig({
   testDir: './tests/components',
-  testMatch: '**/*.ct.ts',
+  testMatch: '**/*.ct.tsx', // JSX in a .ts file is a syntax error
 
   use: {
     trace: 'on-first-retry',
@@ -178,7 +178,7 @@ module.exports = defineConfig({
 
 **TypeScript**
 ```typescript
-// tests/components/Counter.ct.ts
+// tests/components/Counter.ct.tsx
 import { test, expect } from '@playwright/experimental-ct-react';
 import Counter from '../../src/components/Counter';
 

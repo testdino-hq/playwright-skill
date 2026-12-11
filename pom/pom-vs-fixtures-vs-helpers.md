@@ -235,7 +235,7 @@ test('should apply promo code and update total', async ({ page }) => {
 
 ```typescript
 // fixtures/base.fixture.ts
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page, type APIResponse } from '@playwright/test';
 import { CheckoutPage } from '../page-objects/checkout.page';
 import { DashboardPage } from '../page-objects/dashboard.page';
 
@@ -243,9 +243,9 @@ import { DashboardPage } from '../page-objects/dashboard.page';
 type MyFixtures = {
   checkoutPage: CheckoutPage;
   dashboardPage: DashboardPage;
-  authenticatedPage: ReturnType<typeof base['page']> extends Promise<infer P> ? P : never;
+  authenticatedPage: Page;
   testUser: { email: string; password: string; id: string };
-  apiClient: { get: (path: string) => Promise<Response>; post: (path: string, data: unknown) => Promise<Response> };
+  apiClient: { get: (path: string) => Promise<APIResponse>; post: (path: string, data: unknown) => Promise<APIResponse> };
 };
 
 export const test = base.extend<MyFixtures>({
@@ -877,8 +877,9 @@ test.extend({
 **Fix:** Break into small, composable fixtures. Each fixture does one thing.
 
 ```typescript
-// GOOD: small, composable fixtures
-test.extend({
+// GOOD: small, composable fixtures, typed so tests get autocompletion and compile checks
+type User = { id: string; email: string };
+test.extend<{ testUser: User; adminUser: User; seededProducts: { id: string }[]; featureFlags: void }>({
   testUser: async ({ request }, use) => { /* create + cleanup user */ },
   adminUser: async ({ request }, use) => { /* create + cleanup admin */ },
   seededProducts: async ({ request }, use) => { /* seed + cleanup products */ },
