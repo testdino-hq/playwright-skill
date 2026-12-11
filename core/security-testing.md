@@ -42,42 +42,48 @@ const XSS_PAYLOADS = [
 test.describe('XSS protection', () => {
   for (const payload of XSS_PAYLOADS) {
     test(`input sanitizes: ${payload.slice(0, 40)}...`, async ({ page }) => {
-      await page.goto('/profile/edit');
+      // Playwright auto-dismisses unhandled dialogs, so an alert() would NOT fail the test.
+      // Record dialogs from the start and assert none fired.
+      const dialogs: string[] = [];
+      page.on('dialog', (dialog) => {
+        dialogs.push(dialog.message());
+        return dialog.dismiss();
+      });
 
-      // Inject the payload into a text field
+      await page.goto('/profile/edit');
       await page.getByLabel('Display name').fill(payload);
       await page.getByRole('button', { name: 'Save' }).click();
 
-      // Verify the payload is rendered as text, not executed
       await page.goto('/profile');
       const displayName = page.getByTestId('display-name');
-      await expect(displayName).toBeVisible();
+      await expect(displayName).toBeAttached(); // a sanitizer may leave it empty
 
-      // The payload text should appear literally, not as HTML
-      const innerHTML = await displayName.innerHTML();
-      expect(innerHTML).not.toContain('<script');
-      expect(innerHTML).not.toContain('onerror');
-      expect(innerHTML).not.toContain('onload');
-
-      // No dialog should have appeared (script execution)
-      // If a dialog fires, the test will fail because it's unhandled
+      // No executable markup was injected. Don't inspect innerHTML: correctly escaped
+      // output (&lt;img onerror=...&gt;) still contains the text "onerror".
+      await expect(
+        displayName.locator('script, img, svg, iframe, object, embed, [onerror], [onload]')
+      ).toHaveCount(0);
+      // onerror/onload handlers fire asynchronously; the element check above catches them
+      // even if the dialog hasn't fired yet.
+      expect(dialogs).toEqual([]);
     });
   }
 });
 
 test('XSS via URL parameters is prevented', async ({ page }) => {
-  const xssUrl = '/search?q=<script>alert("xss")</script>';
-  await page.goto(xssUrl);
+  const dialogs: string[] = [];
+  page.on('dialog', (dialog) => {
+    dialogs.push(dialog.message());
+    return dialog.dismiss();
+  });
 
-  // The search term should be displayed as text
-  const searchInput = page.getByRole('textbox', { name: 'Search' });
-  const value = await searchInput.inputValue();
-  expect(value).not.toContain('<script');
+  const payload = '<script>alert("xss")</script>';
+  await page.goto(`/search?q=${encodeURIComponent(payload)}`);
 
-  // Page should not have injected script tags
-  const scriptCount = await page.locator('script:not([src])').count();
-  const pageContent = await page.content();
-  expect(pageContent).not.toContain('alert("xss")');
+  // Echoing the term back as text or as the input's value is safe; only an injected
+  // script element or a dialog means the payload was interpreted as HTML.
+  await expect(page.locator('script', { hasText: 'alert("xss")' })).toHaveCount(0);
+  expect(dialogs).toEqual([]);
 });
 ```
 
@@ -95,14 +101,24 @@ const XSS_PAYLOADS = [
 test.describe('XSS protection', () => {
   for (const payload of XSS_PAYLOADS) {
     test(`input sanitizes: ${payload.slice(0, 40)}...`, async ({ page }) => {
+      // Unhandled dialogs are auto-dismissed, so record them and assert none fired.
+      const dialogs = [];
+      page.on('dialog', (dialog) => {
+        dialogs.push(dialog.message());
+        return dialog.dismiss();
+      });
+
       await page.goto('/profile/edit');
       await page.getByLabel('Display name').fill(payload);
       await page.getByRole('button', { name: 'Save' }).click();
 
       await page.goto('/profile');
-      const innerHTML = await page.getByTestId('display-name').innerHTML();
-      expect(innerHTML).not.toContain('<script');
-      expect(innerHTML).not.toContain('onerror');
+      const displayName = page.getByTestId('display-name');
+      await expect(displayName).toBeAttached();
+      await expect(
+        displayName.locator('script, img, svg, iframe, object, embed, [onerror], [onload]')
+      ).toHaveCount(0);
+      expect(dialogs).toEqual([]);
     });
   }
 });
