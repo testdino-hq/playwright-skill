@@ -143,10 +143,6 @@
     "category": "fragment",
     "reason": "quick-reference list of alternatives"
   },
-  "core/browser-apis.md#16c23f555dfb": {
-    "category": "defect",
-    "reason": "F-71: test used without import (ReferenceError)"
-  },
   "core/browser-extensions.md#c032f5012045": {
     "category": "fragment",
     "reason": "userDataDir/pathToExtension are the reader's"
