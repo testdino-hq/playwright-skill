@@ -250,7 +250,7 @@ playwright-cli -s=extension attach --extension
 playwright-cli -s=app open https://app.example.com --config=cli.config.json
 ```
 
-This is a CLI and MCP config option. In `@playwright/test` the matching context option arrives in 1.66, so do not put it in `playwright.config.ts` on 1.65.
+This is a CLI and MCP config option. `@playwright/test` has the matching `locateOnlyVisible` option from 1.66; on 1.65 and earlier, don't put it in `playwright.config.ts`.
 
 ## Environment Variable
 

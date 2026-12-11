@@ -864,7 +864,7 @@ expect(sanitized).toMatchSnapshot('dashboard-content.txt');
 ```bash
 npx playwright test --update-snapshots=missing
 # Linux baselines from macOS/Windows: run inside the official image
-docker run --rm --init --ipc=host -v $(pwd):/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test --update-snapshots
+docker run --rm --init --ipc=host -v $(pwd):/work -w /work mcr.microsoft.com/playwright:v1.66.0-noble npx playwright test --update-snapshots
 ```
 
 **Related**: [core/visual-regression.md](visual-regression.md)
@@ -1359,7 +1359,7 @@ npx playwright install --with-deps chromium
 
 # If using Docker, use the official Playwright image
 # Dockerfile
-FROM mcr.microsoft.com/playwright:v1.65.1-noble
+FROM mcr.microsoft.com/playwright:v1.66.0-noble
 WORKDIR /app
 COPY . .
 RUN npm ci
@@ -1375,7 +1375,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --shm-size=2gb
 
 # Docker run — increase shared memory

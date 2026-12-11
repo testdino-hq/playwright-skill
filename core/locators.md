@@ -108,6 +108,20 @@ await expect(thirdColumn).toHaveText(['Apple', 'Banana', 'Cherry']);
 
 Compare `page.getByRole('row').getByRole('cell').nth(2)`, which picks the third cell across the whole result set. When you mean "per row", use `within()`.
 
+### Locating Only Visible Elements (`locateOnlyVisible`, Playwright 1.66+)
+
+`test.use({ locateOnlyVisible: true })` makes every locator skip hidden elements, and `first()`, `last()` and `nth()` pick among visible ones. It defaults to `false`; an explicit visibility filter still wins. Reach for it when an app keeps hidden copies of the same UI in the DOM (preserved routes, responsive duplicates), rather than adding `.filter({ visible: true })` everywhere.
+
+```javascript
+test.use({ locateOnlyVisible: true });
+
+test('visible items', async ({ page }) => {
+  await page.setContent('<div hidden>One</div><div>Two</div><div>Three</div>');
+  await expect(page.locator('div')).toHaveCount(2);
+  await expect(page.locator('div').first()).toHaveText('Two');
+});
+```
+
 ### `page.getByRef()` For Aria Snapshot Refs (Playwright 1.64+)
 
 `page.ariaSnapshot({ mode: 'ai' })` labels each element with a short ref such as `e2`. `page.getByRef('e2')` turns that ref back into a locator. This is the bridge between an agent that reads the snapshot and test code that acts on it.
@@ -119,6 +133,8 @@ await page.getByRef('e2').click();
 ```
 
 Refs are tied to one snapshot of one page state. Use them inside agent loops and exploration scripts; in committed tests, rewrite the target as `getByRole()` so the test survives a re-render.
+
+In 1.66+, AI-mode snapshots print link URLs relative to the document's base URI where possible, and iframe nodes include `/baseURI`. Resolve a printed link against that document's `document.baseURI` before using it as an absolute URL.
 
 ### `locator.normalize()` For Refactors
 

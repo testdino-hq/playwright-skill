@@ -27,7 +27,7 @@ version: 2.1
 executors:
   playwright:
     docker:
-      - image: mcr.microsoft.com/playwright:v1.65.1-noble
+      - image: mcr.microsoft.com/playwright:v1.66.0-noble
     working_directory: ~/project
 
 jobs:
@@ -106,7 +106,7 @@ orbs:
 executors:
   playwright:
     docker:
-      - image: mcr.microsoft.com/playwright:v1.65.1-noble
+      - image: mcr.microsoft.com/playwright:v1.66.0-noble
 
 jobs:
   e2e:
@@ -318,7 +318,7 @@ stages:
 pipeline {
     agent {
         docker {
-            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+            image 'mcr.microsoft.com/playwright:v1.66.0-noble'
             args '-u root'  // Playwright needs root in container
         }
     }
@@ -414,7 +414,7 @@ pipeline {
                 stage('Shard 1') {
                     agent {
                         docker {
-                            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+                            image 'mcr.microsoft.com/playwright:v1.66.0-noble'
                             args '-u root'
                         }
                     }
@@ -432,7 +432,7 @@ pipeline {
                 stage('Shard 2') {
                     agent {
                         docker {
-                            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+                            image 'mcr.microsoft.com/playwright:v1.66.0-noble'
                             args '-u root'
                         }
                     }
@@ -450,7 +450,7 @@ pipeline {
                 stage('Shard 3') {
                     agent {
                         docker {
-                            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+                            image 'mcr.microsoft.com/playwright:v1.66.0-noble'
                             args '-u root'
                         }
                     }
@@ -468,7 +468,7 @@ pipeline {
                 stage('Shard 4') {
                     agent {
                         docker {
-                            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+                            image 'mcr.microsoft.com/playwright:v1.66.0-noble'
                             args '-u root'
                         }
                     }
@@ -525,7 +525,7 @@ pipeline {
 
 ```yaml
 docker:
-  - image: mcr.microsoft.com/playwright:v1.65.1-noble  # match package.json version
+  - image: mcr.microsoft.com/playwright:v1.66.0-noble  # match package.json version
 ```
 
 ### Azure DevOps: Test results not showing in Tests tab
@@ -556,7 +556,7 @@ reporter: [['junit', { outputFile: 'test-results/junit.xml' }]],
 ```groovy
 agent {
     docker {
-        image 'mcr.microsoft.com/playwright:v1.65.1-noble'
+        image 'mcr.microsoft.com/playwright:v1.66.0-noble'
         args '-u root'
     }
 }

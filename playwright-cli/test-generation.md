@@ -94,7 +94,7 @@ test('user can log in', async ({ page }) => {
 
 ## Locator Strategies in Generated Code
 
-The generator prefers unique locators in this order (from its scoring in Playwright 1.65), which is not the same as the order to write by hand (see the core locators guide):
+The generator prefers unique locators in this order (from its scoring in Playwright 1.65 and 1.66), which is not the same as the order to write by hand (see the core locators guide):
 
 | Priority | Locator Type | Example | When used |
 |----------|-------------|---------|-----------|
