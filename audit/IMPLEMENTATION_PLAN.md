@@ -79,6 +79,8 @@
 
 ## Phase 2: Critical correctness (F-01 to F-06)
 
+**Status: done (2026-12-11).** All six resolved; SHAs in FINDINGS §3.1. Lint criterion dropped with step 1.3.
+
 **Depends on:** Phase 1 (tests that prove each fix).
 
 | Commit | Findings | Files |
