@@ -8,7 +8,7 @@
 # Common across all CI platforms
 npx playwright install --with-deps    # install browsers + OS deps
 npx playwright test --shard=1/4       # shard for parallelism
-npx playwright merge-reports ./blob-report  # merge shard results
+npx playwright merge-reports --reporter=html ./blob-report  # merge shard results
 npx playwright test --reporter=dot,html     # multiple reporters
 ```
 

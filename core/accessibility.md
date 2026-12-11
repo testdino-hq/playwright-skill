@@ -53,12 +53,11 @@ test('checkout dialog exposes the expected accessibility structure', async ({ pa
   await page.goto('/checkout');
   await page.getByRole('button', { name: 'Open checkout' }).click();
 
-  const dialogTree = await page
-    .getByRole('dialog', { name: 'Checkout' })
-    .ariaSnapshot();
-
-  expect(dialogTree).toContain('heading "Checkout"');
-  expect(dialogTree).toContain('button "Apply coupon"');
+  // Retries until the tree matches; a one-shot ariaSnapshot() read can miss content that renders late.
+  await expect(page.getByRole('dialog', { name: 'Checkout' })).toMatchAriaSnapshot(`
+    - heading "Checkout"
+    - button "Apply coupon"
+  `);
 });
 ```
 
@@ -70,11 +69,9 @@ When the full accessibility tree is too noisy, use the newer options to limit th
 const menuTree = await page.getByRole('menu', { name: 'Account' }).ariaSnapshot({
   depth: 2,
 });
-
-const summaryTree = await page.getByRole('dialog', { name: 'Checkout' }).ariaSnapshot({
-  mode: 'summary',
-});
 ```
+
+The other option, `mode: 'ai'`, adds element refs and iframe contents for agents; it does not reduce detail.
 
 Use smaller snapshots for stable assertions. Deep full-tree snapshots are powerful, but they can become brittle if the component structure changes often.
 
@@ -96,12 +93,11 @@ test('checkout dialog exposes the expected accessibility structure', async ({ pa
   await page.goto('/checkout');
   await page.getByRole('button', { name: 'Open checkout' }).click();
 
-  const dialogTree = await page
-    .getByRole('dialog', { name: 'Checkout' })
-    .ariaSnapshot();
-
-  expect(dialogTree).toContain('heading "Checkout"');
-  expect(dialogTree).toContain('button "Apply coupon"');
+  // Retries until the tree matches; a one-shot ariaSnapshot() read can miss content that renders late.
+  await expect(page.getByRole('dialog', { name: 'Checkout' })).toMatchAriaSnapshot(`
+    - heading "Checkout"
+    - button "Apply coupon"
+  `);
 });
 ```
 
@@ -127,6 +123,7 @@ test('home page matches its aria snapshot', async ({ page }) => {
 test('capture aria tree with bounding boxes', async ({ page }) => {
   await page.goto('/dashboard');
 
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   // `boxes: true` appends each node's bounding box as [box=x,y,width,height]
   const treeWithBoxes = await page.ariaSnapshot({ boxes: true });
   expect(treeWithBoxes).toContain('heading "Dashboard"');

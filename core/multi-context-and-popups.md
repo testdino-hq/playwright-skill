@@ -132,7 +132,8 @@ test('GitHub OAuth popup flow', async ({ page }) => {
 
   // Authorize the app if prompted
   const authorizeButton = popup.getByRole('button', { name: 'Authorize' });
-  if (await authorizeButton.isVisible({ timeout: 3000 }).catch(() => false)) {
+  // isVisible() ignores timeout and returns immediately; waitFor() actually waits
+  if (await authorizeButton.waitFor({ timeout: 3000 }).then(() => true, () => false)) {
     await authorizeButton.click();
   }
 

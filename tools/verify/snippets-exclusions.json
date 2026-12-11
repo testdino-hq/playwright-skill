@@ -71,10 +71,6 @@
     "category": "fragment",
     "reason": "quick-reference list of alternatives"
   },
-  "core/accessibility.md#6012914f9e65": {
-    "category": "defect",
-    "reason": "F-15: ariaSnapshot mode \"summary\" does not exist"
-  },
   "core/accessibility.md#bf072666eb62": {
     "category": "fragment",
     "reason": "continues the AxeBuilder example above"

@@ -346,7 +346,8 @@ import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   // Block analytics and tracking — they slow tests and add no coverage
-  await page.route('**/{google-analytics,segment,hotjar,intercom}.{com,io}/**', (route) => {
+  // A regex, because a glob like '**/{segment,hotjar}.{com,io}/**' misses subdomains such as www. and api.
+  await page.route(/(google-analytics|segment|hotjar|intercom|mixpanel)\.(com|io)/, (route) => {
     route.abort();
   });
 
@@ -365,7 +366,7 @@ test('page loads fast without third-party scripts', async ({ page }) => {
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**/{google-analytics,segment,hotjar,intercom}.{com,io}/**', (route) => {
+  await page.route(/(google-analytics|segment|hotjar|intercom|mixpanel)\.(com|io)/, (route) => {
     route.abort();
   });
 });
@@ -585,7 +586,7 @@ export const test = base.extend<MockOptions>({
     }
 
     if (mockAnalytics) {
-      await page.route('**/{segment,google-analytics,mixpanel}.**/**', (route) => {
+      await page.route(/(segment|google-analytics|mixpanel)\.(com|io)/, (route) => {
         route.abort();
       });
     }
@@ -653,7 +654,7 @@ const test = base.extend({
     }
 
     if (mockAnalytics) {
-      await page.route('**/{segment,google-analytics,mixpanel}.**/**', (route) => {
+      await page.route(/(segment|google-analytics|mixpanel)\.(com|io)/, (route) => {
         route.abort();
       });
     }

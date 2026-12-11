@@ -14,7 +14,7 @@ npx playwright test --shard=1/4          # run first quarter
 npx playwright test --shard=2/4          # run second quarter
 
 # Merging shard results
-npx playwright merge-reports ./blob-report          # merge to default HTML
+npx playwright merge-reports --reporter=html ./blob-report  # without --reporter it only prints a list
 npx playwright merge-reports --reporter=html,json ./blob-report  # multiple formats
 
 # Fully parallel mode

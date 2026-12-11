@@ -9,7 +9,7 @@
 npx playwright install --with-deps    # install browsers + OS deps
 npx playwright test --shard=1/4       # run 1 of 4 shards
 npx playwright test --reporter=github # annotate PR with failures
-npx playwright merge-reports ./blob-report  # merge shard reports
+npx playwright merge-reports --reporter=html ./blob-report  # merge shard reports
 npx playwright test --fail-on-flaky-tests  # exit 1 if any test passed only on retry
 npx playwright test --last-failed --last-failed-file=prev/.last-run.json  # re-run a downloaded run's failures (file flag 1.61+)
 ```

@@ -166,8 +166,9 @@ test.describe('App Router pages', () => {
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   });
 
-  test('loading state shows while data streams in', async ({ page }) => {
-    // Slow down the API to expose the loading state
+  test('loading state shows while client-side data loads', async ({ page }) => {
+    // page.route() only sees requests the browser makes. This works when a Client Component
+    // fetches /api/dashboard/stats; Server Component fetches during streaming run on the server.
     await page.route('**/api/dashboard/stats', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await route.continue();
@@ -175,7 +176,7 @@ test.describe('App Router pages', () => {
 
     await page.goto('/dashboard');
 
-    // Verify the loading skeleton appears during streaming
+    // Verify the loading skeleton appears while the request is held
     await expect(page.getByRole('progressbar')).toBeVisible();
 
     // Then verify the real content replaces it
@@ -221,7 +222,8 @@ test.describe('App Router pages', () => {
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   });
 
-  test('loading state shows while data streams in', async ({ page }) => {
+  test('loading state shows while client-side data loads', async ({ page }) => {
+    // page.route() only reaches browser requests, not Server Component fetches
     await page.route('**/api/dashboard/stats', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await route.continue();
@@ -254,6 +256,8 @@ test.describe('App Router pages', () => {
   });
 });
 ```
+
+**Loading states from server streaming.** `page.route()` can't delay a fetch that runs on the server, so it can't hold a Suspense boundary open. With Cache Components enabled, Next.js provides the experimental `instant()` helper in `@next/playwright`: inside its callback, dynamic server content stays paused, so you can assert the loading UI, then assert the finished page after it returns. In `next dev`, registering any `page.route()` also disables the browser HTTP cache, which makes Next.js bypass its server caches and skip instant-navigation validation for those requests. See the Next.js Playwright testing guide before relying on either.
 
 ### Testing Pages Router (getServerSideProps / getStaticProps)
 
@@ -1009,7 +1013,7 @@ webServer: [
 - [core/configuration.md](configuration.md) -- base Playwright configuration patterns including `webServer`
 - [core/authentication.md](authentication.md) -- authentication setup projects and `storageState` reuse
 - [core/api-testing.md](api-testing.md) -- testing API routes directly with `request` context
-- [core/network-mocking.md](network-mocking.md) -- mocking external APIs that Next.js API routes call
+- [core/network-mocking.md](network-mocking.md) -- mocking requests the browser makes (not calls your API routes make on the server)
 - [core/when-to-mock.md](when-to-mock.md) -- when to mock vs hit real services
 - [core/react.md](react.md) -- React-specific patterns that apply to Next.js client components
 - [ci/ci-github-actions.md](../ci/ci-github-actions.md) -- CI setup with `npm run build` caching for Next.js
