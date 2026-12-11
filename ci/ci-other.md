@@ -289,7 +289,13 @@ stages:
               path: all-blob-reports
             displayName: 'Download all blob reports'
 
-          - script: npx playwright merge-reports --reporter=html ./all-blob-reports
+          # Each artifact downloads into its own subfolder, and merge-reports reads only top-level zips
+          - script: |
+              mkdir -p merged-blobs
+              find all-blob-reports -name '*.zip' -exec cp {} merged-blobs/ \;
+            displayName: 'Collect blob reports into one folder'
+
+          - script: npx playwright merge-reports --reporter=html ./merged-blobs
             displayName: 'Merge reports'
 
           - task: PublishPipelineArtifact@1

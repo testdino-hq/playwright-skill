@@ -118,7 +118,6 @@ test:
 merge-report:
   stage: report
   needs: [test]
-  when: always
   script:
     - npx playwright merge-reports --reporter=html ./blob-report
   artifacts:
@@ -126,6 +125,12 @@ merge-report:
     paths:
       - playwright-report/
     expire_in: 14 days
+  # Same conditions as `test`: needing a job that wasn't added fails pipeline creation
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: always
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: always
 ```
 
 **Config for sharded pipelines:**
