@@ -111,10 +111,6 @@
     "category": "intentional-bad",
     "reason": "CORRECT/WRONG pair"
   },
-  "core/auth-flows.md#2d6e0f010fb4": {
-    "category": "defect",
-    "reason": "F-71: expect used without import (ReferenceError)"
-  },
   "core/auth-flows.md#91e0ba9cd1ae": {
     "category": "fragment",
     "reason": "setup and later-test code in one block"

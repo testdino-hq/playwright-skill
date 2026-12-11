@@ -932,7 +932,7 @@ Skip the UI for login when testing non-auth features. Use `request` context to g
 **TypeScript**
 
 ```typescript
-import { test as setup } from '@playwright/test';
+import { test as setup, expect } from '@playwright/test';
 
 setup('authenticate via API', async ({ request }) => {
   const response = await request.post('/api/auth/login', {
