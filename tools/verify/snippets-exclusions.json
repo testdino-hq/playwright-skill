@@ -390,9 +390,5 @@
   "core/flaky-tests.md#57ddf769f3e6": {
     "category": "intentional-bad",
     "reason": "BAD/GOOD pair"
-  },
-  "core/service-workers-and-pwa.md#06b61a01421e": {
-    "category": "fragment",
-    "reason": "quick-reference excerpt; userDataDir is the reader's"
   }
 }
