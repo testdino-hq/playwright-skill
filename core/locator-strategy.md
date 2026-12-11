@@ -4,7 +4,7 @@
 
 ## Quick Answer
 
-Use `getByRole()` for everything that has a semantic HTML role (buttons, links, headings, form fields, dialogs). Fall back to `getByLabel()` for form fields, `getByText()` for plain content, and `getByTestId()` only as a last resort for custom components with no accessible role.
+Use `getByRole()` for everything that has a semantic HTML role (buttons, links, headings, form fields, dialogs). Fall back to `getByLabel()` for form fields, `getByText()` for plain content, and `getByTestId()` for custom components with no accessible role. CSS and XPath are the last resort, after test IDs.
 
 ## Decision Flowchart
 
@@ -56,8 +56,8 @@ Does the element have a semantic role?
                          Add data-testid="..." to the markup
                          Use getByTestId('identifier')
                          |
-                         +--> NEVER fall back to CSS selectors or XPath.
-                              Fix the markup instead.
+                         +--> Can't change the markup? CSS/XPath is the last resort.
+                              Prefer fixing the markup.
 ```
 
 ## Decision Matrix
@@ -164,17 +164,17 @@ Locates by `data-testid` attribute.
 
 ---
 
-### Never Use: Raw CSS Selectors or XPath
+### Last Resort: Raw CSS Selectors or XPath
 
 ```
-// DO NOT do this
+// Avoid while a user-facing locator or test ID is possible
 page.locator('.btn-primary');           // class names change
 page.locator('#submit-btn');            // IDs are brittle
 page.locator('div > span:nth-child(2)'); // structure changes break this
 page.locator('xpath=//div[@class="foo"]'); // unreadable, fragile
 ```
 
-If you are reaching for a CSS selector, stop. Walk back up the flowchart and find a semantic locator. If none exists, add `data-testid`.
+If you are reaching for a CSS selector, stop. Walk back up the flowchart and find a semantic locator. If none exists, add `data-testid`. Use CSS or XPath only for markup you can't change, scoped as tightly as possible.
 
 ## Real-World Examples
 

@@ -174,13 +174,14 @@ test('good: accessible locators', async ({ page }) => {
 });
 ```
 
-**Locator priority** (most resilient to least):
+**Locator priority** (most resilient to least, same order as [locators.md](locators.md)):
 1. `getByRole()` -- accessible role + name
 2. `getByLabel()` -- form fields by label text
-3. `getByPlaceholder()` -- inputs by placeholder
-4. `getByText()` -- visible text content
-5. `getByTestId()` -- stable `data-testid` attribute
-6. CSS/XPath selectors -- last resort only
+3. `getByText()` -- visible text content
+4. `getByPlaceholder()` -- inputs by placeholder
+5. `getByAltText()` / `getByTitle()` -- images and title attributes
+6. `getByTestId()` -- stable `data-testid` attribute
+7. CSS/XPath selectors -- last resort only
 
 ---
 
