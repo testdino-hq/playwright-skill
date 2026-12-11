@@ -622,7 +622,7 @@ test('bad: mocks own API', async ({ page }) => {
 // GOOD — mock third-party services, test your own API for real
 test('good: real API, mocked externals', async ({ page }) => {
   // Block third-party analytics and ads
-  await page.route(/google-analytics|intercom|segment/, (route) => route.abort());
+  await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) => route.abort());
 
   // Stub a flaky external payment provider
   await page.route('**/api.stripe.com/**', (route) =>
@@ -644,7 +644,7 @@ const { test, expect } = require('@playwright/test');
 
 // GOOD — mock third-party services, test your own API for real
 test('good: real API, mocked externals', async ({ page }) => {
-  await page.route(/google-analytics|intercom|segment/, (route) => route.abort());
+  await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) => route.abort());
 
   await page.route('**/api.stripe.com/**', (route) =>
     route.fulfill({

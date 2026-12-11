@@ -1037,15 +1037,16 @@ test('lazy-loaded route shows spinner then content', async ({ page }) => {
 | Theme toggle component | Yes -- verify visual changes | Also yes -- verify persistence |
 | Login form connected to auth context | No -- too many dependencies | Yes -- test the real flow |
 
-### Detecting Memory Leaks in Long-Running Tests
+### Detecting State Updates on Unmounted Components (React 17 and Earlier)
 
-If your React app has unmounted component state updates (the "Can't perform a React state update on an unmounted component" warning), catch them:
+React 17 and earlier log a "Can't perform a React state update on an unmounted component" warning; React 18 removed it, so on React 18+ this test passes whatever the app does. On older versions, catch it:
 
 ```typescript
 test('no state-update-on-unmounted warnings during navigation', async ({ page }) => {
   const warnings: string[] = [];
   page.on('console', (msg) => {
-    if (msg.type() === 'warning' && msg.text().includes('unmounted')) {
+    // React logs this with console.error, not console.warn
+    if (msg.type() === 'error' && msg.text().includes('unmounted component')) {
       warnings.push(msg.text());
     }
   });

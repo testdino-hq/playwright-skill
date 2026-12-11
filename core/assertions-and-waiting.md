@@ -599,6 +599,8 @@ await locator.waitForFunction((element) => element.innerText === 'Ready');
 
 The predicate receives the resolved element and re-runs until it returns truthy. This closes a real gap: `expect.poll()` polls a value you compute, and web-first assertions cover the built-in matchers, but neither reads arbitrary DOM state on a specific element without a round trip through `evaluate()`.
 
+**1.66 breaking change:** an async predicate is now awaited. A promise that resolves to `false` keeps waiting, and a rejected promise fails the call. Before 1.66 the returned promise itself counted as truthy, so an async predicate succeeded immediately.
+
 **Prefer a web-first assertion when one exists.** `expect(locator).toHaveText('Ready')` is clearer, produces a better failure message, and does not ship a function into the page. Use `waitForFunction()` for conditions no matcher covers — a computed style crossing a threshold, a canvas reaching a state, a third-party widget setting a property.
 
 ### Assertion Timeouts

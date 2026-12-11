@@ -240,7 +240,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJson(format('[{0}]', join(fromJson(format('[{0}]', inputs.shard-total == 1 && '"1/1"' || '"1/4","2/4","3/4","4/4"')), ','))) }}
+        # shard-total 1 runs one job; any other value runs 4 shards
+        shard: ${{ fromJson(inputs.shard-total == 1 && '["1/1"]' || '["1/4","2/4","3/4","4/4"]') }}
 
     env:
       CI: true
@@ -322,7 +323,7 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
 
     steps:

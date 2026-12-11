@@ -125,10 +125,11 @@ test('draw a line on the canvas', async ({ page }) => {
 
   const canvas = page.locator('canvas#drawing-area');
 
-  // Simulate a drag to draw a line
-  await canvas.hover({ position: { x: 50, y: 50 } });
+  // page.mouse uses page coordinates, so offset canvas positions by its bounding box
+  const box = (await canvas.boundingBox())!;
+  await page.mouse.move(box.x + 50, box.y + 50);
   await page.mouse.down();
-  await page.mouse.move(200, 200, { steps: 10 }); // Smooth drag
+  await page.mouse.move(box.x + 200, box.y + 200, { steps: 10 }); // Smooth drag
   await page.mouse.up();
 
   // Verify via screenshot
@@ -167,9 +168,10 @@ test('draw a line on the canvas', async ({ page }) => {
   await page.goto('/drawing-tool');
 
   const canvas = page.locator('canvas#drawing-area');
-  await canvas.hover({ position: { x: 50, y: 50 } });
+  const box = await canvas.boundingBox();
+  await page.mouse.move(box.x + 50, box.y + 50);
   await page.mouse.down();
-  await page.mouse.move(200, 200, { steps: 10 });
+  await page.mouse.move(box.x + 200, box.y + 200, { steps: 10 });
   await page.mouse.up();
 
   await expect(canvas).toHaveScreenshot('drawn-line.png');
@@ -281,7 +283,7 @@ test('canvas has content (is not blank)', async ({ page }) => {
 **Use when**: Your app uses WebGL for 3D visualizations, data plots, or games.
 **Avoid when**: The canvas uses 2D context only.
 
-WebGL canvas cannot be read with `getImageData` from a 2D context. Use `toDataURL()` or screenshot comparison.
+WebGL canvas cannot be read with `getImageData` from a 2D context. `toDataURL()` returns a blank image unless the app created its context with `preserveDrawingBuffer: true`, because the drawing buffer is cleared once a frame is shown. Screenshots always capture the rendered frame, so prefer them.
 
 **TypeScript**
 ```typescript
@@ -290,14 +292,8 @@ import { test, expect } from '@playwright/test';
 test('WebGL scene renders a 3D model', async ({ page }) => {
   await page.goto('/3d-viewer');
 
-  // Wait for WebGL to finish rendering
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('canvas#scene') as HTMLCanvasElement;
-    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-    return gl !== null;
-  });
-
-  // Give the renderer time to complete the first frame
+  // Wait for the app's render-complete signal. Don't probe with getContext(): called before the
+  // app creates its context, it creates one itself and the app's own getContext() then fails.
   await expect(page.getByTestId('render-status')).toHaveText('Ready');
 
   // Screenshot comparison is the most reliable approach for WebGL
@@ -310,16 +306,22 @@ test('WebGL canvas is not blank', async ({ page }) => {
   await page.goto('/3d-viewer');
   await expect(page.getByTestId('render-status')).toHaveText('Ready');
 
-  // Check that the WebGL canvas has drawn something
-  const hasContent = await page.evaluate(() => {
+  // Only works if the app creates its context with preserveDrawingBuffer: true; otherwise
+  // the buffer reads back empty after each frame, so use toHaveScreenshot instead.
+  // Blank means every pixel equals the first: a cleared opaque buffer (three.js's default
+  // alpha: false) is solid black, so comparing with a transparent canvas would never match.
+  const isBlank = await page.evaluate(() => {
     const canvas = document.querySelector('canvas#scene') as HTMLCanvasElement;
-    // Convert canvas to data URL and check it's not a blank image
-    const dataUrl = canvas.toDataURL();
-    // A blank canvas produces a very short data URL
-    return dataUrl.length > 1000;
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const ctx = copy.getContext('2d')!;
+    ctx.drawImage(canvas, 0, 0);
+    const pixels = new Uint32Array(ctx.getImageData(0, 0, copy.width, copy.height).data.buffer);
+    return pixels.every((p) => p === pixels[0]);
   });
 
-  expect(hasContent).toBe(true);
+  expect(isBlank).toBe(false);
 });
 
 test('rotate 3D model and verify new angle', async ({ page }) => {
@@ -329,10 +331,11 @@ test('rotate 3D model and verify new angle', async ({ page }) => {
   // Take baseline screenshot
   const canvas = page.locator('canvas#scene');
 
-  // Drag to rotate
-  await canvas.hover({ position: { x: 300, y: 300 } });
+  // Drag to rotate; page.mouse uses page coordinates, so offset by the canvas box
+  const box = (await canvas.boundingBox())!;
+  await page.mouse.move(box.x + 300, box.y + 300);
   await page.mouse.down();
-  await page.mouse.move(450, 300, { steps: 20 });
+  await page.mouse.move(box.x + 450, box.y + 300, { steps: 20 });
   await page.mouse.up();
 
   // Screenshot should differ from default angle
@@ -349,12 +352,6 @@ const { test, expect } = require('@playwright/test');
 test('WebGL scene renders a 3D model', async ({ page }) => {
   await page.goto('/3d-viewer');
 
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector('canvas#scene');
-    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-    return gl !== null;
-  });
-
   await expect(page.getByTestId('render-status')).toHaveText('Ready');
   await expect(page.locator('canvas#scene')).toHaveScreenshot('3d-model.png', {
     maxDiffPixelRatio: 0.02,
@@ -365,13 +362,19 @@ test('WebGL canvas is not blank', async ({ page }) => {
   await page.goto('/3d-viewer');
   await expect(page.getByTestId('render-status')).toHaveText('Ready');
 
-  const hasContent = await page.evaluate(() => {
+  // Needs preserveDrawingBuffer: true in the app. Blank means every pixel equals the first.
+  const isBlank = await page.evaluate(() => {
     const canvas = document.querySelector('canvas#scene');
-    const dataUrl = canvas.toDataURL();
-    return dataUrl.length > 1000;
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const ctx = copy.getContext('2d');
+    ctx.drawImage(canvas, 0, 0);
+    const pixels = new Uint32Array(ctx.getImageData(0, 0, copy.width, copy.height).data.buffer);
+    return pixels.every((p) => p === pixels[0]);
   });
 
-  expect(hasContent).toBe(true);
+  expect(isBlank).toBe(false);
 });
 ```
 
@@ -472,7 +475,7 @@ test('canvas-based chart displays data', async ({ page }) => {
 | Assert pixel colors with exact RGB values | Anti-aliasing and GPU differences cause 1-2 value variance | Use ranges (`toBeGreaterThan(200)`) or `toHaveScreenshot` |
 | Skip `maxDiffPixelRatio` in canvas screenshots | Different GPUs and OS versions render slightly differently | Set `maxDiffPixelRatio: 0.01` to `0.02` |
 | `waitForTimeout` to wait for chart render | Arbitrary; too slow or too fast | Wait for a loading indicator to disappear or use `waitForFunction` |
-| Read WebGL pixels via 2D context `getImageData` | WebGL and 2D contexts are mutually exclusive on the same canvas | Use `canvas.toDataURL()` or screenshot comparison |
+| Read WebGL pixels via 2D context `getImageData` | WebGL and 2D contexts are mutually exclusive on the same canvas | Use screenshot comparison, or copy the canvas into a separate 2D canvas with `drawImage()`; both reads need `preserveDrawingBuffer: true` |
 | Take full-page screenshots for canvas tests | Captures unrelated content; more brittle baselines | Scope screenshot to `page.locator('canvas#specific')` |
 
 ## Troubleshooting

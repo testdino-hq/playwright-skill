@@ -197,7 +197,7 @@ type AutoFixtures = {
 export const test = base.extend<AutoFixtures>({
   // Blocks all analytics/tracking requests in every test
   blockAnalytics: [async ({ page }, use) => {
-    await page.route(/google-analytics|segment|hotjar|mixpanel/, (route) =>
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
       route.abort()
     );
     await use();
@@ -234,7 +234,7 @@ const { test: base, expect } = require('@playwright/test');
 
 const test = base.extend({
   blockAnalytics: [async ({ page }, use) => {
-    await page.route(/google-analytics|segment|hotjar|mixpanel/, (route) =>
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
       route.abort()
     );
     await use();
@@ -952,7 +952,7 @@ export const test = base.extend({
     // Creates test data
     await page.request.post('/api/products', { data: { name: 'Widget' } });
     // Blocks analytics
-    await page.route(/analytics/, (r) => r.abort());
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (r) => r.abort());
     // Sets locale
     await page.evaluate(() => localStorage.setItem('locale', 'en'));
     await use(page);
@@ -983,7 +983,7 @@ export const test = base.extend<{
   },
 
   blockAnalytics: [async ({ page }, use) => {
-    await page.route(/analytics/, (r) => r.abort());
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (r) => r.abort());
     await use();
   }, { auto: true }],
 });

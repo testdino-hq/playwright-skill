@@ -110,6 +110,8 @@ test('checkout dialog exposes the expected accessibility structure', async ({ pa
 
 Playwright 1.60 lets `expect(page).toMatchAriaSnapshot()` run at the **page level** (equivalent to asserting against `page.locator('body')`), and adds a `boxes` option to `ariaSnapshot()` that appends each element's bounding box.
 
+**1.66 breaking change:** snapshots mark required controls (native `required` or `aria-required="true"`) with `[required]`, for example `- textbox "Email" [required]`, and `<option>`/`<optgroup>` names use their `label` attribute when present. Templates written on earlier versions can fail on these lines after upgrading.
+
 **TypeScript**
 ```typescript
 import { test, expect } from '@playwright/test';
@@ -868,10 +870,10 @@ test.describe('color contrast', () => {
     await page.goto('/settings/display');
     await page.getByRole('checkbox', { name: 'High contrast' }).check();
 
-    // AAA requires 7:1 for normal text, 4.5:1 for large text
+    // AAA requires 7:1 for normal text, 4.5:1 for large text.
+    // 'color-contrast' is the AA rule; the AAA check is 'color-contrast-enhanced'.
     const results = await new AxeBuilder({ page })
-      .withTags(['wcag2aaa'])
-      .withRules(['color-contrast'])
+      .withRules(['color-contrast-enhanced'])
       .analyze();
 
     expect(results.violations).toEqual([]);

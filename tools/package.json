@@ -12,7 +12,7 @@
     "check:packaging": "node verify/packaging.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.0",
     "@types/node": "22.20.8",
     "skills": "1.10.1",
     "typescript": "5.9.3",

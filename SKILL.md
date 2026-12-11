@@ -1,10 +1,10 @@
 ---
 name: playwright-skill
-description: "Current Playwright (1.65) patterns for writing, debugging, and scaling reliable test suites. Use for any Playwright task, even ones you think you know, because the guides cover APIs and CLI flags newer than most training data. Covers writing or fixing tests, locators, a failing or flaky test, a trace.zip or error message, playwright.config and projects, network mocking, auth, visual and accessibility testing, Docker and CI sharding, playwright-cli browser automation, Playwright Test Agents, page objects, migrating from Cypress or Selenium, and QA work: test case design, bug reports from failures, automating manual test cases, and reviewing tests. TypeScript and JavaScript."
+description: "Current Playwright (1.66) patterns for writing, debugging, and scaling reliable test suites. Use for any Playwright task, even ones you think you know, because the guides cover APIs and CLI flags newer than most training data. Covers writing or fixing tests, locators, a failing or flaky test, a trace.zip or error message, playwright.config and projects, network mocking, auth, visual and accessibility testing, Docker and CI sharding, playwright-cli browser automation, Playwright Test Agents, page objects, migrating from Cypress or Selenium, and QA work: test case design, bug reports from failures, automating manual test cases, and reviewing tests. TypeScript and JavaScript."
 license: MIT
 metadata:
   author: testdino.com
-  version: "2.9.0"
+  version: "2.10.0"
 ---
 
 # Playwright Skill
@@ -13,9 +13,9 @@ metadata:
 
 **79 reference guides** covering the full Playwright surface: selectors, assertions, fixtures, page objects, network mocking, auth, visual regression, accessibility, API testing, CI/CD, debugging, and more.
 
-**How to use this skill**: open the guide for the topic before answering, even for familiar APIs. Playwright adds and renames APIs and CLI flags every release, and the guides are verified against 1.65. Guides tag newer APIs with the release that added them, e.g. `(1.62+)`; check the project's version (`npx playwright --version`) before using one.
+**How to use this skill**: open the guide for the topic before answering, even for familiar APIs. Playwright adds and renames APIs and CLI flags every release, and the guides are verified against 1.66. Guides tag newer APIs with the release that added them, e.g. `(1.62+)`; check the project's version (`npx playwright --version`) before using one.
 
-### Newer APIs (1.59–1.65) You May Not Know
+### Newer APIs (1.59–1.66) You May Not Know
 
 | Need | API | Guide |
 |---|---|---|
@@ -28,19 +28,25 @@ metadata:
 | Action times out with `element is inert` | Actions wait for non-inert targets (1.65, breaking) | [assertions-and-waiting.md](core/assertions-and-waiting.md) |
 | Report only failures | `failures` reporter, `onlyFailures` for html/json/junit (1.65) | [reporting-and-artifacts.md](ci/reporting-and-artifacts.md) |
 | Run the test runner on Bun | `bunx --bun playwright test` (1.65) | [configuration.md](core/configuration.md) |
-| Sharded job fails with "No tests found" | Empty runs now fail across shards; `--pass-with-no-tests` (1.65, breaking) | [parallel-and-sharding.md](ci/parallel-and-sharding.md) |
-| Run retries at the end, isolated | `retryStrategy: 'isolated'` (config only, 1.62) | [flaky-tests.md](core/flaky-tests.md) |
+| Sharded run fails with "No tests found" | Fails when no test matches in any shard (an empty shard alone still passes); `--pass-with-no-tests` (1.65, breaking) | [parallel-and-sharding.md](ci/parallel-and-sharding.md) |
+| Run retries at the end, isolated | `retryStrategy: 'isolated'` (config only, 1.62); `'deferred'` runs them at the end in parallel (1.66) | [flaky-tests.md](core/flaky-tests.md) |
+| Retry only infrastructure errors more | `retries: [{ count: 1 }, { count: 3, condition: /Target crashed/ }]` (1.66) | [flaky-tests.md](core/flaky-tests.md) |
+| Start a server only for the project that needs it | `TestProject.webServer` (1.66) | [projects-and-dependencies.md](ci/projects-and-dependencies.md) |
+| Ignore hidden duplicates of the same UI | `test.use({ locateOnlyVisible: true })` (1.66) | [locators.md](core/locators.md) |
 | Select or quarantine tests before the run | `reporter.preprocess()` + `testRun.fail()` (1.62), `testRun.mode(suite)` (1.65) | [dynamic-test-selection.md](core/dynamic-test-selection.md) |
 | Re-run failures / changed files | `--last-failed`, `--only-changed`, `-x` | [debugging.md](core/debugging.md) |
-| Inspect a `trace.zip` from the terminal | `npx playwright trace ...`, `snapshot --phase` (1.63) | [trace-analysis.md](core/trace-analysis.md) |
+| Inspect a `trace.zip` from the terminal | `npx playwright trace ...` (1.59), `snapshot --phase` (1.63; `--name` before) | [trace-analysis.md](core/trace-analysis.md) |
 | Plan / generate / heal tests with AI | `npx playwright init-agents` | [test-agents.md](core/test-agents.md) |
-| Component tests | stories-and-galleries `mount('story/id')` (1.62); experimental CT packages frozen | [component-testing.md](core/component-testing.md) |
+| Component tests | stories-and-galleries `mount('story/id')` (1.62); experimental CT packages frozen (1.63) | [component-testing.md](core/component-testing.md) |
 | WebP baselines; CI creates missing baselines | `toHaveScreenshot: { type: 'webp' }`, `--update-snapshots=missing` passes (1.64) | [visual-regression.md](core/visual-regression.md) |
 | Scoped HAR recording | `tracing.startHar(path, options)` (1.60) | [network-mocking.md](core/network-mocking.md) |
 | Auth state in IndexedDB / OPFS; per-origin basic auth | `storageState({ indexedDB, opfs })` (opfs 1.63), `httpCredentials: [...]` (1.63) | [authentication.md](core/authentication.md) |
 | Passkeys | `context.credentials`, `signCount` (1.61/1.64) | [auth-flows.md](core/auth-flows.md) |
 | Cookies on an API request context; `params` merging | `request.addCookies()` / `cookies()` (1.64); RFC 6265 matching, `params` appended to the URL query (1.65) | [api-testing.md](core/api-testing.md) |
 | Page-registered agent tools | `page.webmcp.tools()` / `callTool()` (1.64) | [webmcp-testing.md](core/webmcp-testing.md) |
+| Aria snapshot fails after upgrading with `[required]` or a changed option name | Snapshots mark required controls; options use their `label` (1.66, breaking) | [accessibility.md](core/accessibility.md) |
+| Async `locator.waitForFunction()` predicate now waits or rejects | The returned promise is awaited (1.66, breaking) | [assertions-and-waiting.md](core/assertions-and-waiting.md) |
+| Cookie added with `url` has a different path | RFC 6265 default path, `/api` not `/api/` (1.66, breaking) | [api-testing.md](core/api-testing.md) |
 
 ## Security Trust Boundary
 

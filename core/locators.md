@@ -33,7 +33,7 @@ Use these during debugging, refactors, and authoring. Do not treat them as a sub
 ### `page.pickLocator()` For Interactive Discovery
 
 **Use when**: You are exploring a page, debugging a selector, or migrating a legacy suite and want Playwright to suggest a locator for the element under your cursor.
-**Avoid when**: Writing final production tests without review. Treat the picked locator as a starting point, not the final answer.
+**Avoid when**: Writing final production tests without review, or running headless or in CI: `pickLocator()` waits for you to click an element, so a headless run never resolves. Run it headed (`--headed` or `--debug`).
 
 **TypeScript**
 ```typescript
@@ -108,6 +108,20 @@ await expect(thirdColumn).toHaveText(['Apple', 'Banana', 'Cherry']);
 
 Compare `page.getByRole('row').getByRole('cell').nth(2)`, which picks the third cell across the whole result set. When you mean "per row", use `within()`.
 
+### Locating Only Visible Elements (`locateOnlyVisible`, Playwright 1.66+)
+
+`test.use({ locateOnlyVisible: true })` makes every locator skip hidden elements, and `first()`, `last()` and `nth()` pick among visible ones. It defaults to `false`; an explicit visibility filter still wins. Reach for it when an app keeps hidden copies of the same UI in the DOM (preserved routes, responsive duplicates), rather than adding `.filter({ visible: true })` everywhere.
+
+```javascript
+test.use({ locateOnlyVisible: true });
+
+test('visible items', async ({ page }) => {
+  await page.setContent('<div hidden>One</div><div>Two</div><div>Three</div>');
+  await expect(page.locator('div')).toHaveCount(2);
+  await expect(page.locator('div').first()).toHaveText('Two');
+});
+```
+
 ### `page.getByRef()` For Aria Snapshot Refs (Playwright 1.64+)
 
 `page.ariaSnapshot({ mode: 'ai' })` labels each element with a short ref such as `e2`. `page.getByRef('e2')` turns that ref back into a locator. This is the bridge between an agent that reads the snapshot and test code that acts on it.
@@ -119,6 +133,8 @@ await page.getByRef('e2').click();
 ```
 
 Refs are tied to one snapshot of one page state. Use them inside agent loops and exploration scripts; in committed tests, rewrite the target as `getByRole()` so the test survives a re-render.
+
+In 1.66+, AI-mode snapshots print link URLs relative to the document's base URI where possible, and iframe nodes include `/baseURI`. Resolve a printed link against that document's `document.baseURI` before using it as an absolute URL.
 
 ### `locator.normalize()` For Refactors
 
@@ -234,7 +250,7 @@ test('role-based locators cover most UI elements', async ({ page }) => {
 
 #### Disambiguating by accessible description (`description`, Playwright 1.60+)
 
-When two controls share the same accessible name but differ by their accessible *description* (`aria-describedby` / `aria-description`), Playwright 1.60's `description` option on `getByRole()` (and the other `getBy*` roles) targets the right one without falling back to CSS.
+When two controls share the same accessible name but differ by their accessible *description* (`aria-describedby` / `aria-description`), Playwright 1.60's `description` option on `getByRole()` (the only `getBy*` method that has it) targets the right one without falling back to CSS.
 
 **TypeScript**
 ```typescript
@@ -724,7 +740,7 @@ test('handle dynamic content without manual waits', async ({ page }) => {
 | `page.locator('xpath=//div[@class="form"]//input[2]')` | Fragile, unreadable, position-dependent | `page.getByLabel('Last name')` |
 | `page.getByText('Submit')` for a button | Text locators don't assert the element is interactive | `page.getByRole('button', { name: 'Submit' })` |
 | `page.locator('.item').nth(0)` on dynamic lists | Index changes when items are added/removed/reordered | `.filter({ hasText: 'Specific item' })` |
-| `page.getByText('Aceptar')` hardcoded i18n text | Fails when locale changes | `page.getByRole('button', { name: /accept/i })` or `getByTestId('confirm-btn')` |
+| `page.getByText('Aceptar')` hardcoded i18n text | Fails when locale changes | `getByTestId('confirm-btn')`, or take the expected name from your translation files for the test's locale (an English `/accept/i` fails on `Aceptar` too) |
 | `await page.waitForTimeout(3000)` | Arbitrary delay; too slow in fast environments, too short in slow ones | `await expect(locator).toBeVisible()` |
 | `page.locator('.card').locator('.card-title').locator('a')` | Deep CSS chaining breaks on any structural change | `page.getByRole('link', { name: 'Card title text' })` |
 | `page.$('selector')` (ElementHandle API) | Returns a snapshot, not auto-waiting; discouraged pattern | `page.locator('selector')` — locators are lazy and auto-wait |

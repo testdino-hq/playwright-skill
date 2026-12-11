@@ -6,11 +6,7 @@
 ## Quick Reference
 
 ```typescript
-// Service workers require a persistent context — use launchPersistentContext
-const context = await chromium.launchPersistentContext(userDataDir, {
-  baseURL: 'https://localhost:3000',
-});
-
+// Service workers work in the default test context (Chromium only); no persistent profile needed
 // Enable/disable offline mode
 await context.setOffline(true);   // Go offline
 await context.setOffline(false);  // Come back online
@@ -27,25 +23,18 @@ console.log('SW URL:', sw.url());
 **Use when**: You need to verify that your service worker registers successfully, activates, and controls the page.
 **Avoid when**: Your app does not use service workers.
 
-Service workers require a persistent browser context because they are tied to a profile. The default `page` fixture uses a temporary context that does not persist service worker registrations across navigations reliably.
+Service workers run in the default test context: they register, take control and keep it across navigations without a persistent profile. On a first visit, control arrives only after the worker activates and calls `clients.claim()`, so wait for it rather than reading it once. Playwright supports them in Chromium only, so the fixture skips other browsers.
 
 **TypeScript**
 ```typescript
 // tests/sw-fixture.ts: every test in this guide imports test and expect from here
-import { test as base, chromium, BrowserContext } from '@playwright/test';
-import path from 'path';
-import fs from 'fs';
+import { test as base, BrowserContext } from '@playwright/test';
 
-// Create a fixture with a persistent context for SW testing
+// The default context supports service workers; Playwright only supports them in Chromium
 export const test = base.extend<{ swContext: BrowserContext }>({
-  swContext: async ({}, use) => {
-    const userDataDir = path.join(__dirname, '.tmp-profile');
-    const context = await chromium.launchPersistentContext(userDataDir, {
-      baseURL: 'https://localhost:3000',
-    });
+  swContext: async ({ context, browserName }, use, testInfo) => {
+    testInfo.skip(browserName !== 'chromium', 'Service workers are Chromium-only in Playwright');
     await use(context);
-    await context.close();
-    fs.rmSync(userDataDir, { recursive: true, force: true });
   },
 });
 export { expect } from '@playwright/test';
@@ -66,30 +55,23 @@ test('service worker registers and activates', async ({ swContext }) => {
   const sw = await swPromise;
   expect(sw.url()).toContain('service-worker.js');
 
-  // Verify the SW is controlling the page
-  const isControlled = await page.evaluate(() => {
-    return navigator.serviceWorker.controller !== null;
-  });
-  expect(isControlled).toBe(true);
+  // On a first visit control arrives after activation, so wait instead of reading it once.
+  // Needs clients.claim() in the worker; without it, reload the page first.
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 });
 ```
 
 **JavaScript**
 ```javascript
 // tests/sw-fixture.js: every test in this guide imports test and expect from here
-const { test: base, expect, chromium } = require('@playwright/test');
-const path = require('path');
-const fs = require('fs');
+const { test: base, expect } = require('@playwright/test');
 
+// The default context supports service workers; Playwright only supports them in Chromium
 const test = base.extend({
-  swContext: async ({}, use) => {
-    const userDataDir = path.join(__dirname, '.tmp-profile');
-    const context = await chromium.launchPersistentContext(userDataDir, {
-      baseURL: 'https://localhost:3000',
-    });
+  swContext: async ({ context, browserName }, use, testInfo) => {
+    testInfo.skip(browserName !== 'chromium', 'Service workers are Chromium-only in Playwright');
     await use(context);
-    await context.close();
-    fs.rmSync(userDataDir, { recursive: true, force: true });
   },
 });
 
@@ -109,10 +91,10 @@ test('service worker registers and activates', async ({ swContext }) => {
   const sw = await swPromise;
   expect(sw.url()).toContain('service-worker.js');
 
-  const isControlled = await page.evaluate(() => {
-    return navigator.serviceWorker.controller !== null;
-  });
-  expect(isControlled).toBe(true);
+  // On a first visit control arrives after activation, so wait instead of reading it once.
+  // Needs clients.claim() in the worker; without it, reload the page first.
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 });
 ```
 
@@ -338,7 +320,9 @@ test('web app manifest is valid', async ({ swContext }) => {
 
   const manifest = await response.json();
   expect(manifest.name).toBeTruthy();
-  expect(manifest.icons).toHaveLength(expect.any(Number));
+  // Chrome needs 192px and 512px icons to offer installation.
+  const sizes = manifest.icons.flatMap((icon: { sizes: string }) => icon.sizes.split(' '));
+  expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']));
   expect(manifest.start_url).toBeTruthy();
   expect(manifest.display).toBe('standalone');
 });
@@ -513,11 +497,11 @@ test('background sync retries failed requests when online', async ({ swContext }
 
 | Don't Do This | Problem | Do This Instead |
 |---|---|---|
-| Test service workers with the default `page` fixture | Default context is temporary; SWs may not persist | Use `launchPersistentContext` for reliable SW testing |
+| Share one `launchPersistentContext` profile directory across tests | Parallel workers collide on the profile, and its caches leak between tests | Use the default test context; it supports service workers |
 | Skip `navigator.serviceWorker.ready` before going offline | SW may not have finished caching | Always `await page.evaluate(() => navigator.serviceWorker.ready)` first |
 | Use `page.route()` to simulate offline | `page.route()` never sees requests the SW itself makes (only `context.route()` does, Chromium 1.57+), and requests the SW answers from cache never hit the network | Use `context.setOffline(true)` for true network-level offline |
 | Test the SW JavaScript file directly with unit tests only | Misses integration with the page and caching behavior | Combine unit tests with Playwright end-to-end SW tests |
-| Assume caches are clean at test start | Previous test runs may leave stale caches | Clear caches in fixture setup or use a fresh `userDataDir` |
+| Assume caches are clean at test start in a reused profile | A persistent profile keeps caches between runs | Use the default context, which starts empty for every test |
 | `waitForTimeout` after `setOffline(false)` | Background sync timing is unpredictable | Use `expect(...).toHaveText('Synced', { timeout: 15000 })` |
 
 ## Troubleshooting
@@ -525,16 +509,16 @@ test('background sync retries failed requests when online', async ({ swContext }
 | Symptom | Cause | Fix |
 |---|---|---|
 | `context.waitForEvent('serviceworker')` never resolves | SW already registered before listener attached | Register listener before `page.goto()`, or check `context.serviceWorkers()` |
-| SW does not activate | Old SW is still controlling the page | Use `skipWaiting()` in the SW or clear the `userDataDir` |
+| SW does not activate | Old SW is still controlling the page | Use `skipWaiting()` in the SW, or start from a fresh context |
 | Offline test still loads fresh content | SW cache was not populated before going offline | Wait for `navigator.serviceWorker.ready` and verify cache contents first |
-| `context.setOffline(true)` has no effect | Using a non-persistent context or the wrong context | Ensure offline is set on the same context that owns the page |
+| `context.setOffline(true)` has no effect | Offline was set on a different context from the page's | Ensure offline is set on the same context that owns the page |
 | Push event does nothing | SW is not the active controller | Ensure `sw.evaluate()` targets the correct service worker from `context.serviceWorkers()` |
-| Tests interfere with each other | Shared `userDataDir` between tests | Use a unique temp directory per test, cleaned in fixture teardown |
-| Service worker tests only work in Chromium | Firefox and WebKit have limited SW support in Playwright | Run SW tests in Chromium only via `test.skip` or project config |
+| Tests interfere with each other | A persistent profile shared between tests | Use the default test context, which is new for every test |
+| Service worker tests only work in Chromium | Playwright supports service workers only in Chromium | Run SW tests in Chromium only via `test.skip` or project config |
 
 ## Related
 
 - [core/browser-apis.md](browser-apis.md) -- IndexedDB and localStorage used alongside service workers
 - [core/configuration.md](configuration.md) -- project-level config for PWA testing
-- [core/fixtures-and-hooks.md](fixtures-and-hooks.md) -- wrapping persistent context in fixtures
+- [core/fixtures-and-hooks.md](fixtures-and-hooks.md) -- wrapping contexts in fixtures
 - [core/websockets-and-realtime.md](websockets-and-realtime.md) -- real-time features that interact with offline/online state

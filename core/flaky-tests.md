@@ -284,7 +284,10 @@ import { test } from '@playwright/test';
 
 // Use serial mode ONLY for tests that genuinely depend on shared state
 // (e.g., a multi-step wizard where each test is one step)
-test.describe.serial('checkout wizard', () => {
+test.describe('checkout wizard', () => {
+  // describe.serial() is discouraged; configure the mode instead
+  test.describe.configure({ mode: 'serial' });
+
   test('step 1: add items', async ({ page }) => {
     await page.goto('/shop');
     await page.getByRole('button', { name: 'Add Widget' }).click();
@@ -405,7 +408,7 @@ export const test = base.extend({
   // Auto fixture: block all external services in every test
   stubExternals: [async ({ page }, use) => {
     // Block third-party scripts that vary between environments
-    await page.route(/google-analytics|segment|hotjar|intercom/, (route) =>
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
       route.abort()
     );
 
@@ -464,7 +467,7 @@ const { test: base, expect } = require('@playwright/test');
 
 const test = base.extend({
   stubExternals: [async ({ page }, use) => {
-    await page.route(/google-analytics|segment|hotjar|intercom/, (route) =>
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
       route.abort()
     );
 
@@ -702,6 +705,20 @@ export default defineConfig({
 ```
 
 This is a diagnostic, not a fix. A test that fails in the parallel run and passes on isolated retry is telling you the failure is concurrency-related rather than inherent — which points at [Fix: Test Isolation Issues](#fix-test-isolation-issues) above. Note the retry phase is serial, so a suite with many retrying tests pays real wall-clock time for the signal.
+
+**1.66+:** `retryStrategy: 'deferred'` also moves retries to the end of the queue but runs them in parallel, so every test gets its first attempt early without the serial cost. And `retries` accepts rules keyed on the error message; the largest matching `count` applies:
+
+```typescript
+// playwright.config.ts
+export default defineConfig({
+  retries: [
+    { count: 1 },
+    { count: 3, condition: /Target crashed|worker process exited unexpectedly/ },
+  ],
+});
+```
+
+Retry infrastructure crashes more than assertion failures: a failing assertion that passes on retry is still a flaky test to fix.
 
 ### Prevention Checklist
 
