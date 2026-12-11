@@ -320,7 +320,9 @@ test('web app manifest is valid', async ({ swContext }) => {
 
   const manifest = await response.json();
   expect(manifest.name).toBeTruthy();
-  expect(manifest.icons).toHaveLength(expect.any(Number));
+  // Chrome needs 192px and 512px icons to offer installation.
+  const sizes = manifest.icons.flatMap((icon: { sizes: string }) => icon.sizes.split(' '));
+  expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']));
   expect(manifest.start_url).toBeTruthy();
   expect(manifest.display).toBe('standalone');
 });

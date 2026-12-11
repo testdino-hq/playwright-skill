@@ -706,6 +706,20 @@ export default defineConfig({
 
 This is a diagnostic, not a fix. A test that fails in the parallel run and passes on isolated retry is telling you the failure is concurrency-related rather than inherent — which points at [Fix: Test Isolation Issues](#fix-test-isolation-issues) above. Note the retry phase is serial, so a suite with many retrying tests pays real wall-clock time for the signal.
 
+**1.66+:** `retryStrategy: 'deferred'` also moves retries to the end of the queue but runs them in parallel, so every test gets its first attempt early without the serial cost. And `retries` accepts rules keyed on the error message; the largest matching `count` applies:
+
+```typescript
+// playwright.config.ts
+export default defineConfig({
+  retries: [
+    { count: 1 },
+    { count: 3, condition: /Target crashed|worker process exited unexpectedly/ },
+  ],
+});
+```
+
+Retry infrastructure crashes more than assertion failures: a failing assertion that passes on retry is still a flaky test to fix.
+
 ### Prevention Checklist
 
 Apply these rules from the start to prevent flakiness from entering your test suite.
