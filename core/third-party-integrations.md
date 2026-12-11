@@ -502,17 +502,9 @@ test.describe('reCAPTCHA handling', () => {
     await expect(page.getByText('Message sent')).toBeVisible();
   });
 
-  test('mock reCAPTCHA verification endpoint', async ({ page }) => {
-    // Mock Google's reCAPTCHA verification API
-    await page.route('**/recaptcha/api/siteverify**', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: true, score: 0.9 }),
-      });
-    });
-
-    // Mock the reCAPTCHA script to provide a fake token
+  test('stub the reCAPTCHA widget in the browser', async ({ page }) => {
+    // Only the widget runs in the browser. Your server calls siteverify itself, so page.route
+    // can't reach it: run the server with Google's test secret key or a test-only bypass flag.
     await page.addInitScript(() => {
       (window as any).grecaptcha = {
         ready: (cb: () => void) => cb(),
@@ -569,15 +561,8 @@ test.describe('reCAPTCHA handling', () => {
 ```javascript
 const { test, expect } = require('@playwright/test');
 
-test('mock reCAPTCHA for form submission', async ({ page }) => {
-  await page.route('**/recaptcha/api/siteverify**', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ success: true, score: 0.9 }),
-    });
-  });
-
+test('stub the reCAPTCHA widget in the browser', async ({ page }) => {
+  // The server still verifies the token: run it with the test secret key or a test-only bypass flag
   await page.addInitScript(() => {
     window.grecaptcha = {
       ready: (cb) => cb(),
