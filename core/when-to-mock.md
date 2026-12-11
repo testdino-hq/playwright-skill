@@ -809,7 +809,7 @@ test.describe('mock contract validation', () => {
 | Don't Do This | Problem | Do This Instead |
 |---|---|---|
 | Mock your own API in core-flow tests (`page.route('**/api/users', ...)` when you own the `/api/users` endpoint) | You are testing a fiction. Your frontend and backend may be completely incompatible. | Hit your real API for core flows. Mock your own API only to force error, empty or slow states. |
-| Mock everything for speed | Tests pass, app breaks. You have zero integration coverage. | Mock only external boundaries. Optimize your own services for test speed. |
+| Mock everything for speed | Tests pass, app breaks. You have zero integration coverage. | Mock third-party services, and your own API only to force error, empty or slow states. Optimize your own services for test speed. |
 | Never mock anything | Tests are slow, flaky, and fail when Stripe has an outage. You test third-party uptime, not your code. | Mock third-party services. Your CI should not depend on someone else's infrastructure. |
 | Use outdated mocks that do not match the real API | Mock returns `{ status: "ok" }` but real API returns `{ status: "success", data: {...} }`. Tests pass, production breaks. | Run contract validation tests periodically. Re-record HAR files monthly. |
 | Mock at the wrong layer (intercepting your own frontend HTTP client) | Bypasses request/response serialization, headers, error handling. | Mock at the network level with `page.route()`. This tests your full HTTP client code. |
