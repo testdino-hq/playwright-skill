@@ -174,13 +174,14 @@ test('good: accessible locators', async ({ page }) => {
 });
 ```
 
-**Locator priority** (most resilient to least):
+**Locator priority** (most resilient to least, same order as [locators.md](locators.md)):
 1. `getByRole()` -- accessible role + name
 2. `getByLabel()` -- form fields by label text
-3. `getByPlaceholder()` -- inputs by placeholder
-4. `getByText()` -- visible text content
-5. `getByTestId()` -- stable `data-testid` attribute
-6. CSS/XPath selectors -- last resort only
+3. `getByText()` -- visible text content
+4. `getByPlaceholder()` -- inputs by placeholder
+5. `getByAltText()` / `getByTitle()` -- images and title attributes
+6. `getByTestId()` -- stable `data-testid` attribute
+7. CSS/XPath selectors -- last resort only
 
 ---
 
@@ -1213,16 +1214,14 @@ test('bad: try/catch around assertion', async ({ page }) => {
   await expect(page.getByRole('heading')).toHaveText('Dashboard');
 });
 
-// GOOD — check count to determine if element exists, no try/catch needed
-test('good: conditional without try/catch', async ({ page }) => {
-  await page.goto('/dashboard');
-
-  // If an alert banner is present, dismiss it
-  const alertCount = await page.getByRole('alert').count();
-  if (alertCount > 0) {
+// GOOD — dismiss the alert whenever it appears, no try/catch or count() check
+// (count() checks once and doesn't wait, so an alert that shows up later is missed).
+// If the alert always appears, dismiss it as a normal step instead.
+test('good: handle an alert that may or may not appear', async ({ page }) => {
+  await page.addLocatorHandler(page.getByRole('alert'), async () => {
     await page.getByRole('button', { name: 'Dismiss' }).click();
-    await expect(page.getByRole('alert')).not.toBeVisible();
-  }
+  });
+  await page.goto('/dashboard');
 
   await expect(page.getByRole('heading')).toHaveText('Dashboard');
 });
@@ -1254,15 +1253,12 @@ test('good: assert absence directly', async ({ page }) => {
 ```javascript
 const { test, expect } = require('@playwright/test');
 
-// GOOD — conditional without try/catch
-test('good: conditional without try/catch', async ({ page }) => {
-  await page.goto('/dashboard');
-
-  const alertCount = await page.getByRole('alert').count();
-  if (alertCount > 0) {
+// GOOD — dismiss the alert whenever it appears
+test('good: handle an alert that may or may not appear', async ({ page }) => {
+  await page.addLocatorHandler(page.getByRole('alert'), async () => {
     await page.getByRole('button', { name: 'Dismiss' }).click();
-    await expect(page.getByRole('alert')).not.toBeVisible();
-  }
+  });
+  await page.goto('/dashboard');
 
   await expect(page.getByRole('heading')).toHaveText('Dashboard');
 });

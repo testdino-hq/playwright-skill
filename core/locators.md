@@ -17,6 +17,8 @@ page.getByTestId('checkout-summary')                 // 7. Test ID (last semanti
 page.locator('.legacy-widget button')                // 8. CSS/XPath (last resort)
 ```
 
+Every guide uses this order. Playwright's docs recommend these user-facing locators over test IDs, and test IDs over CSS/XPath; they don't rank label against text, which target different elements anyway.
+
 ## Recent Locator Helpers (Playwright 1.59+)
 
 > Playwright 1.60 also adds a `description` option to `getByRole()` for disambiguating controls with the same name — see [Role-Based Locators](#disambiguating-by-accessible-description-description-playwright-160) below.

@@ -712,15 +712,6 @@ export default defineConfig({
 
 **Fix**: Check the HTML report (`npx playwright show-report`). Each soft failure is listed with its locator, expected value, and actual value. Group related soft assertions under `test.step()` for better readability.
 
-### "Expected '  Dashboard  ' to have text 'Dashboard'"
-
-**Cause**: `toHaveText()` performs full text match including normalization, but whitespace mismatch still trips people up when elements have unusual rendering.
-
-**Fix**:
-- Use `toContainText('Dashboard')` for a substring match that is more resilient to whitespace.
-- Use regex: `toHaveText(/Dashboard/)`.
-- Check for zero-width spaces or special Unicode characters with `--debug`.
-
 ## Related
 
 - [core/locators.md](locators.md) — locator strategies used in assertion targets
