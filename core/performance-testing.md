@@ -17,7 +17,7 @@ const lcp = await page.evaluate(() => {
 });
 expect(lcp).toBeLessThan(2500); // Good LCP threshold
 
-// Throttle network to 3G
+// Throttle network to 3G (CDP: Chromium only)
 const client = await page.context().newCDPSession(page);
 await client.send('Network.emulateNetworkConditions', {
   offline: false, downloadThroughput: 1.6 * 1024 * 1024 / 8,
@@ -27,7 +27,7 @@ await client.send('Network.emulateNetworkConditions', {
 
 ## Patterns
 
-### Web Vitals Measurement (LCP, CLS, FID/INP)
+### Web Vitals Measurement (LCP, CLS, INP)
 
 **Use when**: Enforcing Core Web Vitals thresholds as part of your test suite.
 **Avoid when**: You only need aggregate field data -- use Chrome UX Report or RUM tools instead.
@@ -39,7 +39,7 @@ import { test, expect } from '@playwright/test';
 test('Core Web Vitals meet thresholds on homepage', async ({ page }) => {
   // Inject Web Vitals observer before navigation
   await page.addInitScript(() => {
-    (window as any).__webVitals = { lcp: 0, cls: 0, fid: 0 };
+    (window as any).__webVitals = { lcp: 0, cls: 0, inp: 0 };
 
     new PerformanceObserver((list) => {
       const entries = list.getEntries();
@@ -47,24 +47,28 @@ test('Core Web Vitals meet thresholds on homepage', async ({ page }) => {
     }).observe({ type: 'largest-contentful-paint', buffered: true });
 
     new PerformanceObserver((list) => {
-      let clsValue = 0;
+      // The callback can run several times; keep a running total
       for (const entry of list.getEntries()) {
         if (!(entry as any).hadRecentInput) {
-          clsValue += (entry as any).value;
+          (window as any).__webVitals.cls += (entry as any).value;
         }
       }
-      (window as any).__webVitals.cls = clsValue;
     }).observe({ type: 'layout-shift', buffered: true });
 
+    // INP approximation: the slowest interaction (input delay + handler + next paint).
+    // INP replaced FID as a Core Web Vital in 2024; FID ignores time spent in the handler.
     new PerformanceObserver((list) => {
-      const entries = list.getEntries();
-      (window as any).__webVitals.fid = entries[0]?.processingStart - entries[0]?.startTime;
-    }).observe({ type: 'first-input', buffered: true });
+      for (const entry of list.getEntries() as any[]) {
+        if (entry.interactionId) {
+          (window as any).__webVitals.inp = Math.max((window as any).__webVitals.inp, entry.duration);
+        }
+      }
+    }).observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
   });
 
   await page.goto('/');
 
-  // Trigger a user interaction to measure FID
+  // Trigger a user interaction to measure INP
   await page.getByRole('button', { name: 'Get started' }).click();
 
   // Wait for LCP to settle
@@ -74,10 +78,7 @@ test('Core Web Vitals meet thresholds on homepage', async ({ page }) => {
 
   expect(vitals.lcp).toBeLessThan(2500);   // Good: <2.5s
   expect(vitals.cls).toBeLessThan(0.1);    // Good: <0.1
-  // FID may be 0 in automated tests due to no real user delay
-  if (vitals.fid > 0) {
-    expect(vitals.fid).toBeLessThan(100);  // Good: <100ms
-  }
+  expect(vitals.inp).toBeLessThan(200);   // Good: <=200ms
 });
 ```
 
@@ -267,6 +268,9 @@ test('JavaScript bundle sizes are within budget', async ({ page }) => {
 **TypeScript**
 ```typescript
 import { test, expect, type Page } from '@playwright/test';
+// CDP is Chromium-only
+test.skip(({ browserName }) => browserName !== 'chromium', 'Uses a CDP session');
+
 
 // Network presets
 const NETWORK_PRESETS = {
@@ -335,6 +339,9 @@ test('images lazy-load on slow connection', async ({ page }) => {
 **JavaScript**
 ```javascript
 const { test, expect } = require('@playwright/test');
+// CDP is Chromium-only
+test.skip(({ browserName }) => browserName !== 'chromium', 'Uses a CDP session');
+
 
 async function throttleNetwork(page, preset) {
   const presets = {
@@ -364,6 +371,9 @@ test('app shows loading states on slow network', async ({ page }) => {
 **TypeScript**
 ```typescript
 import { test, expect } from '@playwright/test';
+// CDP is Chromium-only
+test.skip(({ browserName }) => browserName !== 'chromium', 'Uses a CDP session');
+
 
 test('animations remain smooth under CPU throttling', async ({ page }) => {
   const client = await page.context().newCDPSession(page);
@@ -419,6 +429,9 @@ test('search input responds quickly under CPU constraint', async ({ page }) => {
 **JavaScript**
 ```javascript
 const { test, expect } = require('@playwright/test');
+// CDP is Chromium-only
+test.skip(({ browserName }) => browserName !== 'chromium', 'Uses a CDP session');
+
 
 test('animations remain smooth under CPU throttling', async ({ page }) => {
   const client = await page.context().newCDPSession(page);
@@ -565,7 +578,7 @@ test('homepage meets performance budget', async ({ page }) => {
 
 | What to Measure | Technique | When to Use |
 |---|---|---|
-| LCP, CLS, FID/INP | `PerformanceObserver` via `addInitScript` | Core Web Vitals regression testing |
+| LCP, CLS, INP | `PerformanceObserver` via `addInitScript` | Core Web Vitals regression testing |
 | TTFB, DOM load times | `performance.getEntriesByType('navigation')` | Server response and page load budgets |
 | API call durations | `performance.getEntriesByType('resource')` | Backend performance regression |
 | JS/CSS bundle sizes | `page.on('response')` + `content-length` header | Bundle size budgets in CI |
@@ -581,7 +594,7 @@ test('homepage meets performance budget', async ({ page }) => {
 | Setting absolute thresholds based on local dev machine | CI machines are slower; thresholds flap | Calibrate budgets on CI hardware or use relative comparisons |
 | Using `networkidle` as a performance measurement point | `networkidle` includes analytics, ads, non-critical resources | Measure specific metrics (LCP, TTFB) directly via Performance API |
 | Running performance tests with `--headed` in CI | Headed mode adds GPU overhead and inconsistency | Use headless mode for consistent measurement |
-| Measuring FID in automated tests | No real user input delay exists in automation | Measure INP or use Lighthouse for FID estimates |
+| Measuring FID | FID stopped being a Core Web Vital in 2024 and ignores time spent in event handlers | Measure INP from `event` timing entries |
 | Running perf tests in parallel with other CI jobs | CPU contention skews results | Run performance tests in isolation or on dedicated CI runners |
 | Ignoring `content-length` being `0` | Compressed responses may not report size | Use `response.body().length` for actual transfer size |
 | Only testing happy-path performance | Slow error paths degrade user experience | Test performance of error states, empty states, and large datasets |
