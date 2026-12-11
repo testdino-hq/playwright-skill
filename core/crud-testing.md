@@ -6,12 +6,12 @@
 
 ## Test Data: A Fresh Product per Test
 
-Recipes 3 to 5 and the optimistic-update variation edit or delete an existing product. Give every test its own product, created through the API, so no test depends on another test's data or on run order (Golden Rule 4).
+Recipes 3 to 6 and the optimistic-update variation edit or delete existing products. Give every test its own product, created through the API, so no test depends on another test's data or on run order (Golden Rule 4).
 
 **TypeScript**
 
 ```typescript
-// tests/fixtures.ts: recipes 3 to 5 import test and expect from here
+// tests/fixtures.ts: recipes 3 to 6 import test and expect from here
 import { test as base, expect } from '@playwright/test';
 
 type Product = { id: string; name: string; sku: string; price: number };
@@ -721,17 +721,40 @@ test('cancels inline edit with Escape key', async ({ page, product }) => {
 **TypeScript**
 
 ```typescript
-import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test as base, expect } from './fixtures';
 
-test('selects multiple items and performs bulk delete', async ({ page }) => {
+type Product = { id: string; name: string; sku: string; price: number };
+
+// Bulk actions need several rows. Seed this test's own products and select them by SKU,
+// never the first rows of the table, which can belong to a test running in parallel.
+const test = base.extend<{ products: Product[] }>({
+  products: async ({ request }, use, testInfo) => {
+    const suffix = `${testInfo.workerIndex}-${Date.now()}`;
+    const products: Product[] = [];
+    for (const n of [1, 2, 3]) {
+      const response = await request.post('/api/products', {
+        data: { name: `Bulk Item ${n} ${suffix}`, sku: `BULK-${n}-${suffix}`, price: 10 },
+      });
+      expect(response.ok()).toBeTruthy();
+      products.push(await response.json());
+    }
+    await use(products);
+    // The delete test has already removed them, so a 404 here is fine
+    for (const product of products) await request.delete(`/api/products/${product.id}`);
+  },
+});
+
+const rowFor = (page: Page, product: Product) =>
+  page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
+
+test('selects multiple items and performs bulk delete', async ({ page, products }) => {
   await page.goto('/products');
 
-  // Select multiple items via checkboxes
-  const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-
-  await rows.nth(0).getByRole('checkbox').check();
-  await rows.nth(1).getByRole('checkbox').check();
-  await rows.nth(2).getByRole('checkbox').check();
+  // Select this test's products via their checkboxes
+  for (const product of products) {
+    await rowFor(page, product).getByRole('checkbox').check();
+  }
 
   // Verify selection count is shown
   await expect(page.getByText('3 items selected')).toBeVisible();
@@ -750,6 +773,9 @@ test('selects multiple items and performs bulk delete', async ({ page }) => {
 
   // Verify items removed
   await expect(page.getByRole('alert')).toContainText('3 products deleted');
+  for (const product of products) {
+    await expect(rowFor(page, product)).toHaveCount(0);
+  }
 
   // Verify selection count is cleared
   await expect(page.getByText('items selected')).not.toBeVisible();
@@ -790,12 +816,12 @@ test('select all and deselect all', async ({ page }) => {
   await expect(page.getByText('items selected')).not.toBeVisible();
 });
 
-test('bulk status change', async ({ page }) => {
+test('bulk status change', async ({ page, products }) => {
   await page.goto('/products');
 
-  const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-  await rows.nth(0).getByRole('checkbox').check();
-  await rows.nth(1).getByRole('checkbox').check();
+  const [first, second] = products;
+  await rowFor(page, first).getByRole('checkbox').check();
+  await rowFor(page, second).getByRole('checkbox').check();
 
   const bulkToolbar = page.getByRole('toolbar', { name: /bulk actions/i });
   await bulkToolbar.getByRole('button', { name: 'Change status' }).click();
@@ -806,16 +832,15 @@ test('bulk status change', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('2 products archived');
 
   // Verify status changed in the rows
-  await expect(rows.nth(0)).toContainText('Archived');
-  await expect(rows.nth(1)).toContainText('Archived');
+  await expect(rowFor(page, first)).toContainText('Archived');
+  await expect(rowFor(page, second)).toContainText('Archived');
 });
 
-test('bulk export selected items', async ({ page }) => {
+test('bulk export selected items', async ({ page, products }) => {
   await page.goto('/products');
 
-  const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-  await rows.nth(0).getByRole('checkbox').check();
-  await rows.nth(1).getByRole('checkbox').check();
+  await rowFor(page, products[0]).getByRole('checkbox').check();
+  await rowFor(page, products[1]).getByRole('checkbox').check();
 
   const bulkToolbar = page.getByRole('toolbar', { name: /bulk actions/i });
 
@@ -831,15 +856,34 @@ test('bulk export selected items', async ({ page }) => {
 **JavaScript**
 
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test: base, expect } = require('./fixtures');
 
-test('selects multiple items and performs bulk delete', async ({ page }) => {
+// Seed this test's own products and select them by SKU, never the first rows of the table
+const test = base.extend({
+  products: async ({ request }, use, testInfo) => {
+    const suffix = `${testInfo.workerIndex}-${Date.now()}`;
+    const products = [];
+    for (const n of [1, 2, 3]) {
+      const response = await request.post('/api/products', {
+        data: { name: `Bulk Item ${n} ${suffix}`, sku: `BULK-${n}-${suffix}`, price: 10 },
+      });
+      expect(response.ok()).toBeTruthy();
+      products.push(await response.json());
+    }
+    await use(products);
+    for (const product of products) await request.delete(`/api/products/${product.id}`);
+  },
+});
+
+const rowFor = (page, product) =>
+  page.getByRole('row').filter({ has: page.getByRole('cell', { name: product.sku, exact: true }) });
+
+test('selects multiple items and performs bulk delete', async ({ page, products }) => {
   await page.goto('/products');
 
-  const rows = page.getByRole('row').filter({ hasNot: page.getByRole('columnheader') });
-  await rows.nth(0).getByRole('checkbox').check();
-  await rows.nth(1).getByRole('checkbox').check();
-  await rows.nth(2).getByRole('checkbox').check();
+  for (const product of products) {
+    await rowFor(page, product).getByRole('checkbox').check();
+  }
 
   await expect(page.getByText('3 items selected')).toBeVisible();
 
@@ -851,6 +895,9 @@ test('selects multiple items and performs bulk delete', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Delete' }).click();
 
   await expect(page.getByRole('alert')).toContainText('3 products deleted');
+  for (const product of products) {
+    await expect(rowFor(page, product)).toHaveCount(0);
+  }
 });
 
 test('select all and deselect all', async ({ page }) => {

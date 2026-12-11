@@ -12,9 +12,9 @@
 | Test names | `test('should ...')` or `test('user can ...')` — describe behavior |
 | Nesting | Max 2 levels of `test.describe()` |
 | Parallel execution | Files run in parallel by default, tests inside a file in order; set `fullyParallel: true` to run every test in parallel |
-| Serial tests | Almost never use `test.describe.serial()` |
+| Serial tests | Almost never; if you must, `test.describe.configure({ mode: 'serial' })` (`test.describe.serial()` is discouraged) |
 | Test dependencies | Avoid — each test sets up its own state |
-| Tags | `@smoke`, `@regression`, `@slow` — filter with `--grep` |
+| Tags | `{ tag: '@smoke' }` (or `@smoke` in the title) — filter with `--grep` |
 
 ## Patterns
 
@@ -281,8 +281,8 @@ test.describe('Login', () => {
 // tests/checkout/payment.spec.ts
 import { test, expect } from '@playwright/test';
 
-// Tag in the test title — simplest approach
-test('should process credit card payment @smoke', async ({ page }) => {
+// Tag with the details object (1.42+); tags must start with @
+test('should process credit card payment', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/checkout');
   await page.getByLabel('Card number').fill('4242424242424242');
   await page.getByLabel('Expiry').fill('12/28');
@@ -291,7 +291,7 @@ test('should process credit card payment @smoke', async ({ page }) => {
   await expect(page.getByText('Payment successful')).toBeVisible();
 });
 
-test('should handle declined card @regression', async ({ page }) => {
+test('should handle declined card', { tag: '@regression' }, async ({ page }) => {
   await page.goto('/checkout');
   await page.getByLabel('Card number').fill('4000000000000002');
   await page.getByLabel('Expiry').fill('12/28');
@@ -300,8 +300,8 @@ test('should handle declined card @regression', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Card declined');
 });
 
-// Tag via test.describe for group-level tagging
-test.describe('Payment Edge Cases @regression', () => {
+// Tag a group: every test inside gets the tag
+test.describe('Payment Edge Cases', { tag: '@regression' }, () => {
   test('should handle network timeout during payment', async ({ page }) => {
     await page.goto('/checkout');
     // ... test implementation
@@ -309,7 +309,7 @@ test.describe('Payment Edge Cases @regression', () => {
   });
 });
 
-// Annotations for test lifecycle control
+// A tag in the title works too; --grep matches both forms
 test('should render 3D Secure iframe @slow', async ({ page }) => {
   test.slow(); // Triples the default timeout
   await page.goto('/checkout/3ds');
@@ -350,7 +350,7 @@ test('should fail when submitting empty card form', async ({ page }) => {
 // tests/checkout/payment.spec.js
 const { test, expect } = require('@playwright/test');
 
-test('should process credit card payment @smoke', async ({ page }) => {
+test('should process credit card payment', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/checkout');
   await page.getByLabel('Card number').fill('4242424242424242');
   await page.getByLabel('Expiry').fill('12/28');
@@ -359,7 +359,7 @@ test('should process credit card payment @smoke', async ({ page }) => {
   await expect(page.getByText('Payment successful')).toBeVisible();
 });
 
-test('should handle declined card @regression', async ({ page }) => {
+test('should handle declined card', { tag: '@regression' }, async ({ page }) => {
   await page.goto('/checkout');
   await page.getByLabel('Card number').fill('4000000000000002');
   await page.getByLabel('Expiry').fill('12/28');
@@ -368,7 +368,7 @@ test('should handle declined card @regression', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Card declined');
 });
 
-test.describe('Payment Edge Cases @regression', () => {
+test.describe('Payment Edge Cases', { tag: '@regression' }, () => {
   test('should handle network timeout during payment', async ({ page }) => {
     await page.goto('/checkout');
     await expect(page.getByText('Please try again')).toBeVisible();
@@ -548,7 +548,10 @@ module.exports = defineConfig({
 import { test, expect } from '@playwright/test';
 
 // ONLY use serial when steps truly depend on prior state that cannot be set up independently
-test.describe.serial('Onboarding Wizard', () => {
+test.describe('Onboarding Wizard', () => {
+  // describe.serial() is discouraged; configure the mode instead
+  test.describe.configure({ mode: 'serial' });
+
   test('step 1: user enters company name', async ({ page }) => {
     await page.goto('/onboarding');
     await page.getByLabel('Company name').fill('Acme Corp');
@@ -577,7 +580,10 @@ test.describe.serial('Onboarding Wizard', () => {
 // tests/onboarding/wizard.spec.js
 const { test, expect } = require('@playwright/test');
 
-test.describe.serial('Onboarding Wizard', () => {
+test.describe('Onboarding Wizard', () => {
+  // describe.serial() is discouraged; configure the mode instead
+  test.describe.configure({ mode: 'serial' });
+
   test('step 1: user enters company name', async ({ page }) => {
     await page.goto('/onboarding');
     await page.getByLabel('Company name').fill('Acme Corp');
@@ -799,7 +805,7 @@ How many tests do you have?
 ```
 
 ```
-Should I use test.describe.serial()?
+Should I use serial mode?
 │
 ├── Can each test set up its own state via API/fixture?
 │   └── YES → Do NOT use serial. Use independent parallel tests.
@@ -881,7 +887,8 @@ test.describe('Login with SMS MFA', () => {
 
 ```typescript
 // BAD: serial for no reason — kills parallelism, creates hidden dependencies
-test.describe.serial('User Profile', () => {
+test.describe('User Profile', () => {
+  test.describe.configure({ mode: 'serial' });
   test('should display profile page', async ({ page }) => { /* ... */ });
   test('should update display name', async ({ page }) => { /* ... */ });
   test('should upload avatar', async ({ page }) => { /* ... */ });
@@ -941,7 +948,7 @@ test('should edit a product', async ({ page, request }) => {
 | Problem | Cause | Fix |
 |---|---|---|
 | Tests pass alone but fail together | Shared state between tests (cookies, DB rows, global variables) | Isolate each test — use fixtures for setup/teardown |
-| `--grep @smoke` matches nothing | Tag not in test title string | Verify the tag appears literally in `test('... @smoke', ...)` |
+| `--grep @smoke` matches nothing | Tag in neither the title nor the `tag` option, or missing the `@` | Add `{ tag: '@smoke' }` or put `@smoke` in the title |
 | Serial tests cascade-fail | One test fails, all subsequent tests skip | Rewrite as independent tests or use `test.step()` in a single test |
 | Tests run slower than expected | `fullyParallel` not set | Add `fullyParallel: true` in `playwright.config` |
 | Wrong tests run in CI | `testMatch` or `testDir` misconfigured | Check `playwright.config` — print resolved config with `npx playwright test --list` |

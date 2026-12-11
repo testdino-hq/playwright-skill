@@ -6,12 +6,12 @@
 ## Quick Reference
 
 ```typescript
-// Mock an OAuth callback to bypass the real provider
-await page.route('**/auth/callback*', (route) => {
-  route.fulfill({
-    status: 302,
-    headers: { Location: '/dashboard?token=mock-jwt-token' },
-  });
+// Stand in for the provider's sign-in page; your app's own callback still runs.
+// Navigate from a page: a 302 from route.fulfill() skips your other routes and fails in WebKit.
+await page.route('**/accounts.google.com/**', (route) => {
+  const url = new URL(route.request().url());
+  const back = `${url.searchParams.get('redirect_uri')}?code=test-code&state=${url.searchParams.get('state')}`;
+  return route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(back)})</script>` });
 });
 
 // Block analytics scripts from loading
@@ -45,30 +45,15 @@ test('Google OAuth login via route mocking', async ({ page }) => {
     const redirectUri = url.searchParams.get('redirect_uri') || '/auth/callback';
 
     // Simulate Google redirecting back with an auth code
+    // A 302 from route.fulfill() skips your other routes and is rejected in WebKit; navigate from a page
     await route.fulfill({
-      status: 302,
-      headers: {
-        Location: `${redirectUri}?code=mock-auth-code&state=${url.searchParams.get('state') || ''}`,
-      },
+      contentType: 'text/html',
+      body: `<script>location.replace(${JSON.stringify(`${redirectUri}?code=mock-auth-code&state=${url.searchParams.get('state') || ''}`)})</script>`,
     });
   });
 
-  // Mock your own backend's token exchange endpoint
-  await page.route('**/api/auth/google/callback*', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        token: 'mock-jwt-token',
-        user: {
-          id: '1',
-          name: 'Test User',
-          email: 'testuser@gmail.com',
-          avatar: 'https://placehold.co/100x100',
-        },
-      }),
-    });
-  });
+  // Your backend exchanges the code with the provider server-to-server, which page.route
+  // can't reach. Point the backend at a mock identity provider in the test environment.
 
   await page.goto('/login');
   await page.getByRole('button', { name: 'Sign in with Google' }).click();
@@ -82,24 +67,15 @@ test('GitHub OAuth login with mocked provider', async ({ page }) => {
   await page.route('**/github.com/login/oauth/**', async (route) => {
     const url = new URL(route.request().url());
     const redirectUri = url.searchParams.get('redirect_uri') || '/auth/callback';
+    // A 302 from route.fulfill() skips your other routes and is rejected in WebKit; navigate from a page
     await route.fulfill({
-      status: 302,
-      headers: {
-        Location: `${redirectUri}?code=mock-github-code`,
-      },
+      contentType: 'text/html',
+      body: `<script>location.replace(${JSON.stringify(`${redirectUri}?code=mock-github-code`)})</script>`,
     });
   });
 
-  await page.route('**/api/auth/github/callback*', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        token: 'mock-jwt-token',
-        user: { id: '2', name: 'GitHub User', email: 'user@github.com' },
-      }),
-    });
-  });
+  // Your backend exchanges the code with the provider server-to-server, which page.route
+  // can't reach. Point the backend at a mock identity provider in the test environment.
 
   await page.goto('/login');
   await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
@@ -116,24 +92,15 @@ test('Google OAuth login via route mocking', async ({ page }) => {
   await page.route('**/accounts.google.com/**', async (route) => {
     const url = new URL(route.request().url());
     const redirectUri = url.searchParams.get('redirect_uri') || '/auth/callback';
+    // A 302 from route.fulfill() skips your other routes and is rejected in WebKit; navigate from a page
     await route.fulfill({
-      status: 302,
-      headers: {
-        Location: `${redirectUri}?code=mock-auth-code&state=${url.searchParams.get('state') || ''}`,
-      },
+      contentType: 'text/html',
+      body: `<script>location.replace(${JSON.stringify(`${redirectUri}?code=mock-auth-code&state=${url.searchParams.get('state') || ''}`)})</script>`,
     });
   });
 
-  await page.route('**/api/auth/google/callback*', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        token: 'mock-jwt-token',
-        user: { id: '1', name: 'Test User', email: 'testuser@gmail.com' },
-      }),
-    });
-  });
+  // Your backend exchanges the code with the provider server-to-server, which page.route
+  // can't reach. Point the backend at a mock identity provider in the test environment.
 
   await page.goto('/login');
   await page.getByRole('button', { name: 'Sign in with Google' }).click();
@@ -502,17 +469,9 @@ test.describe('reCAPTCHA handling', () => {
     await expect(page.getByText('Message sent')).toBeVisible();
   });
 
-  test('mock reCAPTCHA verification endpoint', async ({ page }) => {
-    // Mock Google's reCAPTCHA verification API
-    await page.route('**/recaptcha/api/siteverify**', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: true, score: 0.9 }),
-      });
-    });
-
-    // Mock the reCAPTCHA script to provide a fake token
+  test('stub the reCAPTCHA widget in the browser', async ({ page }) => {
+    // Only the widget runs in the browser. Your server calls siteverify itself, so page.route
+    // can't reach it: run the server with Google's test secret key or a test-only bypass flag.
     await page.addInitScript(() => {
       (window as any).grecaptcha = {
         ready: (cb: () => void) => cb(),
@@ -569,15 +528,8 @@ test.describe('reCAPTCHA handling', () => {
 ```javascript
 const { test, expect } = require('@playwright/test');
 
-test('mock reCAPTCHA for form submission', async ({ page }) => {
-  await page.route('**/recaptcha/api/siteverify**', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ success: true, score: 0.9 }),
-    });
-  });
-
+test('stub the reCAPTCHA widget in the browser', async ({ page }) => {
+  // The server still verifies the token: run it with the test secret key or a test-only bypass flag
   await page.addInitScript(() => {
     window.grecaptcha = {
       ready: (cb) => cb(),
@@ -608,12 +560,12 @@ import { test as base, expect } from '@playwright/test';
 
 // Reusable fixture that mocks any OAuth provider
 type OAuthFixtures = {
-  mockOAuth: (provider: string, userData: Record<string, string>) => Promise<void>;
+  mockOAuth: (provider: string) => Promise<void>;
 };
 
 export const test = base.extend<OAuthFixtures>({
   mockOAuth: async ({ page }, use) => {
-    const mock = async (provider: string, userData: Record<string, string>) => {
+    const mock = async (provider: string) => {
       const providerPatterns: Record<string, string> = {
         google: '**/accounts.google.com/**',
         github: '**/github.com/login/oauth/**',
@@ -629,20 +581,15 @@ export const test = base.extend<OAuthFixtures>({
       await page.route(pattern, async (route) => {
         const url = new URL(route.request().url());
         const redirectUri = url.searchParams.get('redirect_uri') || '/auth/callback';
+        // A 302 from route.fulfill() skips your other routes and is rejected in WebKit; navigate from a page
         await route.fulfill({
-          status: 302,
-          headers: { Location: `${redirectUri}?code=mock-${provider}-code` },
+          contentType: 'text/html',
+          body: `<script>location.replace(${JSON.stringify(`${redirectUri}?code=mock-${provider}-code`)})</script>`,
         });
       });
 
-      // Mock the token exchange
-      await page.route(`**/api/auth/${provider}/callback*`, async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ token: `mock-${provider}-jwt`, user: userData }),
-        });
-      });
+      // Your backend exchanges the code with the provider server-to-server, which page.route
+      // can't reach. Point the backend at a mock identity provider in the test environment.
     };
 
     await use(mock);
@@ -652,7 +599,7 @@ export const test = base.extend<OAuthFixtures>({
 // Usage in tests
 test('login with multiple social providers', async ({ page, mockOAuth }) => {
   // Test Google login
-  await mockOAuth('google', { name: 'Google User', email: 'user@gmail.com' });
+  await mockOAuth('google'); // the mock identity provider signs in 'Google User'
   await page.goto('/login');
   await page.getByRole('button', { name: 'Sign in with Google' }).click();
   await page.waitForURL('/dashboard');
@@ -666,7 +613,7 @@ const { test: base, expect } = require('@playwright/test');
 
 const test = base.extend({
   mockOAuth: async ({ page }, use) => {
-    const mock = async (provider, userData) => {
+    const mock = async (provider) => {
       const patterns = {
         google: '**/accounts.google.com/**',
         github: '**/github.com/login/oauth/**',
@@ -676,26 +623,22 @@ const test = base.extend({
       await page.route(patterns[provider], async (route) => {
         const url = new URL(route.request().url());
         const redirectUri = url.searchParams.get('redirect_uri') || '/auth/callback';
+        // A 302 from route.fulfill() skips your other routes and is rejected in WebKit; navigate from a page
         await route.fulfill({
-          status: 302,
-          headers: { Location: `${redirectUri}?code=mock-${provider}-code` },
+          contentType: 'text/html',
+          body: `<script>location.replace(${JSON.stringify(`${redirectUri}?code=mock-${provider}-code`)})</script>`,
         });
       });
 
-      await page.route(`**/api/auth/${provider}/callback*`, async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ token: `mock-${provider}-jwt`, user: userData }),
-        });
-      });
+      // Your backend exchanges the code with the provider server-to-server, which page.route
+      // can't reach. Point the backend at a mock identity provider in the test environment.
     };
     await use(mock);
   },
 });
 
 test('login with Google', async ({ page, mockOAuth }) => {
-  await mockOAuth('google', { name: 'Google User', email: 'user@gmail.com' });
+  await mockOAuth('google'); // the mock identity provider signs in 'Google User'
   await page.goto('/login');
   await page.getByRole('button', { name: 'Sign in with Google' }).click();
   await page.waitForURL('/dashboard');
@@ -709,7 +652,7 @@ module.exports = { test, expect };
 
 | Integration | Mock Strategy | When to Use Real | When to Mock |
 |---|---|---|---|
-| OAuth (Google, GitHub, etc.) | Route intercept on provider URL + mock callback | Dedicated integration test with test accounts | All E2E feature tests that require login |
+| OAuth (Google, GitHub, etc.) | Route intercept on the provider URL; backend uses a mock identity provider | Dedicated integration test with test accounts | All E2E feature tests that require login |
 | Stripe/payment gateway | Use Stripe test mode with test cards OR mock API | Checkout flow integration tests | All non-payment E2E tests |
 | Google Analytics / Segment | `route.abort()` to block entirely | Dedicated analytics verification tests | Every other test (block for speed) |
 | Chat widgets (Intercom, Drift) | `route.abort()` to block, or interact via iframe | Tests specifically about chat functionality | Every other test (block for speed/stability) |
