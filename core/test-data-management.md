@@ -825,15 +825,18 @@ Each Playwright worker gets its own tenant/organization. All data is scoped to t
 import { test as base } from '@playwright/test';
 
 export const test = base.extend<{}, { workerTenant: { id: string; apiKey: string } }>({
-  workerTenant: [async ({ request }, use) => {
-    const res = await request.post('/api/tenants', {
+  // Worker fixtures can't use the test-scoped `request`; create an API context instead.
+  workerTenant: [async ({ playwright }, use, workerInfo) => {
+    const api = await playwright.request.newContext({ baseURL: workerInfo.project.use.baseURL });
+    const res = await api.post('/api/tenants', {
       data: { name: `test-worker-${Date.now()}` },
     });
     const tenant = await res.json();
 
     await use(tenant);
 
-    await request.delete(`/api/tenants/${tenant.id}`);
+    await api.delete(`/api/tenants/${tenant.id}`);
+    await api.dispose();
   }, { scope: 'worker' }],
 });
 ```

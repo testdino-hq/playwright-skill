@@ -305,9 +305,11 @@ type WorkerFixtures = {
 };
 
 export const test = base.extend<{}, WorkerFixtures>({
-  workerAccount: [async ({ request }, use) => {
+  // Worker fixtures can't use the test-scoped `request`; create an API context instead.
+  workerAccount: [async ({ playwright }, use, workerInfo) => {
+    const api = await playwright.request.newContext({ baseURL: workerInfo.project.use.baseURL });
     const email = `worker-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
-    const response = await request.post('/api/users', {
+    const response = await api.post('/api/users', {
       data: { email, password: 'TestP@ss123!' },
     });
     const account = await response.json();
@@ -315,7 +317,8 @@ export const test = base.extend<{}, WorkerFixtures>({
     await use({ email, id: account.id });
 
     // Cleanup after all tests in this worker are done
-    await request.delete(`/api/users/${account.id}`);
+    await api.delete(`/api/users/${account.id}`);
+    await api.dispose();
   }, { scope: 'worker' }],
 });
 
@@ -371,16 +374,18 @@ test('good: unique data per test', async ({ page }) => {
 
 // FIX 2: Worker-scoped fixtures for shared expensive resources
 const test = base.extend({
-  workerAccount: [async ({ request }, use) => {
+  workerAccount: [async ({ playwright }, use, workerInfo) => {
+    const api = await playwright.request.newContext({ baseURL: workerInfo.project.use.baseURL });
     const email = `worker-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
-    const response = await request.post('/api/users', {
+    const response = await api.post('/api/users', {
       data: { email, password: 'TestP@ss123!' },
     });
     const account = await response.json();
 
     await use({ email, id: account.id });
 
-    await request.delete(`/api/users/${account.id}`);
+    await api.delete(`/api/users/${account.id}`);
+    await api.dispose();
   }, { scope: 'worker' }],
 });
 

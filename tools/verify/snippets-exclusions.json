@@ -259,10 +259,6 @@
     "category": "intentional-bad",
     "reason": "BAD: untyped base.extend"
   },
-  "core/flaky-tests.md#e320f63e6185": {
-    "category": "intentional-bad",
-    "reason": "BAD/GOOD pair"
-  },
   "core/flaky-tests.md#2955e2ad2f8c": {
     "category": "defect",
     "reason": "F-74: untyped base.extend"
@@ -326,10 +322,6 @@
   "core/test-data-management.md#9a2db6331741": {
     "category": "fragment",
     "reason": "config excerpt"
-  },
-  "core/test-data-management.md#891d3687bbde": {
-    "category": "defect",
-    "reason": "F-03: worker fixture depends on test-scoped request"
   },
   "core/test-data-management.md#121f946ca024": {
     "category": "fragment",
@@ -446,5 +438,9 @@
   "qa/manual-to-automated.md#f8efc61a73a8": {
     "category": "fragment",
     "reason": "config excerpt"
+  },
+  "core/flaky-tests.md#57ddf769f3e6": {
+    "category": "intentional-bad",
+    "reason": "BAD/GOOD pair"
   }
 }
