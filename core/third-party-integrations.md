@@ -15,8 +15,11 @@ await page.route('**/accounts.google.com/**', (route) => {
 });
 
 // Block analytics scripts from loading
-await page.route('**/*.google-analytics.com/**', (route) => route.abort());
-await page.route('**/segment.io/**', (route) => route.abort());
+// Match the hostname: a glob like '**/segment.io/**' misses api.segment.io
+await page.route(
+  (url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl|amplitude)\.(com|io)$/.test(url.hostname),
+  (route) => route.abort()
+);
 
 // Mock a third-party widget endpoint
 await page.route('**/api.stripe.com/**', (route) => {
@@ -214,11 +217,11 @@ import { test as base } from '@playwright/test';
 export const test = base.extend({
   page: async ({ page }, use) => {
     // Block common analytics and tracking scripts
-    await page.route(/(google-analytics|googletagmanager|segment\.io|hotjar|mixpanel|amplitude)/, (route) =>
-      route.abort()
+    // Match the hostname, so the app's own /collections or /api/analytics routes still work
+    await page.route(
+      (url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl|amplitude)\.(com|io)$/.test(url.hostname),
+      (route) => route.abort()
     );
-    await page.route('**/collect?**', (route) => route.abort()); // GA beacon
-    await page.route('**/analytics/**', (route) => route.abort());
     await use(page);
   },
 });
@@ -234,7 +237,8 @@ test('purchase event fires on checkout completion', async ({ page }) => {
   const analyticsRequests: { url: string; body: string }[] = [];
 
   // Intercept analytics calls instead of blocking them
-  await page.route('**/collect**', async (route) => {
+  // GA4 beacons go to google-analytics.com/g/collect; a bare '**/collect**' also hits the app's /collections
+  await page.route((url) => url.hostname.endsWith('google-analytics.com') && url.pathname.endsWith('/collect'), async (route) => {
     analyticsRequests.push({
       url: route.request().url(),
       body: route.request().postData() || '',
@@ -260,7 +264,7 @@ const { test: base, expect } = require('@playwright/test');
 
 const test = base.extend({
   page: async ({ page }, use) => {
-    await page.route(/(google-analytics|googletagmanager|segment\.io|hotjar|mixpanel)/, (route) =>
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl|amplitude)\.(com|io)$/.test(url.hostname), (route) =>
       route.abort()
     );
     await use(page);

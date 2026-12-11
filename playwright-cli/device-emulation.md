@@ -409,7 +409,7 @@ Available permissions: `geolocation`, `notifications`, `camera`, `microphone`, `
 
 ## Network Condition Emulation
 
-Simulate slow networks to test loading states and performance. For plain offline mode, `playwright-cli network-state-set offline` (and `online`) is simpler:
+Simulate slow networks to test loading states and performance. For plain offline mode, `playwright-cli network-state-set offline` (and `online`) is simpler. The throttling examples below use a CDP session, so they work only in Chromium-based browsers:
 
 ```bash
 # Simulate slow 3G

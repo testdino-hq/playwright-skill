@@ -668,9 +668,11 @@ test('login via mocked OAuth flow', async ({ page }) => {
     const callbackUrl = new URL('http://localhost:3000/auth/callback');
     callbackUrl.searchParams.set('code', 'mock-auth-code-12345');
     callbackUrl.searchParams.set('state', 'expected-state-value');
+    // A page that navigates, not a 302: WebKit rejects a fulfilled cross-origin redirect,
+    // and a redirect target is never routed again
     await route.fulfill({
-      status: 302,
-      headers: { location: callbackUrl.toString() },
+      contentType: 'text/html',
+      body: `<script>location.replace(${JSON.stringify(callbackUrl.toString())})</script>`,
     });
   });
 
@@ -719,9 +721,11 @@ test('login via mocked OAuth flow', async ({ page }) => {
     const callbackUrl = new URL('http://localhost:3000/auth/callback');
     callbackUrl.searchParams.set('code', 'mock-auth-code-12345');
     callbackUrl.searchParams.set('state', 'expected-state-value');
+    // A page that navigates, not a 302: WebKit rejects a fulfilled cross-origin redirect,
+    // and a redirect target is never routed again
     await route.fulfill({
-      status: 302,
-      headers: { location: callbackUrl.toString() },
+      contentType: 'text/html',
+      body: `<script>location.replace(${JSON.stringify(callbackUrl.toString())})</script>`,
     });
   });
 

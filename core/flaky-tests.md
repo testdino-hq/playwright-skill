@@ -284,7 +284,10 @@ import { test } from '@playwright/test';
 
 // Use serial mode ONLY for tests that genuinely depend on shared state
 // (e.g., a multi-step wizard where each test is one step)
-test.describe.serial('checkout wizard', () => {
+test.describe('checkout wizard', () => {
+  // describe.serial() is discouraged; configure the mode instead
+  test.describe.configure({ mode: 'serial' });
+
   test('step 1: add items', async ({ page }) => {
     await page.goto('/shop');
     await page.getByRole('button', { name: 'Add Widget' }).click();

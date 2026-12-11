@@ -279,7 +279,7 @@
     "category": "fragment",
     "reason": "config excerpt"
   },
-  "core/third-party-integrations.md#2292665c37c6": {
+  "core/third-party-integrations.md#df448622da5a": {
     "category": "fragment",
     "reason": "two files in one block"
   },
@@ -375,7 +375,7 @@
     "category": "fragment",
     "reason": "config excerpt"
   },
-  "core/flaky-tests.md#57ddf769f3e6": {
+  "core/flaky-tests.md#1bb3e7538678": {
     "category": "intentional-bad",
     "reason": "BAD/GOOD pair"
   },
