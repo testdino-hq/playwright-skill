@@ -225,6 +225,8 @@ Reproduce each one first; then fix it or reject it.
 - Claims suite and type-check are green on 1.66.0.
 - The version claim matches the version actually tested.
 
+**Outcome (PR #34, `cf867f9`, `f66d01f`):** done. The evidence suite now pins 1.66.0. Each breaking change was observed on both versions before the guides were edited; the three checks in `tests/p7-breaking.spec.ts` fail on 1.65.1. `authentication.md` and `canvas-and-webgl.md` had no affected code (no `url` cookies, no async predicates), so only the canvas anti-pattern row changed. Docker and `@playwright/test` pins moved 1.65.1 → 1.66.0 after checking the noble, jammy and resolute tags exist.
+
 ---
 
 ## Phase 8: Hardening and release
