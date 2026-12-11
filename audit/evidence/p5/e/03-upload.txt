@@ -1,0 +1,24 @@
+## click the file input (opens chooser), then upload e4 <file> (guide syntax)
+### Modal state
+- [File chooser]: can be handled by upload
+### Snapshot
+- [Snapshot](.playwright-cli/page-2026-12-11T09-11-34-578Z.yml)
+### Error
+ENOENT: no such file or directory, stat '/private/tmp/p5-cli/e4'
+### Ran Playwright code
+```js
+await fileChooser.setFiles(["/private/tmp/p5-cli/e4","/tmp/p5-evidence/e/site/doc.txt"])
+```
+## click again, then upload <file> (official syntax)
+click is blocked by an open File chooser; run upload first.
+### Modal state
+- [File chooser]: can be handled by upload
+### Ran Playwright code
+```js
+await fileChooser.setFiles(["/tmp/p5-evidence/e/site/doc.txt"])
+```
+### Page
+- Page URL: http://localhost:4390/
+### Result
+"doc.txt"
+### Ran Playwright code

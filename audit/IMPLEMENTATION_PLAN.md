@@ -164,6 +164,8 @@ Grouped into commits by guide family. Each finding follows the per-finding workf
 
 ## Phase 5: Verify-first items
 
+**Status: done (2026-12-11), PR #33.** All 16 items reproduced first: 16 Resolved (F-69 has one rejected sub-claim), none deferred. F-76 and F-77 (from the review of #32) were folded in. Three parallel workstreams, then a sweep (`f7f92a3`). Evidence: `tests/p5-*`, `p5/{e,f,g,electron}` with a README per workstream; 161 passed + 1 flaky by design.
+
 Reproduce each one first; then fix it or reject it.
 
 | Item | How to verify |

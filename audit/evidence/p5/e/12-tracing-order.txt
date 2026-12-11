@@ -1,0 +1,11 @@
+## open (no url) -> tracing-start -> goto -> click -> tracing-stop
+### Browser `p5t` opened with pid 61095.
+### Result
+Trace recording started
+- [Action log](.playwright-cli/traces/trace-1796980622118.trace)
+- Page URL: http://localhost:4390/
+### Result
+Trace recording stopped.
+- [Trace](.playwright-cli/traces/trace-1796980622118.trace)
+- [Network log](.playwright-cli/traces/trace-1796980622118.network)
+- [Resources](.playwright-cli/traces/resources)

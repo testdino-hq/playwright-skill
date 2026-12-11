@@ -1,0 +1,1 @@
+{ "manifest_version": 3, "name": "p5-g", "version": "1.0", "permissions": ["storage"], "background": { "service_worker": "sw.js" } }

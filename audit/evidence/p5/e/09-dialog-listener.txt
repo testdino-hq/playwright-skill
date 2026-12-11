@@ -1,0 +1,13 @@
+## listener from run-code, then a later alert
+"listening"
+### Modal state
+- ["alert" dialog with message "hi"]: can be handled by dialog-accept or dialog-dismiss
+## is the dialog still pending?
+### Error
+dialog-dismiss requires an open dialog.
+### Page
+- Page URL: http://localhost:4390/
+## snapshot works?
+### Page
+- Page URL: http://localhost:4390/
+- Page Title: t

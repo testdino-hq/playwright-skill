@@ -1,0 +1,9 @@
+## snapshot
+- generic [active] [ref=e1]:
+  - heading "Upload" [level=1] [ref=e2]
+  - generic [ref=e3]:
+    - button "Resume" [ref=e4]
+  - button "Ping" [ref=e5]
+## upload with a ref first (guide syntax): upload e3 <file>
+### Error
+upload requires an open file chooser.

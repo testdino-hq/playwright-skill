@@ -1,0 +1,4 @@
+### Browser `p5ws` opened with pid 67266.
+## guide WS recipe
+### Result
+"price:42"

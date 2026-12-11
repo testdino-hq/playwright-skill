@@ -1,0 +1,16 @@
+## console warning
+### Result
+Total messages: 4 (Errors: 3, Warnings: 1)
+
+[WARNING] W1 @ :1
+[ERROR] E1 @ :1
+[ERROR] Failed to load resource: net::ERR_UNSAFE_PORT @ http://127.0.0.1:1/nope:1
+Error: boom-uncaught
+    at eval (eval at <anonymous> (eval at evaluate (:370:30)), <anonymous>:1:76)
+## requests (failed)
+### Result
+2. [GET] http://localhost:4390/api/ping => [200] OK
+3. [GET] http://localhost:4390/api/ping => [200] OK
+4. [GET] http://127.0.0.1:1/nope => [FAILED] net::ERR_UNSAFE_PORT
+
+Note: 1 static request not shown, run with --static option to see it.

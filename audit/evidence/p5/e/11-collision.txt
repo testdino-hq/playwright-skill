@@ -1,0 +1,16 @@
+## after pack install
+playwright-cli
+description: Automates browser interactions for testing and validating your own 
+## after playwright-cli install --skills
+playwright-cli
+description: Automate browser interactions, test web pages and work with Playwri
+advanced-workflows.md
+core-commands.md
+device-emulation.md
+references
+request-mocking.md
+running-custom-code.md
+screenshots-and-media.md
+session-management.md
+SKILL.md
+storage-and-auth.md

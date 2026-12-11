@@ -1,0 +1,22 @@
+## require('fs') inside run-code
+### Error
+ReferenceError: require is not defined
+## console.log inside a page.on('request') listener
+### Result
+"done"
+### Ran Playwright code
+```js
+await (async page => { page.on('request', r => console.log('REQ', r.url())); await page.getByRole('button', { name: 'Ping' }).click(); await page.waitForTimeout(500); return 'done'; })(page);
+```
+## console.log at top level of run-code
+### Result
+"returned"
+### Ran Playwright code
+```js
+await (async page => { console.log('TOP-LEVEL-LOG'); return 'returned'; })(page);
+```
+## collect in array and return instead
+### Result
+["http://localhost:4390/api/ping"]
+### Ran Playwright code
+```js

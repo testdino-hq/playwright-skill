@@ -1,0 +1,6 @@
+## route --body from a file via shell substitution
+### Result
+Route added for pattern: **/api/config
+### Ran Playwright code
+```js
+"{\"theme\":\"dark\",\"features\":[\"a\",\"b\"]}"

@@ -1,0 +1,6 @@
+## iphone14
+"{\"dpr\":3,\"touch\":true,\"mobileUA\":true,\"lang\":\"en-US\",\"tz\":\"Asia/Calcutta\",\"geo\":\"err:1\"}"
+## geo-nyc
+"{\"dpr\":1,\"touch\":false,\"mobileUA\":false,\"lang\":\"en-US\",\"tz\":\"Asia/Calcutta\",\"geo\":40.7128}"
+## locale-de
+"{\"dpr\":1,\"touch\":false,\"mobileUA\":false,\"lang\":\"de-DE\",\"tz\":\"Europe/Berlin\",\"geo\":\"err:1\"}"

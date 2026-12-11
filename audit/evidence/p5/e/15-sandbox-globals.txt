@@ -1,0 +1,5 @@
+## available globals
+"function,function,function,undefined,undefined"
+## dynamic import
+### Error
+A dynamic import callback was not specified.

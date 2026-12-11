@@ -1,0 +1,1 @@
+./.claude/skills/playwright-cli/SKILL.md: name: playwright-cli

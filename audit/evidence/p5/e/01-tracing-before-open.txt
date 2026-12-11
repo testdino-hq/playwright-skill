@@ -1,0 +1,13 @@
+## tracing-start before open
+The browser 'p5e' is not open, please run open first
+
+  playwright-cli -s=p5e open [params]
+## open
+### Browser `p5e` opened with pid 44546.
+### Ran Playwright code
+```js
+await page.goto('http://localhost:4390');
+```
+### Page
+- Page URL: http://localhost:4390/
+- Page Title: t

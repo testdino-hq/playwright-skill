@@ -1,0 +1,12 @@
+## console command after run-code console.log
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+## grep for log text
+0
+## requests built-in
+### Result
+2. [GET] http://localhost:4390/api/ping => [200] OK
+3. [GET] http://localhost:4390/api/ping => [200] OK
+
+Note: 1 static request not shown, run with --static option to see it.

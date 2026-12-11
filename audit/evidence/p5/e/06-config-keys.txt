@@ -1,0 +1,7 @@
+## top-level config
+### Browser `p5cfg-top-level` opened with pid 47219.
+"{\"w\":1280,\"dpr\":1,\"touch\":false}"
+## nested config
+### Browser `p5cfg-nested` opened with pid 47380.
+"{\"w\":980,\"dpr\":3,\"touch\":true}"
+## --device flag
