@@ -28,13 +28,13 @@ metadata:
 | Action times out with `element is inert` | Actions wait for non-inert targets (1.65, breaking) | [assertions-and-waiting.md](core/assertions-and-waiting.md) |
 | Report only failures | `failures` reporter, `onlyFailures` for html/json/junit (1.65) | [reporting-and-artifacts.md](ci/reporting-and-artifacts.md) |
 | Run the test runner on Bun | `bunx --bun playwright test` (1.65) | [configuration.md](core/configuration.md) |
-| Sharded job fails with "No tests found" | Empty runs now fail across shards; `--pass-with-no-tests` (1.65, breaking) | [parallel-and-sharding.md](ci/parallel-and-sharding.md) |
+| Sharded run fails with "No tests found" | Fails when no test matches in any shard (an empty shard alone still passes); `--pass-with-no-tests` (1.65, breaking) | [parallel-and-sharding.md](ci/parallel-and-sharding.md) |
 | Run retries at the end, isolated | `retryStrategy: 'isolated'` (config only, 1.62) | [flaky-tests.md](core/flaky-tests.md) |
 | Select or quarantine tests before the run | `reporter.preprocess()` + `testRun.fail()` (1.62), `testRun.mode(suite)` (1.65) | [dynamic-test-selection.md](core/dynamic-test-selection.md) |
 | Re-run failures / changed files | `--last-failed`, `--only-changed`, `-x` | [debugging.md](core/debugging.md) |
-| Inspect a `trace.zip` from the terminal | `npx playwright trace ...`, `snapshot --phase` (1.63) | [trace-analysis.md](core/trace-analysis.md) |
+| Inspect a `trace.zip` from the terminal | `npx playwright trace ...` (1.59), `snapshot --phase` (1.63; `--name` before) | [trace-analysis.md](core/trace-analysis.md) |
 | Plan / generate / heal tests with AI | `npx playwright init-agents` | [test-agents.md](core/test-agents.md) |
-| Component tests | stories-and-galleries `mount('story/id')` (1.62); experimental CT packages frozen | [component-testing.md](core/component-testing.md) |
+| Component tests | stories-and-galleries `mount('story/id')` (1.62); experimental CT packages frozen (1.63) | [component-testing.md](core/component-testing.md) |
 | WebP baselines; CI creates missing baselines | `toHaveScreenshot: { type: 'webp' }`, `--update-snapshots=missing` passes (1.64) | [visual-regression.md](core/visual-regression.md) |
 | Scoped HAR recording | `tracing.startHar(path, options)` (1.60) | [network-mocking.md](core/network-mocking.md) |
 | Auth state in IndexedDB / OPFS; per-origin basic auth | `storageState({ indexedDB, opfs })` (opfs 1.63), `httpCredentials: [...]` (1.63) | [authentication.md](core/authentication.md) |

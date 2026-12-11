@@ -263,10 +263,6 @@
     "category": "fragment",
     "reason": "config excerpt (webServer key only)"
   },
-  "core/performance-testing.md#cccdf24a7041": {
-    "category": "defect",
-    "reason": "F-74: processingStart on PerformanceEntry"
-  },
   "core/react.md#35671bc4448b": {
     "category": "other-language",
     "reason": "JSX (tsx) in a typescript fence"

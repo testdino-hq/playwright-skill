@@ -34,6 +34,7 @@ import { test as base, expect } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
+import v8toIstanbul from 'v8-to-istanbul';
 
 const coverageDir = path.resolve(process.cwd(), '.nyc_output');
 
@@ -58,18 +59,22 @@ export const test = base.extend({
         // Ensure output directory exists
         fs.mkdirSync(coverageDir, { recursive: true });
 
-        // Write V8 coverage data
+        // nyc reads Istanbul data, not raw V8 output, so convert each script first
+        const istanbulCoverage = {};
+        for (const entry of appCoverage) {
+          // Map the served URL to a local path so reports name your files
+          const filePath = path.join(process.cwd(), new URL(entry.url).pathname);
+          const converter = v8toIstanbul(filePath, 0, { source: entry.source ?? '' });
+          await converter.load();
+          converter.applyCoverage(entry.functions);
+          Object.assign(istanbulCoverage, converter.toIstanbul());
+        }
+
         const coverageFile = path.join(
           coverageDir,
           `coverage-${crypto.randomUUID()}.json`
         );
-        fs.writeFileSync(coverageFile, JSON.stringify({
-          result: appCoverage.map((entry) => ({
-            scriptId: '0',
-            url: entry.url,
-            functions: entry.functions || [],
-          })),
-        }));
+        fs.writeFileSync(coverageFile, JSON.stringify(istanbulCoverage));
       }
     }
   },
