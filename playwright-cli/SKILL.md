@@ -85,6 +85,7 @@ playwright-cli drag <src-ref> <dst-ref>      # Drag and drop
 playwright-cli upload ./file.pdf             # Upload to the open file chooser (click the input first)
 playwright-cli eval "document.title"         # Evaluate JS expression
 playwright-cli eval "el => el.textContent" <ref>  # Evaluate on element
+playwright-cli eval "({ a: 1 })" --format=json  # Print valid JSON (0.1.26+)
 playwright-cli close                         # Close the browser
 ```
 
@@ -133,6 +134,7 @@ playwright-cli tab-close [index]             # Close tab (current or by index)
 playwright-cli screenshot                    # Screenshot current page
 playwright-cli screenshot <ref>              # Screenshot specific element
 playwright-cli screenshot --filename=pg.png  # Save with custom filename
+playwright-cli screenshot --omit-background --filename=pg.png  # Transparent background, png/webp (0.1.26+, not Firefox)
 playwright-cli pdf --filename=page.pdf       # Save page as PDF
 playwright-cli video-start output.webm      # Start recording to a file
 playwright-cli video-stop                    # Stop and save the video
