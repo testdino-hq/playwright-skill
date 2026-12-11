@@ -180,9 +180,89 @@ use: {
 },
 ```
 
+### Setup Project Authentication (recommended)
+
+**Use when**: Most tests can share one logged-in account. This is the approach Playwright's docs recommend: the login runs as a test in a `setup` project, so it gets traces, fixtures and an entry in the HTML report.
+**Avoid when**: Tests modify server-side state that other tests read in parallel (use [Per-Worker Authentication](#per-worker-authentication)), or your auth is browser-specific (save one state file per browser project).
+
+The `setup` project runs first; every project that lists it in `dependencies` starts with the saved state.
+
+**TypeScript**
+```typescript
+// tests/auth.setup.ts
+import { test as setup, expect } from '@playwright/test';
+
+const authFile = 'playwright/.auth/user.json';
+
+setup('authenticate', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(process.env.TEST_USER_EMAIL!);
+  await page.getByLabel('Password').fill(process.env.TEST_USER_PASSWORD!);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  // Wait for the final URL so cookies set during redirects are saved
+  await page.waitForURL('**/dashboard');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+
+  await page.context().storageState({ path: authFile });
+});
+```
+
+```typescript
+// playwright.config.ts
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  use: { baseURL: 'http://localhost:3000' },
+  projects: [
+    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/user.json' },
+      dependencies: ['setup'],
+    },
+  ],
+});
+```
+
+**JavaScript**
+```javascript
+// tests/auth.setup.js
+const { test: setup, expect } = require('@playwright/test');
+
+const authFile = 'playwright/.auth/user.json';
+
+setup('authenticate', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(process.env.TEST_USER_EMAIL);
+  await page.getByLabel('Password').fill(process.env.TEST_USER_PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL('**/dashboard');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+
+  await page.context().storageState({ path: authFile });
+});
+```
+
+```javascript
+// playwright.config.js
+const { defineConfig, devices } = require('@playwright/test');
+
+module.exports = defineConfig({
+  use: { baseURL: 'http://localhost:3000' },
+  projects: [
+    { name: 'setup', testMatch: /.*\.setup\.js/ },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/user.json' },
+      dependencies: ['setup'],
+    },
+  ],
+});
+```
+
 ### Global Setup Authentication
 
-**Use when**: You want to authenticate once before the entire test suite runs, then reuse that session everywhere. Playwright's docs recommend a setup project listed in `dependencies` instead; `globalSetup` is a supported alternative that runs outside the test runner, so it gets no automatic trace or fixtures.
+**Use when**: You already have a `globalSetup` file, or need code to run once per `npx playwright test` invocation regardless of which projects run. It is a supported alternative to a setup project, with trade-offs: it runs outside the test runner, so it gets no automatic trace, no fixtures, and no entry in the HTML report.
 **Avoid when**: Different tests need different users, or your tokens expire faster than your suite runs.
 
 Global setup runs once per `npx playwright test` invocation. It logs in, saves the state, and every test project that references that state file starts authenticated.
@@ -1075,7 +1155,7 @@ test.describe('login page', () => {
 
 ### API-Based Login
 
-**Use when**: You want the fastest possible authentication without any browser interaction. Ideal for generating `storageState` files in global setup or fixtures.
+**Use when**: You want the fastest possible authentication without any browser interaction. Ideal for generating `storageState` files in a setup project, global setup or fixtures.
 **Avoid when**: You are specifically testing the login UI. Use the Login Page Object pattern instead.
 
 API login is typically 5-10x faster than UI login. Use `request.post()` to hit your auth endpoint directly, then capture the resulting cookies.
@@ -1298,9 +1378,9 @@ test.describe('unauthenticated access', () => {
 
 | Scenario | Approach | Speed | Isolation | When to Choose |
 |---|---|---|---|---|
-| Most tests need auth | Global setup + `storageState` | Fastest | Shared session | Default for nearly every project. Login happens once, all tests reuse the session file. |
+| Most tests need auth | Setup project + `storageState` | Fastest | Shared session | Default for nearly every project. Login runs once as a traced test; all tests reuse the session file. `globalSetup` also works, without traces or fixtures. |
 | Tests modify user state | Per-worker fixture | Fast | Per worker | Tests update profile, change settings, or mutate data that could conflict between parallel workers. |
-| Multiple user roles | Per-project `storageState` | Fastest | Per role | App has admin/user/viewer roles. Each project gets its own state file from global setup. |
+| Multiple user roles | Per-project `storageState` | Fastest | Per role | App has admin/user/viewer roles. Each project gets its own state file from the setup project. |
 | Testing the login page | No `storageState` | N/A | Full | Use `test.use({ storageState: { cookies: [], origins: [] } })` to override defaults. |
 | OAuth/SSO provider | Mock the callback | Fast | Per test | Never hit real OAuth providers in CI. Mock the redirect or use API session injection. |
 | MFA is required | TOTP generation or bypass | Moderate | Per test | Generate real TOTP codes from a shared secret, or use a test-mode bypass code. |
@@ -1315,8 +1395,8 @@ test.describe('unauthenticated access', () => {
 Need to test the login page itself?
 ├── Yes → UI login with LoginPage POM, no storageState
 └── No → Do you have a login API endpoint?
-    ├── Yes → API login in global setup, save storageState (fastest)
-    └── No → UI login in global setup, save storageState
+    ├── Yes → API login in a setup project, save storageState (fastest)
+    └── No → UI login in a setup project, save storageState
               └── Tokens expire quickly?
                   ├── Yes → Add session refresh fixture
                   └── No → Standard storageState reuse is fine
@@ -1326,7 +1406,7 @@ Need to test the login page itself?
 
 | Don't Do This | Problem | Do This Instead |
 |---|---|---|
-| Log in via UI before every test | Adds 2-5 seconds per test. A suite of 200 tests wastes 7-17 minutes just logging in. | Use `storageState` to skip login entirely. Log in once in global setup. |
+| Log in via UI before every test | Adds 2-5 seconds per test. A suite of 200 tests wastes 7-17 minutes just logging in. | Use `storageState` to skip login entirely. Log in once in a setup project. |
 | Share a single auth state file across parallel workers that mutate state | Race conditions: worker A changes the password while worker B is mid-test. | Use per-worker fixtures with `{ scope: 'worker' }` or per-worker test accounts. |
 | Hardcode credentials in test files | Security risk. Credentials leak into version control and CI logs. | Use environment variables (`process.env.TEST_USER_PASSWORD`) and `.env` files. |
 | Ignore token expiration | Tests fail intermittently with 401 errors after running for a while. | Add a session validity check in your auth fixture and re-authenticate when expired. |
