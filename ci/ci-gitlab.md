@@ -8,7 +8,7 @@
 # Key commands used in GitLab pipelines
 npx playwright install --with-deps    # install browsers + OS deps
 npx playwright test --shard=1/4       # run 1 of 4 parallel shards
-npx playwright merge-reports ./blob-report  # merge shard results
+npx playwright merge-reports --reporter=html ./blob-report  # merge shard results
 npx playwright test --reporter=dot    # minimal output for CI logs
 ```
 
