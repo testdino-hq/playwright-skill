@@ -778,8 +778,8 @@ await expect(page.getByRole('button', { name: 'Submit' })).toBeAttached();
 
 ```typescript
 // Debug: inspect the accessibility tree
-const snapshot = await page.accessibility.snapshot();
-console.log(JSON.stringify(snapshot, null, 2));
+// Prints roles and accessible names as YAML, e.g. - button "Submit"
+console.log(await page.ariaSnapshot());
 
 // Common mismatches:
 // - <div onclick="..."> has no button role → add role="button" or use <button>

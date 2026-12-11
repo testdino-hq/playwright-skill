@@ -275,10 +275,6 @@
     "category": "fragment",
     "reason": "code and config excerpt in one block"
   },
-  "core/locators.md#70ae2acbdd01": {
-    "category": "defect",
-    "reason": "F-06: page.accessibility was removed"
-  },
   "core/network-mocking.md#f0ec489a4ecc": {
     "category": "fragment",
     "reason": "getTestData is the reader's helper"

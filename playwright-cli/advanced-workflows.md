@@ -28,7 +28,7 @@ playwright-cli run-code "async page => {
 
 # Accessibility snapshot
 playwright-cli run-code "async page => {
-  return await page.accessibility.snapshot();
+  return await page.ariaSnapshot();
 }"
 ```
 
@@ -287,8 +287,7 @@ playwright-cli run-code "async page => {
 
 ```bash
 playwright-cli run-code "async page => {
-  const snapshot = await page.accessibility.snapshot();
-  return JSON.stringify(snapshot, null, 2);
+  return await page.ariaSnapshot();
 }"
 ```
 

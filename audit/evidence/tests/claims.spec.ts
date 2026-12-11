@@ -157,3 +157,10 @@ test('service-workers:326 toHaveLength(expect.any(Number)) fails', async () => {
 
 test('beforeAll may use the request fixture', async () => {});
 test.beforeAll(async ({ request }) => { expect(request).toBeTruthy(); });
+
+test('F-06 fix: page.ariaSnapshot() returns roles and names as YAML', async ({ page }) => {
+  await page.setContent('<button>Submit</button><a href="/x">Docs</a>');
+  const snapshot = await page.ariaSnapshot();
+  expect(snapshot).toContain('- button "Submit"');
+  expect(snapshot).toContain('- link "Docs"');
+});
