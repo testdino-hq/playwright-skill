@@ -11,17 +11,17 @@ await page.goto('/login');
 await page.getByLabel('Email').fill('user@test.com');
 await page.getByLabel('Password').fill('password');
 await page.getByRole('button', { name: 'Sign in' }).click();
-await page.context().storageState({ path: '.auth/user.json' });
+await page.context().storageState({ path: 'playwright/.auth/user.json' });
 
 // Reuse in config — every test starts authenticated, zero login overhead
-{ use: { storageState: '.auth/user.json' } }
+{ use: { storageState: 'playwright/.auth/user.json' } }
 
 // API login — skip the UI entirely
 const context = await browser.newContext();
 const response = await context.request.post('/api/auth/login', {
   data: { email: 'user@test.com', password: 'password' },
 });
-await context.storageState({ path: '.auth/user.json' });
+await context.storageState({ path: 'playwright/.auth/user.json' });
 ```
 
 ## Patterns
@@ -50,7 +50,7 @@ async function saveAuthState() {
   await page.waitForURL('/dashboard');
 
   // Save cookies + localStorage to a file
-  await context.storageState({ path: '.auth/user.json' });
+  await context.storageState({ path: 'playwright/.auth/user.json' });
   await browser.close();
 }
 
@@ -64,7 +64,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   use: {
     baseURL: 'http://localhost:3000',
-    storageState: '.auth/user.json',
+    storageState: 'playwright/.auth/user.json',
   },
 });
 ```
@@ -96,7 +96,7 @@ async function saveAuthState() {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL('/dashboard');
 
-  await context.storageState({ path: '.auth/user.json' });
+  await context.storageState({ path: 'playwright/.auth/user.json' });
   await browser.close();
 }
 
@@ -110,7 +110,7 @@ const { defineConfig } = require('@playwright/test');
 module.exports = defineConfig({
   use: {
     baseURL: 'http://localhost:3000',
-    storageState: '.auth/user.json',
+    storageState: 'playwright/.auth/user.json',
   },
 });
 ```
@@ -129,7 +129,7 @@ import { test, expect } from '@playwright/test';
 test('swap to a different authenticated state without recreating the context', async ({ page, context }) => {
   await page.goto('/dashboard');
 
-  await context.setStorageState('.auth/admin.json');
+  await context.setStorageState('playwright/.auth/admin.json');
   await page.reload();
 
   await expect(page.getByRole('heading', { name: 'Admin dashboard' })).toBeVisible();
@@ -143,7 +143,7 @@ const { test, expect } = require('@playwright/test');
 test('swap to a different authenticated state without recreating the context', async ({ page, context }) => {
   await page.goto('/dashboard');
 
-  await context.setStorageState('.auth/admin.json');
+  await context.setStorageState('playwright/.auth/admin.json');
   await page.reload();
 
   await expect(page.getByRole('heading', { name: 'Admin dashboard' })).toBeVisible();
@@ -155,7 +155,7 @@ test('swap to a different authenticated state without recreating the context', a
 `storageState()` saves cookies and local storage by default. If your app keeps auth tokens elsewhere, opt in when saving: `indexedDB: true` (Firebase Authentication and similar, 1.51+) or `opfs: true` for the origin private file system (1.63+).
 
 ```typescript
-await page.context().storageState({ path: '.auth/user.json', indexedDB: true, opfs: true });
+await page.context().storageState({ path: 'playwright/.auth/user.json', indexedDB: true, opfs: true });
 ```
 
 ### HTTP Basic Auth Across Origins (Playwright 1.63+)
@@ -180,9 +180,89 @@ use: {
 },
 ```
 
+### Setup Project Authentication (recommended)
+
+**Use when**: Most tests can share one logged-in account. This is the approach Playwright's docs recommend: the login runs as a test in a `setup` project, so it gets traces, fixtures and an entry in the HTML report.
+**Avoid when**: Tests modify server-side state that other tests read in parallel (use [Per-Worker Authentication](#per-worker-authentication)), or your auth is browser-specific (save one state file per browser project).
+
+The `setup` project runs first; every project that lists it in `dependencies` starts with the saved state.
+
+**TypeScript**
+```typescript
+// tests/auth.setup.ts
+import { test as setup, expect } from '@playwright/test';
+
+const authFile = 'playwright/.auth/user.json';
+
+setup('authenticate', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(process.env.TEST_USER_EMAIL!);
+  await page.getByLabel('Password').fill(process.env.TEST_USER_PASSWORD!);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  // Wait for the final URL so cookies set during redirects are saved
+  await page.waitForURL('**/dashboard');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+
+  await page.context().storageState({ path: authFile });
+});
+```
+
+```typescript
+// playwright.config.ts
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  use: { baseURL: 'http://localhost:3000' },
+  projects: [
+    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/user.json' },
+      dependencies: ['setup'],
+    },
+  ],
+});
+```
+
+**JavaScript**
+```javascript
+// tests/auth.setup.js
+const { test: setup, expect } = require('@playwright/test');
+
+const authFile = 'playwright/.auth/user.json';
+
+setup('authenticate', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(process.env.TEST_USER_EMAIL);
+  await page.getByLabel('Password').fill(process.env.TEST_USER_PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL('**/dashboard');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+
+  await page.context().storageState({ path: authFile });
+});
+```
+
+```javascript
+// playwright.config.js
+const { defineConfig, devices } = require('@playwright/test');
+
+module.exports = defineConfig({
+  use: { baseURL: 'http://localhost:3000' },
+  projects: [
+    { name: 'setup', testMatch: /.*\.setup\.js/ },
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/user.json' },
+      dependencies: ['setup'],
+    },
+  ],
+});
+```
+
 ### Global Setup Authentication
 
-**Use when**: You want to authenticate once before the entire test suite runs, then reuse that session everywhere. The standard Playwright-recommended approach.
+**Use when**: You already have a `globalSetup` file, or need code to run once per `npx playwright test` invocation regardless of which projects run. It is a supported alternative to a setup project, with trade-offs: it runs outside the test runner, so it gets no automatic trace, no fixtures, and no entry in the HTML report.
 **Avoid when**: Different tests need different users, or your tokens expire faster than your suite runs.
 
 Global setup runs once per `npx playwright test` invocation. It logs in, saves the state, and every test project that references that state file starts authenticated.
@@ -204,7 +284,7 @@ async function globalSetup(config: FullConfig) {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL('**/dashboard');
 
-  await context.storageState({ path: '.auth/user.json' });
+  await context.storageState({ path: 'playwright/.auth/user.json' });
   await browser.close();
 }
 
@@ -219,7 +299,7 @@ export default defineConfig({
   globalSetup: require.resolve('./global-setup'),
   use: {
     baseURL: 'http://localhost:3000',
-    storageState: '.auth/user.json',
+    storageState: 'playwright/.auth/user.json',
   },
 });
 ```
@@ -241,7 +321,7 @@ async function globalSetup(config) {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL('**/dashboard');
 
-  await context.storageState({ path: '.auth/user.json' });
+  await context.storageState({ path: 'playwright/.auth/user.json' });
   await browser.close();
 }
 
@@ -256,12 +336,12 @@ module.exports = defineConfig({
   globalSetup: require.resolve('./global-setup'),
   use: {
     baseURL: 'http://localhost:3000',
-    storageState: '.auth/user.json',
+    storageState: 'playwright/.auth/user.json',
   },
 });
 ```
 
-**Important**: Add `.auth/` to your `.gitignore`. Auth state files contain session tokens and should never be committed.
+**Important**: Add `playwright/.auth/` to your `.gitignore`. Auth state files contain session tokens and should never be committed.
 
 ### Per-Worker Authentication
 
@@ -369,7 +449,7 @@ async function globalSetup(config: FullConfig) {
     await page.getByRole('button', { name: 'Sign in' }).click();
     await page.waitForURL('**/dashboard');
 
-    await context.storageState({ path: `.auth/${role}.json` });
+    await context.storageState({ path: `playwright/.auth/${role}.json` });
     await browser.close();
   }
 }
@@ -386,17 +466,17 @@ export default defineConfig({
   projects: [
     {
       name: 'admin',
-      use: { storageState: '.auth/admin.json' },
+      use: { storageState: 'playwright/.auth/admin.json' },
       testMatch: '**/*.admin.spec.ts',
     },
     {
       name: 'user',
-      use: { storageState: '.auth/user.json' },
+      use: { storageState: 'playwright/.auth/user.json' },
       testMatch: '**/*.user.spec.ts',
     },
     {
       name: 'viewer',
-      use: { storageState: '.auth/viewer.json' },
+      use: { storageState: 'playwright/.auth/viewer.json' },
       testMatch: '**/*.viewer.spec.ts',
     },
     {
@@ -455,7 +535,7 @@ async function globalSetup(config) {
     await page.getByRole('button', { name: 'Sign in' }).click();
     await page.waitForURL('**/dashboard');
 
-    await context.storageState({ path: `.auth/${role}.json` });
+    await context.storageState({ path: `playwright/.auth/${role}.json` });
     await browser.close();
   }
 }
@@ -472,17 +552,17 @@ module.exports = defineConfig({
   projects: [
     {
       name: 'admin',
-      use: { storageState: '.auth/admin.json' },
+      use: { storageState: 'playwright/.auth/admin.json' },
       testMatch: '**/*.admin.spec.js',
     },
     {
       name: 'user',
-      use: { storageState: '.auth/user.json' },
+      use: { storageState: 'playwright/.auth/user.json' },
       testMatch: '**/*.user.spec.js',
     },
     {
       name: 'viewer',
-      use: { storageState: '.auth/viewer.json' },
+      use: { storageState: 'playwright/.auth/viewer.json' },
       testMatch: '**/*.viewer.spec.js',
     },
     {
@@ -510,9 +590,9 @@ export const test = base.extend<RoleFixtures>({
     const pages: Page[] = [];
 
     await use(async (role) => {
-      const statePath = `.auth/${role}.json`;
+      const statePath = `playwright/.auth/${role}.json`;
       if (!fs.existsSync(statePath)) {
-        throw new Error(`Auth state for role "${role}" not found at ${statePath}. Run global setup first.`);
+        throw new Error(`Auth state for role "${role}" not found at ${statePath}. Run the auth setup first.`);
       }
       const context = await browser.newContext({ storageState: statePath });
       const page = await context.newPage();
@@ -588,9 +668,11 @@ test('login via mocked OAuth flow', async ({ page }) => {
     const callbackUrl = new URL('http://localhost:3000/auth/callback');
     callbackUrl.searchParams.set('code', 'mock-auth-code-12345');
     callbackUrl.searchParams.set('state', 'expected-state-value');
+    // A page that navigates, not a 302: WebKit rejects redirect statuses (301, 302) in route.fulfill(),
+    // and a redirect target is never routed again
     await route.fulfill({
-      status: 302,
-      headers: { location: callbackUrl.toString() },
+      contentType: 'text/html',
+      body: `<script>location.replace(${JSON.stringify(callbackUrl.toString())})</script>`,
     });
   });
 
@@ -608,10 +690,11 @@ test('login via mocked OAuth flow', async ({ page }) => {
 // tests/oauth-login.spec.ts — approach 2: API-based session injection
 import { test, expect } from '@playwright/test';
 
-test('bypass OAuth entirely via API session injection', async ({ page, request }) => {
+test('bypass OAuth entirely via API session injection', async ({ page }) => {
   // Call a test-only endpoint that creates a session without OAuth
-  // Your backend exposes this only when NODE_ENV=test
-  const response = await request.post('/api/test/create-session', {
+  // Your backend exposes this only when NODE_ENV=test.
+  // page.request shares the page's cookie jar; the standalone `request` fixture does not.
+  const response = await page.request.post('/api/test/create-session', {
     data: {
       email: 'oauth-user@test.com',
       provider: 'google',
@@ -621,7 +704,7 @@ test('bypass OAuth entirely via API session injection', async ({ page, request }
   expect(response.ok()).toBeTruthy();
 
   // The response sets session cookies; storageState captures them
-  await page.context().storageState({ path: '.auth/oauth-user.json' });
+  await page.context().storageState({ path: 'playwright/.auth/oauth-user.json' });
 
   // Now navigate — already authenticated
   await page.goto('/dashboard');
@@ -638,9 +721,11 @@ test('login via mocked OAuth flow', async ({ page }) => {
     const callbackUrl = new URL('http://localhost:3000/auth/callback');
     callbackUrl.searchParams.set('code', 'mock-auth-code-12345');
     callbackUrl.searchParams.set('state', 'expected-state-value');
+    // A page that navigates, not a 302: WebKit rejects redirect statuses (301, 302) in route.fulfill(),
+    // and a redirect target is never routed again
     await route.fulfill({
-      status: 302,
-      headers: { location: callbackUrl.toString() },
+      contentType: 'text/html',
+      body: `<script>location.replace(${JSON.stringify(callbackUrl.toString())})</script>`,
     });
   });
 
@@ -653,8 +738,9 @@ test('login via mocked OAuth flow', async ({ page }) => {
 ```
 
 ```javascript
-test('bypass OAuth entirely via API session injection', async ({ page, request }) => {
-  const response = await request.post('/api/test/create-session', {
+test('bypass OAuth entirely via API session injection', async ({ page }) => {
+  // page.request shares the page's cookie jar; the standalone `request` fixture does not
+  const response = await page.request.post('/api/test/create-session', {
     data: {
       email: 'oauth-user@test.com',
       provider: 'google',
@@ -794,7 +880,7 @@ type AuthFixtures = {
 
 export const test = base.extend<AuthFixtures>({
   authenticatedPage: async ({ browser }, use) => {
-    const statePath = '.auth/user.json';
+    const statePath = 'playwright/.auth/user.json';
 
     // Check if the stored session is still valid
     let context: BrowserContext;
@@ -861,7 +947,7 @@ const fs = require('fs');
 
 const test = base.extend({
   authenticatedPage: async ({ browser }, use) => {
-    const statePath = '.auth/user.json';
+    const statePath = 'playwright/.auth/user.json';
 
     if (fs.existsSync(statePath)) {
       const context = await browser.newContext({ storageState: statePath });
@@ -1073,7 +1159,7 @@ test.describe('login page', () => {
 
 ### API-Based Login
 
-**Use when**: You want the fastest possible authentication without any browser interaction. Ideal for generating `storageState` files in global setup or fixtures.
+**Use when**: You want the fastest possible authentication without any browser interaction. Ideal for generating `storageState` files in a setup project, global setup or fixtures.
 **Avoid when**: You are specifically testing the login UI. Use the Login Page Object pattern instead.
 
 API login is typically 5-10x faster than UI login. Use `request.post()` to hit your auth endpoint directly, then capture the resulting cookies.
@@ -1101,7 +1187,7 @@ async function globalSetup(config: FullConfig) {
   }
 
   // Save the session cookies from the API response
-  await requestContext.storageState({ path: '.auth/user.json' });
+  await requestContext.storageState({ path: 'playwright/.auth/user.json' });
   await requestContext.dispose();
 }
 
@@ -1161,7 +1247,7 @@ async function globalSetup(config) {
     throw new Error(`API login failed: ${response.status()} ${await response.text()}`);
   }
 
-  await requestContext.storageState({ path: '.auth/user.json' });
+  await requestContext.storageState({ path: 'playwright/.auth/user.json' });
   await requestContext.dispose();
 }
 
@@ -1296,9 +1382,9 @@ test.describe('unauthenticated access', () => {
 
 | Scenario | Approach | Speed | Isolation | When to Choose |
 |---|---|---|---|---|
-| Most tests need auth | Global setup + `storageState` | Fastest | Shared session | Default for nearly every project. Login happens once, all tests reuse the session file. |
+| Most tests need auth | Setup project + `storageState` | Fastest | Shared session | Default for nearly every project. Login runs once as a traced test; all tests reuse the session file. `globalSetup` also works, without traces or fixtures. |
 | Tests modify user state | Per-worker fixture | Fast | Per worker | Tests update profile, change settings, or mutate data that could conflict between parallel workers. |
-| Multiple user roles | Per-project `storageState` | Fastest | Per role | App has admin/user/viewer roles. Each project gets its own state file from global setup. |
+| Multiple user roles | Per-project `storageState` | Fastest | Per role | App has admin/user/viewer roles. Each project gets its own state file, saved by a setup project or `globalSetup`. |
 | Testing the login page | No `storageState` | N/A | Full | Use `test.use({ storageState: { cookies: [], origins: [] } })` to override defaults. |
 | OAuth/SSO provider | Mock the callback | Fast | Per test | Never hit real OAuth providers in CI. Mock the redirect or use API session injection. |
 | MFA is required | TOTP generation or bypass | Moderate | Per test | Generate real TOTP codes from a shared secret, or use a test-mode bypass code. |
@@ -1313,8 +1399,8 @@ test.describe('unauthenticated access', () => {
 Need to test the login page itself?
 ├── Yes → UI login with LoginPage POM, no storageState
 └── No → Do you have a login API endpoint?
-    ├── Yes → API login in global setup, save storageState (fastest)
-    └── No → UI login in global setup, save storageState
+    ├── Yes → API login in a setup project, save storageState (fastest)
+    └── No → UI login in a setup project, save storageState
               └── Tokens expire quickly?
                   ├── Yes → Add session refresh fixture
                   └── No → Standard storageState reuse is fine
@@ -1324,15 +1410,15 @@ Need to test the login page itself?
 
 | Don't Do This | Problem | Do This Instead |
 |---|---|---|
-| Log in via UI before every test | Adds 2-5 seconds per test. A suite of 200 tests wastes 7-17 minutes just logging in. | Use `storageState` to skip login entirely. Log in once in global setup. |
+| Log in via UI before every test | Adds 2-5 seconds per test. A suite of 200 tests wastes 7-17 minutes just logging in. | Use `storageState` to skip login entirely. Log in once in a setup project. |
 | Share a single auth state file across parallel workers that mutate state | Race conditions: worker A changes the password while worker B is mid-test. | Use per-worker fixtures with `{ scope: 'worker' }` or per-worker test accounts. |
 | Hardcode credentials in test files | Security risk. Credentials leak into version control and CI logs. | Use environment variables (`process.env.TEST_USER_PASSWORD`) and `.env` files. |
 | Ignore token expiration | Tests fail intermittently with 401 errors after running for a while. | Add a session validity check in your auth fixture and re-authenticate when expired. |
 | Hit real OAuth providers in CI | Flaky: provider rate limits, CAPTCHA, network issues. Slow. May violate ToS. | Mock the OAuth callback or use API session injection with a test-only endpoint. |
 | Use `page.waitForTimeout(2000)` after login | Arbitrary delay. Too slow in fast environments, too short in slow ones. | `await page.waitForURL('/dashboard')` or `await expect(heading).toBeVisible()`. |
-| Store `.auth/*.json` files in git | Tokens and cookies in version control. Security incident waiting to happen. | Add `.auth/` to `.gitignore`. Generate auth state in CI as part of the test run. |
+| Store `playwright/.auth/*.json` files in git | Tokens and cookies in version control. Security incident waiting to happen. | Add `playwright/.auth/` to `.gitignore`. Generate auth state in CI as part of the test run. |
 | Create one "god" test account with all permissions | Cannot test role-based access control. Bugs in permission checks go undetected. | Create separate accounts per role (admin, user, viewer) with appropriate permissions. |
-| Use `browser.newContext()` without `storageState` for authenticated tests | Every context starts unauthenticated. You end up re-logging in constantly. | Pass `storageState` when creating the context: `browser.newContext({ storageState: '.auth/user.json' })`. |
+| Use `browser.newContext()` without `storageState` for authenticated tests | Every context starts unauthenticated. You end up re-logging in constantly. | Pass `storageState` when creating the context: `browser.newContext({ storageState: 'playwright/.auth/user.json' })`. |
 | Test MFA by disabling it everywhere | You never test the MFA flow. Real users hit MFA bugs you never catch. | Use TOTP generation from a shared secret for at least one test. Bypass MFA for the rest. |
 
 ## Troubleshooting
@@ -1378,7 +1464,7 @@ const cookies = await context.cookies();
 if (cookies.length === 0) {
   throw new Error('No cookies found after login. Check that the login flow sets cookies.');
 }
-await context.storageState({ path: '.auth/user.json' });
+await context.storageState({ path: 'playwright/.auth/user.json' });
 ```
 
 ### Different browsers get different cookies (cross-browser auth issues)
@@ -1394,11 +1480,11 @@ await context.storageState({ path: '.auth/user.json' });
 projects: [
   {
     name: 'chromium',
-    use: { ...devices['Desktop Chrome'], storageState: '.auth/chromium-user.json' },
+    use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/chromium-user.json' },
   },
   {
     name: 'firefox',
-    use: { ...devices['Desktop Firefox'], storageState: '.auth/firefox-user.json' },
+    use: { ...devices['Desktop Firefox'], storageState: 'playwright/.auth/firefox-user.json' },
   },
 ],
 ```

@@ -70,7 +70,7 @@ Every Selenium API and its direct Playwright equivalent. The "Notes" column call
 | `driver.findElement(By.partialLinkText("x"))` | `page.getByRole('link', { name: /x/ })` | Regex for partial match |
 | `driver.findElement(By.className("x"))` | `page.locator('.x')` | Class selectors are fragile; prefer semantic locators |
 | `driver.findElement(By.tagName("x"))` | `page.locator('x')` | Rarely useful alone; combine with role or text |
-| `driver.findElements(By.css("x"))` | `await page.locator('x').all()` | Returns array of locators; or use `toHaveCount()` to assert count |
+| `driver.findElements(By.css("x"))` | `await page.locator('x').all()` | Returns the elements matching right now, without waiting (possibly none). Assert first, e.g. `toHaveCount()` |
 
 ### Element Interaction
 
@@ -85,7 +85,7 @@ Every Selenium API and its direct Playwright equivalent. The "Notes" column call
 | `element.isDisplayed()` | `await expect(locator).toBeVisible()` | Use assertion form -- it auto-retries. `locator.isVisible()` does not retry. |
 | `element.isEnabled()` | `await expect(locator).toBeEnabled()` | Use assertion form for reliability |
 | `element.isSelected()` | `await expect(locator).toBeChecked()` | For checkboxes and radio buttons |
-| `element.getText()` | `await locator.textContent()` | Or prefer `await expect(locator).toHaveText('...')` which auto-retries |
+| `element.getText()` | `await locator.innerText()` | Rendered text, like `getText()`; `textContent()` also includes hidden text. Prefer `await expect(locator).toHaveText('...')`, which retries |
 | `element.getAttribute("x")` | `await locator.getAttribute('x')` | Or `await expect(locator).toHaveAttribute('x', 'value')` |
 | `element.getCssValue("x")` | `await expect(locator).toHaveCSS('x', 'value')` | Use assertion form; computed values only |
 
@@ -283,7 +283,8 @@ test('search returns results', async ({ page }) => {
   await page.getByPlaceholder('Search products').press('Enter');
 
   const results = page.getByTestId('product-card');
-  await expect(results).toHaveCount(3, { timeout: 10_000 });
+  // At least 3, like the Selenium size() >= 3; toHaveCount(3) would demand exactly 3.
+  await expect(results.nth(2)).toBeVisible({ timeout: 10_000 });
 
   await expect(results.first().getByTestId('product-title')).toContainText(/wireless/i);
 });
@@ -300,13 +301,14 @@ test('search returns results', async ({ page }) => {
   await page.getByPlaceholder('Search products').press('Enter');
 
   const results = page.getByTestId('product-card');
-  await expect(results).toHaveCount(3, { timeout: 10_000 });
+  // At least 3, like the Selenium size() >= 3; toHaveCount(3) would demand exactly 3.
+  await expect(results.nth(2)).toBeVisible({ timeout: 10_000 });
 
   await expect(results.first().getByTestId('product-title')).toContainText(/wireless/i);
 });
 ```
 
-**What changed**: No `WebDriverWait` for element visibility. No `clear()` before `sendKeys()`. No `findElements()` returning a stale list. The Playwright `toHaveCount()` auto-retries until the results appear. The regex assertion on `toContainText` replaces manual `getText()` + `toLowerCase()` + `contains()`.
+**What changed**: No `WebDriverWait` for element visibility. No `clear()` before `sendKeys()`. No `findElements()` returning a stale list. Waiting for the third card to be visible retries until at least three results appear; use `toHaveCount(n)` only when you mean exactly `n`. The regex assertion on `toContainText` replaces manual `getText()` + `toLowerCase()` + `contains()`.
 
 ---
 
@@ -905,7 +907,7 @@ Each test gets a fresh browser context (like an incognito window). Cookies, loca
 
 ### Test Fixtures
 
-Playwright's fixture system provides dependency injection for test setup and teardown. Fixtures guarantee cleanup even if a test crashes. Selenium relies on `@BeforeEach` / `@AfterEach` which skip teardown on hard failures.
+Playwright's fixture system provides dependency injection for test setup and teardown. A fixture keeps cleanup next to its setup and runs it after failures and timeouts. Selenium spreads the same work across `@BeforeEach` / `@AfterEach` hooks.
 
 ```typescript
 // Custom fixture for authenticated user — reusable across all tests

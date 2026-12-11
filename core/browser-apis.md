@@ -539,10 +539,10 @@ test('app triggers a browser notification on new message', async ({ browser }) =
   });
   const page = await context.newPage();
 
-  // Intercept Notification constructor to capture calls
-  await page.evaluate(() => {
+  // Replace the Notification constructor before any page script runs; addInitScript
+  // re-applies it on every navigation, unlike page.evaluate.
+  await page.addInitScript(() => {
     (window as any).__notifications = [];
-    const OriginalNotification = window.Notification;
     (window as any).Notification = class MockNotification {
       constructor(title: string, options?: NotificationOptions) {
         (window as any).__notifications.push({ title, ...options });
@@ -581,7 +581,7 @@ test('app triggers a browser notification on new message', async ({ browser }) =
   });
   const page = await context.newPage();
 
-  await page.evaluate(() => {
+  await page.addInitScript(() => {
     window.__notifications = [];
     window.Notification = class MockNotification {
       constructor(title, options) {
@@ -615,7 +615,7 @@ test('app triggers a browser notification on new message', async ({ browser }) =
 Playwright 1.60 adds `noDefaults` to `browserType.connectOverCDP()` to disable those default-context overrides:
 
 ```typescript
-import { chromium } from 'playwright';
+import { test, chromium } from '@playwright/test';
 
 test('drive a real browser without changing its focus/media behavior', async () => {
   const browser = await chromium.connectOverCDP('http://localhost:9222', {
@@ -639,7 +639,7 @@ See [playwright-cli/session-management.md](../playwright-cli/session-management.
 | Geolocation | `geolocation` context option + `permissions: ['geolocation']` | `context.setGeolocation()` for mid-test changes |
 | Permissions (any) | `permissions` array in context options | `context.grantPermissions()` / `context.clearPermissions()` |
 | Clipboard | Grant `clipboard-read`/`clipboard-write` + `page.evaluate(navigator.clipboard...)` | Requires secure context (HTTPS or localhost) |
-| Notifications | Mock `Notification` constructor via `page.evaluate` | Grant `notifications` permission; capture constructor calls |
+| Notifications | Mock `Notification` constructor via `page.addInitScript` | Grant `notifications` permission; capture constructor calls |
 | Camera / Microphone | Chromium `--use-fake-device-for-media-stream` launch arg | Only works in Chromium; grant `camera`/`microphone` permissions |
 | localStorage | `page.evaluate(() => localStorage.getItem/setItem(...))` | Set before navigation or reload to take effect |
 | sessionStorage | `page.evaluate(() => sessionStorage.getItem/setItem(...))` | Scoped to the browsing session; cleared on context close |

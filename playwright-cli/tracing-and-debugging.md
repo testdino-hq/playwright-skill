@@ -6,9 +6,10 @@
 ## Quick Reference
 
 ```bash
-# Trace a session
+# Trace a session (tracing-start needs an open browser)
+playwright-cli open
 playwright-cli tracing-start
-playwright-cli open https://example.com
+playwright-cli goto https://example.com
 playwright-cli click e4
 playwright-cli fill e7 "test"
 playwright-cli tracing-stop
@@ -26,9 +27,9 @@ npx playwright trace snapshot 9 --phase after
 npx playwright trace close
 
 # View console messages
-playwright-cli console                # All levels
+playwright-cli console                # info and above (the default)
 playwright-cli console error          # Errors only
-playwright-cli console warning        # Warnings only
+playwright-cli console warning        # Warnings and errors
 
 # View network activity
 playwright-cli requests
@@ -41,11 +42,12 @@ Traces capture **everything** — DOM snapshots, screenshots, network activity, 
 ### Basic Usage
 
 ```bash
-# Start recording before the flow you want to debug
+# Open the browser, then start recording before the flow you want to debug
+playwright-cli open
 playwright-cli tracing-start
 
 # Perform actions
-playwright-cli open https://example.com
+playwright-cli goto https://example.com
 playwright-cli snapshot
 playwright-cli click e4
 playwright-cli fill e7 "test data"
@@ -158,11 +160,11 @@ View JavaScript console output from the page — essential for catching errors:
 # Show all console messages
 playwright-cli console
 
-# Filter by severity level
-playwright-cli console error         # Only errors
-playwright-cli console warning       # Only warnings
-playwright-cli console info          # Only info messages
-playwright-cli console log           # Only log messages
+# Minimum severity: each level includes the more severe ones
+playwright-cli console error         # Errors only
+playwright-cli console warning       # Warnings and errors
+playwright-cli console info          # Info, warnings and errors (the default)
+playwright-cli console debug         # Everything, including debug messages
 ```
 
 `console` shows messages since the last navigation. In a multi-page flow (login → redirect → dashboard), a warning on the first page is gone by the time you check, so add `--all` to include messages from earlier pages: `playwright-cli console error --all`.
@@ -183,29 +185,22 @@ playwright-cli console error
 
 ### Watch Console During Interaction
 
-Use `run-code` to set up continuous console monitoring:
+The browser session records console messages on its own. Interact, then list what was logged:
 
 ```bash
-playwright-cli run-code "async page => {
-  page.on('console', msg => {
-    if (msg.type() === 'error' || msg.type() === 'warning') {
-      console.log(\`[\${msg.type()}] \${msg.text()}\`);
-    }
-  });
-}"
-# Now interact — errors and warnings will print as they occur
 playwright-cli click e5
 playwright-cli fill e3 "test"
+playwright-cli console warning      # warnings and errors since the last navigation
 ```
+
+Don't use `console.log` inside `run-code` listeners: `run-code` runs in an isolated context, and its output never reaches the CLI.
 
 ### Capture Uncaught Exceptions
 
+Uncaught page exceptions are listed as errors, with their stack:
+
 ```bash
-playwright-cli run-code "async page => {
-  page.on('pageerror', error => {
-    console.log('Uncaught exception:', error.message);
-  });
-}"
+playwright-cli console error
 ```
 
 ## Network Monitoring
@@ -221,28 +216,20 @@ Request numbers stay stable across navigations, so `playwright-cli request 5` st
 
 ### Watch Network in Real-Time
 
-```bash
-playwright-cli run-code "async page => {
-  page.on('request', request => {
-    console.log(\`>> \${request.method()} \${request.url()}\`);
-  });
-  page.on('response', response => {
-    console.log(\`<< \${response.status()} \${response.url()}\`);
-  });
-}"
+Interact, then list the requests made since the page loaded:
 
-# Now interact — requests will print as they happen
+```bash
 playwright-cli click e5
+playwright-cli requests --filter "/api/"   # method, URL and status of each matching request
 ```
 
 ### Monitor Failed Requests
 
+Failed requests appear in the same list, marked `[FAILED]` with the error text:
+
 ```bash
-playwright-cli run-code "async page => {
-  page.on('requestfailed', request => {
-    console.log(\`FAILED: \${request.method()} \${request.url()} - \${request.failure()?.errorText}\`);
-  });
-}"
+playwright-cli requests
+# 4. [GET] https://api.example.com/data => [FAILED] net::ERR_CONNECTION_REFUSED
 ```
 
 ### Inspect a Specific Response
@@ -339,24 +326,11 @@ playwright-cli eval "el => el.getAttribute('aria-disabled')" e5
 ### Strategy 4: Console + Network Combined
 
 ```bash
-# Set up monitoring for both console and network
-playwright-cli run-code "async page => {
-  page.on('console', msg => {
-    if (msg.type() === 'error') console.log('[CONSOLE]', msg.text());
-  });
-  page.on('requestfailed', req => {
-    console.log('[NETWORK]', req.method(), req.url(), req.failure()?.errorText);
-  });
-  page.on('response', resp => {
-    if (resp.status() >= 400) {
-      console.log('[HTTP ERROR]', resp.status(), resp.url());
-    }
-  });
-}"
-
-# Now interact and watch for errors
+# Interact, then check both logs
 playwright-cli click e5
 playwright-cli fill e3 "test"
+playwright-cli console error        # JS errors and uncaught exceptions
+playwright-cli requests             # status of each request; failures marked [FAILED]
 ```
 
 ### Strategy 5: Wait and Retry
@@ -465,9 +439,10 @@ Choose the right capture method:
 Trace the entire flow leading up to the failure, not just the failing step:
 
 ```bash
+playwright-cli open
 playwright-cli tracing-start
 # Reproduce the full flow from the beginning
-playwright-cli open https://app.example.com
+playwright-cli goto https://app.example.com
 playwright-cli fill e1 "user@example.com"
 playwright-cli click e3
 # ... all steps leading to the failure ...
@@ -476,13 +451,11 @@ playwright-cli tracing-stop
 
 ### 2. Use Console Monitoring Proactively
 
-Start console monitoring at the beginning of any debugging session:
+Check the console after each step that misbehaves; it already includes uncaught exceptions:
 
 ```bash
-playwright-cli run-code "async page => {
-  page.on('console', msg => console.log(\`[\${msg.type()}] \${msg.text()}\`));
-  page.on('pageerror', err => console.log('[EXCEPTION]', err.message));
-}"
+playwright-cli console warning
+playwright-cli console --all        # everything since the session started, across navigations
 ```
 
 ### 3. Clean Up Old Traces

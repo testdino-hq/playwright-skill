@@ -39,10 +39,6 @@
     "category": "fragment",
     "reason": "two alternatives in one block; config excerpt"
   },
-  "ci/reporting-and-artifacts.md#77f5f8af7272": {
-    "category": "defect",
-    "reason": "F-67: video key set twice"
-  },
   "ci/reporting-and-artifacts.md#e83eb7c57fac": {
     "category": "fragment",
     "reason": "config excerpt (use key only)"
@@ -71,21 +67,9 @@
     "category": "fragment",
     "reason": "quick-reference list of alternatives"
   },
-  "core/accessibility.md#6012914f9e65": {
-    "category": "defect",
-    "reason": "F-15: ariaSnapshot mode \"summary\" does not exist"
-  },
   "core/accessibility.md#bf072666eb62": {
     "category": "fragment",
     "reason": "continues the AxeBuilder example above"
-  },
-  "core/angular.md#8740179a94d5": {
-    "category": "fragment",
-    "reason": "config excerpt (webServer key only)"
-  },
-  "core/angular.md#965b5c171cd5": {
-    "category": "fragment",
-    "reason": "config excerpt (webServer key only)"
   },
   "core/api-testing.md#89b4e258b31a": {
     "category": "fragment",
@@ -111,10 +95,6 @@
     "category": "intentional-bad",
     "reason": "CORRECT/WRONG pair"
   },
-  "core/auth-flows.md#2d6e0f010fb4": {
-    "category": "defect",
-    "reason": "F-71: expect used without import (ReferenceError)"
-  },
   "core/auth-flows.md#91e0ba9cd1ae": {
     "category": "fragment",
     "reason": "setup and later-test code in one block"
@@ -135,17 +115,13 @@
     "category": "defect",
     "reason": "F-74: untyped base.extend"
   },
-  "core/authentication.md#71db66626cad": {
+  "core/authentication.md#c296bf9ddd3f": {
     "category": "fragment",
     "reason": "config excerpt (projects key only)"
   },
   "core/browser-apis.md#87cabfe078f2": {
     "category": "fragment",
     "reason": "quick-reference list of alternatives"
-  },
-  "core/browser-apis.md#16c23f555dfb": {
-    "category": "defect",
-    "reason": "F-71: test used without import (ReferenceError)"
   },
   "core/browser-extensions.md#c032f5012045": {
     "category": "fragment",
@@ -162,10 +138,6 @@
   "core/component-testing.md#cacfa6e5a98b": {
     "category": "fragment",
     "reason": "resolve() is defined in the block above"
-  },
-  "core/debugging.md#427f815520e9": {
-    "category": "fragment",
-    "reason": "two files in one block"
   },
   "core/debugging.md#0b8b9a9663f3": {
     "category": "intentional-bad",
@@ -239,27 +211,19 @@
     "category": "defect",
     "reason": "F-74: untyped base.extend"
   },
-  "core/fixtures-and-hooks.md#d9ccddaf8559": {
+  "core/fixtures-and-hooks.md#12aeec6eb54a": {
     "category": "intentional-bad",
     "reason": "BAD: one fixture doing everything"
-  },
-  "core/fixtures-and-hooks.md#d86ec15e4bf3": {
-    "category": "defect",
-    "reason": "F-74: untyped base.extend (GOOD example)"
   },
   "core/fixtures-and-hooks.md#0435da470fec": {
     "category": "intentional-bad",
     "reason": "BAD: fixture factory; setupRole is illustrative"
   },
-  "core/fixtures-and-hooks.md#75266ea215c2": {
-    "category": "defect",
-    "reason": "F-74: untyped base.extend (GOOD example)"
-  },
-  "core/fixtures-and-hooks.md#a44ca69bbc51": {
+  "core/fixtures-and-hooks.md#c29756693477": {
     "category": "intentional-bad",
     "reason": "BAD: untyped base.extend"
   },
-  "core/flaky-tests.md#2955e2ad2f8c": {
+  "core/flaky-tests.md#2bd8619851eb": {
     "category": "defect",
     "reason": "F-74: untyped base.extend"
   },
@@ -283,33 +247,9 @@
     "category": "fragment",
     "reason": "config excerpt (webServer key only)"
   },
-  "core/performance-testing.md#cccdf24a7041": {
-    "category": "defect",
-    "reason": "F-74: processingStart on PerformanceEntry"
-  },
-  "core/react.md#8bccdaa3d91f": {
-    "category": "defect",
-    "reason": "F-73: JSX in a .ct.ts file"
-  },
-  "core/service-workers-and-pwa.md#b4224fd51c98": {
-    "category": "defect",
-    "reason": "F-72: swContext used with test from @playwright/test"
-  },
-  "core/service-workers-and-pwa.md#8ada653f9ea4": {
-    "category": "defect",
-    "reason": "F-72: swContext used with test from @playwright/test"
-  },
-  "core/service-workers-and-pwa.md#3b6f16d49409": {
-    "category": "defect",
-    "reason": "F-72: swContext used with test from @playwright/test"
-  },
-  "core/service-workers-and-pwa.md#9eaaf714b832": {
-    "category": "defect",
-    "reason": "F-72: swContext used with test from @playwright/test"
-  },
-  "core/service-workers-and-pwa.md#d38371c953f7": {
-    "category": "defect",
-    "reason": "F-72: swContext used with test from @playwright/test"
+  "core/react.md#35671bc4448b": {
+    "category": "other-language",
+    "reason": "JSX (tsx) in a typescript fence"
   },
   "core/test-architecture.md#f56075750a54": {
     "category": "other-language",
@@ -331,11 +271,7 @@
     "category": "fragment",
     "reason": "config excerpt"
   },
-  "core/third-party-integrations.md#2292665c37c6": {
-    "category": "fragment",
-    "reason": "two files in one block"
-  },
-  "core/visual-regression.md#82c5d1b6563d": {
+  "core/visual-regression.md#bd2cad164e5f": {
     "category": "fragment",
     "reason": "code and config excerpt in one block"
   },
@@ -419,28 +355,24 @@
     "category": "fragment",
     "reason": "two usage variants in one block"
   },
-  "pom/pom-vs-fixtures-vs-helpers.md#904c35d42318": {
-    "category": "defect",
-    "reason": "F-74: ReturnType<typeof base['page']> is not a valid type"
-  },
   "pom/pom-vs-fixtures-vs-helpers.md#899bbd6fe8ad": {
     "category": "intentional-bad",
     "reason": "BAD: one fixture doing everything"
-  },
-  "pom/pom-vs-fixtures-vs-helpers.md#930e0518313f": {
-    "category": "defect",
-    "reason": "F-74: untyped base.extend"
   },
   "qa/manual-to-automated.md#f8efc61a73a8": {
     "category": "fragment",
     "reason": "config excerpt"
   },
-  "core/flaky-tests.md#57ddf769f3e6": {
+  "core/flaky-tests.md#1bb3e7538678": {
     "category": "intentional-bad",
     "reason": "BAD/GOOD pair"
   },
-  "core/service-workers-and-pwa.md#06b61a01421e": {
+  "core/angular.md#f5640ff39270": {
     "category": "fragment",
-    "reason": "quick-reference excerpt; userDataDir is the reader's"
+    "reason": "config excerpt (webServer key only)"
+  },
+  "core/angular.md#2ea018ac08e3": {
+    "category": "fragment",
+    "reason": "config excerpt (webServer key only)"
   }
 }

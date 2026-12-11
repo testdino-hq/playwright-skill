@@ -140,6 +140,10 @@ When debugging a noisy trace or a long UI Mode run, use the newer filtering opti
 
 The most common source of flakiness. The fix is always the same: replace arbitrary waits and manual checks with Playwright's auto-retrying mechanisms.
 
+Web-first assertions such as `toHaveCount()` keep retrying until slow data arrives, and actions such as `click()` already wait for an animating element to settle. `toBeVisible()` does not wait for an animation to finish.
+
+An overlay that appears at unpredictable times (a cookie banner, a promo dialog) is a timing flake too. Register `page.addLocatorHandler()` to dismiss it whenever it shows up, instead of checking `count()` once.
+
 **TypeScript**
 ```typescript
 import { test, expect } from '@playwright/test';
@@ -161,49 +165,7 @@ test('good: uses auto-retrying assertion', async ({ page }) => {
   await expect(page.getByTestId('data-table')).toBeVisible();
 });
 
-// ---- FIX 2: Wait for network responses before asserting ----
-
-// BAD — clicks button and immediately asserts, but data comes from API
-test('bad: does not wait for API response', async ({ page }) => {
-  await page.goto('/users');
-  await page.getByRole('button', { name: 'Load More' }).click();
-  // Flaky: API response may not have arrived yet
-  await expect(page.getByRole('listitem')).toHaveCount(20);
-});
-
-// GOOD — waits for the specific API response that populates the data
-test('good: waits for API response', async ({ page }) => {
-  await page.goto('/users');
-
-  const responsePromise = page.waitForResponse(
-    (resp) => resp.url().includes('/api/users') && resp.status() === 200
-  );
-  await page.getByRole('button', { name: 'Load More' }).click();
-  await responsePromise;
-
-  await expect(page.getByRole('listitem')).toHaveCount(20);
-});
-
-// ---- FIX 3: Handle animations and transitions ----
-
-// BAD — element exists but is mid-animation, click lands on wrong target
-test('bad: clicks during animation', async ({ page }) => {
-  await page.goto('/modal-demo');
-  await page.getByRole('button', { name: 'Open' }).click();
-  // Modal is animating in — click may miss the button inside it
-  await page.getByRole('button', { name: 'Confirm' }).click();
-});
-
-// GOOD — wait for the modal to be fully stable before interacting
-test('good: waits for stable state', async ({ page }) => {
-  await page.goto('/modal-demo');
-  await page.getByRole('button', { name: 'Open' }).click();
-  // toBeVisible auto-waits for stability (no animation in progress)
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button', { name: 'Confirm' }).click();
-});
-
-// ---- FIX 4: Use toPass() for multi-step assertions that must succeed together ----
+// ---- FIX 2: Use toPass() for multi-step assertions that must succeed together ----
 
 test('good: retry entire assertion block', async ({ page }) => {
   await page.goto('/search');
@@ -230,28 +192,7 @@ test('good: uses auto-retrying assertion', async ({ page }) => {
   await expect(page.getByTestId('data-table')).toBeVisible();
 });
 
-// FIX 2: Wait for network responses before asserting
-test('good: waits for API response', async ({ page }) => {
-  await page.goto('/users');
-
-  const responsePromise = page.waitForResponse(
-    (resp) => resp.url().includes('/api/users') && resp.status() === 200
-  );
-  await page.getByRole('button', { name: 'Load More' }).click();
-  await responsePromise;
-
-  await expect(page.getByRole('listitem')).toHaveCount(20);
-});
-
-// FIX 3: Handle animations and transitions
-test('good: waits for stable state', async ({ page }) => {
-  await page.goto('/modal-demo');
-  await page.getByRole('button', { name: 'Open' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button', { name: 'Confirm' }).click();
-});
-
-// FIX 4: Use toPass() for multi-step assertions
+// FIX 2: Use toPass() for multi-step assertions
 test('good: retry entire assertion block', async ({ page }) => {
   await page.goto('/search');
 
@@ -343,7 +284,10 @@ import { test } from '@playwright/test';
 
 // Use serial mode ONLY for tests that genuinely depend on shared state
 // (e.g., a multi-step wizard where each test is one step)
-test.describe.serial('checkout wizard', () => {
+test.describe('checkout wizard', () => {
+  // describe.serial() is discouraged; configure the mode instead
+  test.describe.configure({ mode: 'serial' });
+
   test('step 1: add items', async ({ page }) => {
     await page.goto('/shop');
     await page.getByRole('button', { name: 'Add Widget' }).click();
@@ -464,7 +408,7 @@ export const test = base.extend({
   // Auto fixture: block all external services in every test
   stubExternals: [async ({ page }, use) => {
     // Block third-party scripts that vary between environments
-    await page.route(/google-analytics|segment|hotjar|intercom/, (route) =>
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
       route.abort()
     );
 
@@ -523,7 +467,7 @@ const { test: base, expect } = require('@playwright/test');
 
 const test = base.extend({
   stubExternals: [async ({ page }, use) => {
-    await page.route(/google-analytics|segment|hotjar|intercom/, (route) =>
+    await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
       route.abort()
     );
 
@@ -744,7 +688,7 @@ class QuarantineReporter {
 }
 ```
 
-`testRun` marks a test as `skip`, `exclude`, `fixed`, or `failing`. Prefer `failing` over `skip` for quarantine: the test still runs, red is expected, and the run fails when it unexpectedly passes — so a recovered test removes itself from the list instead of sitting there forever.
+`testRun` can `skip`, `fixme`, `fail` or `exclude` a test. Prefer `testRun.fail(test, reason)` over `skip` for quarantine: the test still runs, red is expected, and the run fails when it unexpectedly passes — so a recovered test removes itself from the list instead of sitting there forever.
 
 Driving this from an external flakiness API, matching on full title paths, and the exemption guard that stops auto-quarantine from silencing your most critical test are covered in [core/dynamic-test-selection.md](dynamic-test-selection.md).
 
@@ -761,6 +705,20 @@ export default defineConfig({
 ```
 
 This is a diagnostic, not a fix. A test that fails in the parallel run and passes on isolated retry is telling you the failure is concurrency-related rather than inherent — which points at [Fix: Test Isolation Issues](#fix-test-isolation-issues) above. Note the retry phase is serial, so a suite with many retrying tests pays real wall-clock time for the signal.
+
+**1.66+:** `retryStrategy: 'deferred'` also moves retries to the end of the queue but runs them in parallel, so every test gets its first attempt early without the serial cost. And `retries` accepts rules keyed on the error message; the largest matching `count` applies:
+
+```typescript
+// playwright.config.ts
+export default defineConfig({
+  retries: [
+    { count: 1 },
+    { count: 3, condition: /Target crashed|worker process exited unexpectedly/ },
+  ],
+});
+```
+
+Retry infrastructure crashes more than assertion failures: a failing assertion that passes on retry is still a flaky test to fix.
 
 ### Prevention Checklist
 
@@ -922,7 +880,7 @@ My test is flaky. What do I do?
 | Ignore flaky tests ("it works if you run it again") | Flaky tests erode trust in the entire suite. People stop reading failures. Real bugs slip through. | Diagnose immediately. If you cannot fix now, quarantine with `test.fixme()` and a tracking ticket. |
 | Add `--retries=3` and call it fixed | Retries do not fix flakiness, they hide it. A test that needs retries is a test with a bug. | Use retries to **detect** flakiness (check the retry count in reports), not to paper over it. |
 | Use `test.describe.serial()` to fix ordering-dependent tests | Serial mode forces all tests in the block to run sequentially. It hides isolation bugs and slows the suite. | Fix the isolation issue. Each test should pass regardless of execution order. |
-| Mock everything to prevent environment differences | Over-mocking removes confidence that the real system works. Tests pass but the app is broken. | Mock only external/third-party services. Test your own API for real. |
+| Mock everything to prevent environment differences | Over-mocking removes confidence that the real system works. Tests pass but the app is broken. | Mock third-party services. Test your own API for real, and mock it only to force error, empty or slow states. |
 | Run `--repeat-each=100` in CI on every commit | Multiplies CI time by 100x. Wastes resources. | Run burn-in locally or in a nightly job, not on every PR. |
 
 ## Troubleshooting

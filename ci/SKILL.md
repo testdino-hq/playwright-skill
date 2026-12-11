@@ -12,13 +12,12 @@ description: Production-ready CI/CD configurations for Playwright — GitHub Act
 ## Golden Rules
 
 1. **`retries: 2` in CI only** — surface flakiness in pipelines, not locally
-2. **`traces: 'on-first-retry'`** — capture rich debugging artifacts without slowing every run
-3. **Shard across runners** — `--shard=N/M` splits tests evenly; scale horizontally, not vertically
-4. **Cache browser binaries** — `~/.cache/ms-playwright` keyed on Playwright version
-5. **Upload artifacts on failure** — traces, screenshots, and HTML reports as CI artifacts
-6. **Use the official Docker image** — `mcr.microsoft.com/playwright:v*` has all OS deps pre-installed
-7. **Global setup for auth** — run login once in `globalSetup`, reuse `storageState` across workers
-8. **Fail fast, debug later** — keep CI runs short; use trace viewer and HTML reports to investigate
+2. **`use: { trace: 'on-first-retry' }`** — capture rich debugging artifacts without slowing every run
+3. **Shard across runners** — `--shard=N/M` balances individual tests with `fullyParallel: true`, otherwise whole files; scale horizontally, not vertically
+4. **Upload artifacts on failure** — traces, screenshots, and HTML reports as CI artifacts
+5. **Use the official Docker image** — `mcr.microsoft.com/playwright:v*` has all OS deps pre-installed
+6. **Setup project for auth** — log in once in a setup project listed in `dependencies`, reuse `storageState` across workers; `globalSetup` also works but gets no automatic trace or fixtures
+7. **Fail fast, debug later** — keep CI runs short; use trace viewer and HTML reports to investigate
 
 ## Guide Index
 

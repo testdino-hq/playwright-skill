@@ -37,8 +37,8 @@ What kind of reusable code are you writing?
 |   |
 |   +-- Does the page/component have 5+ interactions (fill, click, navigate, assert)?
 |   |   |
-|   |   +-- YES: Is it used in 3+ test files?
-|   |   |   +-- YES --> PAGE OBJECT
+|   |   +-- YES: Is it used in 2+ test files?
+|   |   |   +-- YES --> PAGE OBJECT (3+ files: inject it as a fixture)
 |   |   |   +-- NO --> Inline the interactions or use a small helper function
 |   |   |
 |   |   +-- NO (< 5 interactions) --> HELPER FUNCTION
@@ -69,7 +69,7 @@ What kind of reusable code are you writing?
 
 ## When to Use Page Objects
 
-**Best for**: Pages or components with 5+ interactions that appear in 3+ test files. Encapsulate navigation, form filling, action sequences, and element locators into a single class that reads like user intent.
+**Best for**: Pages or components with 5+ interactions used in 2+ test files, the same threshold as [page-object-model.md](page-object-model.md). Move to a POM fixture once they are in 3+ files. Encapsulate navigation, form filling, action sequences, and element locators into a single class that reads like user intent.
 
 **TypeScript**
 
@@ -225,7 +225,7 @@ test('should apply promo code and update total', async ({ page }) => {
 - Locators are `readonly` properties assigned in the constructor
 - Methods represent user-intent actions (`signIn`, `addToCart`), not low-level clicks
 - Navigation methods (`goto`) belong on the page object
-- Assertions can live on the page object when they verify page-specific state
+- Assertions on the page object (like `expectTotal()` above) are a suite convention; [page-object-model.md](page-object-model.md) keeps them in tests. Pick one rule per suite
 
 ## When to Use Custom Fixtures
 
@@ -235,7 +235,7 @@ test('should apply promo code and update total', async ({ page }) => {
 
 ```typescript
 // fixtures/base.fixture.ts
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page, type APIResponse } from '@playwright/test';
 import { CheckoutPage } from '../page-objects/checkout.page';
 import { DashboardPage } from '../page-objects/dashboard.page';
 
@@ -243,9 +243,9 @@ import { DashboardPage } from '../page-objects/dashboard.page';
 type MyFixtures = {
   checkoutPage: CheckoutPage;
   dashboardPage: DashboardPage;
-  authenticatedPage: ReturnType<typeof base['page']> extends Promise<infer P> ? P : never;
+  authenticatedPage: Page;
   testUser: { email: string; password: string; id: string };
-  apiClient: { get: (path: string) => Promise<Response>; post: (path: string, data: unknown) => Promise<Response> };
+  apiClient: { get: (path: string) => Promise<APIResponse>; post: (path: string, data: unknown) => Promise<APIResponse> };
 };
 
 export const test = base.extend<MyFixtures>({
@@ -404,7 +404,7 @@ test('new user sees onboarding prompt', async ({ authenticatedPage, testUser }) 
 **Key principles for custom fixtures:**
 - Use `test.extend()` to define fixtures -- never use module-level variables
 - The `use()` callback separates setup (before) from teardown (after)
-- Teardown runs even if the test fails or crashes -- this is the main advantage over `afterEach`
+- Teardown sits next to its setup and runs after a failed or timed-out test, as `afterEach` does; neither survives a worker crash
 - Fixtures compose: one fixture can depend on another (`authenticatedPage` depends on `testUser`)
 - Fixtures are lazy: they are only created when a test actually requests them
 - Wrap page objects in fixtures to get automatic lifecycle management
@@ -791,7 +791,7 @@ class LoginPage {
 }
 ```
 
-**Problem:** Page objects should only encapsulate UI interaction. Resource lifecycle (create user, seed database) belongs in fixtures where teardown is guaranteed.
+**Problem:** Page objects should only encapsulate UI interaction. Resource lifecycle (create user, seed database) belongs in fixtures, where teardown runs automatically.
 
 **Fix:** Move `createTestUser` and `deleteTestUser` into a `testUser` fixture. Keep only `signIn` in the page object.
 
@@ -877,8 +877,9 @@ test.extend({
 **Fix:** Break into small, composable fixtures. Each fixture does one thing.
 
 ```typescript
-// GOOD: small, composable fixtures
-test.extend({
+// GOOD: small, composable fixtures, typed so tests get autocompletion and compile checks
+type User = { id: string; email: string };
+test.extend<{ testUser: User; adminUser: User; seededProducts: { id: string }[]; featureFlags: void }>({
   testUser: async ({ request }, use) => { /* create + cleanup user */ },
   adminUser: async ({ request }, use) => { /* create + cleanup admin */ },
   seededProducts: async ({ request }, use) => { /* seed + cleanup products */ },
@@ -906,7 +907,7 @@ export async function cleanupTestUser(request: APIRequestContext) {
 }
 ```
 
-**Problem:** Module-level state leaks between parallel tests. Cleanup is not guaranteed if the test crashes. This is a fixture pretending to be a helper.
+**Problem:** Module-level state leaks between parallel tests. Cleanup is skipped when the test fails before reaching it. This is a fixture pretending to be a helper.
 
 **Fix:** If it has side effects and needs cleanup, make it a fixture.
 

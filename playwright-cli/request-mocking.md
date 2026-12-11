@@ -234,17 +234,10 @@ playwright-cli run-code "async page => {
 
 ### Mock with Response from File
 
+`run-code` has no `require` or file system access, so let the shell read the file and pass it to `route`:
+
 ```bash
-playwright-cli run-code "async page => {
-  const fs = require('fs');
-  await page.route('**/api/config', route => {
-    const body = fs.readFileSync('./fixtures/mock-config.json', 'utf8');
-    route.fulfill({
-      contentType: 'application/json',
-      body
-    });
-  });
-}"
+playwright-cli route "**/api/config" --content-type=application/json --body="$(cat ./fixtures/mock-config.json)"
 ```
 
 ### Request Counting and Verification
@@ -280,15 +273,17 @@ playwright-cli route "**/*.css" --status=404
 # Block analytics and tracking
 playwright-cli run-code "async page => {
   await page.route('**/*', route => {
-    const url = route.request().url();
+    // Match the hostname, not the whole URL, so query strings that mention a domain don't match
+    const host = new URL(route.request().url()).hostname;
     const blocked = [
       'google-analytics.com',
       'googletagmanager.com',
       'facebook.net',
       'hotjar.com',
-      'segment.io'
+      'segment.io',
+      'segment.com'
     ];
-    if (blocked.some(domain => url.includes(domain))) {
+    if (blocked.some(domain => host === domain || host.endsWith('.' + domain))) {
       route.abort('blockedbyclient');
     } else {
       route.continue();
@@ -350,7 +345,7 @@ playwright-cli run-code "async page => {
 }"
 ```
 
-### Mock WebSocket Messages
+### Inspect WebSocket Messages
 
 ```bash
 playwright-cli run-code "async page => {
@@ -358,18 +353,15 @@ playwright-cli run-code "async page => {
   const wsPromise = page.waitForEvent('websocket');
   await page.reload();
   const ws = await wsPromise;
-  ws.on('framereceived', event => {
-    console.log('WS received:', event.payload);
-  });
-  ws.on('framesent', event => {
-    console.log('WS sent:', event.payload);
-  });
+  // console.log output from run-code never reaches the CLI, so return what you want to see
+  const frame = await ws.waitForEvent('framereceived');
+  return frame.payload;
 }"
 ```
 
 ## Tips
 
-- **Order matters**: Routes are evaluated in the order they were added. More specific patterns should be added before catch-all patterns.
+- **Order matters**: When several routes match, the one added last handles the request first. Add catch-all patterns before more specific ones. In `run-code`, a handler can call `route.fallback()` to pass the request to the route added before it.
 - **`route.continue()`**: Lets the request proceed to the real server — use this in conditional routes for the "pass-through" case.
 - **`route.fetch()`**: Makes the real request and returns the response, so you can inspect or modify it before fulfilling.
 - **Performance**: Blocking images and third-party scripts can dramatically speed up page loads during automation.

@@ -90,9 +90,25 @@ test('handle popup opened by target="_blank" link', async ({ page }) => {
 
 **TypeScript**
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect, type BrowserContext } from '@playwright/test';
 
-test('Google OAuth popup flow', async ({ page }) => {
+// Stand in for the identity provider: automating real Google or GitHub sign-in pages is
+// outside what this skill supports, and providers block automated logins anyway.
+// Use context.route: page.route doesn't cover the popup's requests.
+async function mockIdentityProvider(context: BrowserContext) {
+  await context.route('**/accounts.google.com/**', (route) => {
+    const url = new URL(route.request().url());
+    const back = `${url.searchParams.get('redirect_uri')}?code=test-code&state=${url.searchParams.get('state')}`;
+    return route.fulfill({
+      contentType: 'text/html',
+      body: `<h1>Mock sign-in</h1><a href=${JSON.stringify(back)}>Continue as Test User</a>`,
+    });
+  });
+}
+
+test('OAuth popup flow with a mocked identity provider', async ({ page, context }) => {
+  // Your backend exchanges the code server-to-server; point it at a mock identity provider in tests
+  await mockIdentityProvider(context);
   await page.goto('/login');
 
   // Listen for the popup before clicking the OAuth button
@@ -100,45 +116,13 @@ test('Google OAuth popup flow', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in with Google' }).click();
   const oauthPopup = await popupPromise;
 
-  // Wait for the OAuth provider page to load
-  await oauthPopup.waitForLoadState();
-  expect(oauthPopup.url()).toContain('accounts.google.com');
+  // Your callback page closes the popup and signs in the opener
+  const popupClosed = oauthPopup.waitForEvent('close');
+  await oauthPopup.getByRole('link', { name: 'Continue as Test User' }).click();
+  await popupClosed;
 
-  // Fill in credentials on the OAuth provider page
-  await oauthPopup.getByLabel('Email or phone').fill('testuser@gmail.com');
-  await oauthPopup.getByRole('button', { name: 'Next' }).click();
-  await oauthPopup.getByLabel('Enter your password').fill('test-password');
-  await oauthPopup.getByRole('button', { name: 'Next' }).click();
-
-  // The popup closes automatically after authorization
-  // Wait for the original page to receive the auth callback
   await page.waitForURL('/dashboard');
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-});
-
-test('GitHub OAuth popup flow', async ({ page }) => {
-  await page.goto('/login');
-
-  const popupPromise = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
-  const popup = await popupPromise;
-
-  await popup.waitForLoadState();
-  expect(popup.url()).toContain('github.com');
-
-  await popup.getByLabel('Username or email address').fill('testuser');
-  await popup.getByLabel('Password').fill('test-password');
-  await popup.getByRole('button', { name: 'Sign in' }).click();
-
-  // Authorize the app if prompted
-  const authorizeButton = popup.getByRole('button', { name: 'Authorize' });
-  if (await authorizeButton.isVisible({ timeout: 3000 }).catch(() => false)) {
-    await authorizeButton.click();
-  }
-
-  // Popup closes, original page redirects
-  await page.waitForURL('/dashboard');
-  await expect(page.getByText(/Welcome/)).toBeVisible();
 });
 ```
 
@@ -146,20 +130,31 @@ test('GitHub OAuth popup flow', async ({ page }) => {
 ```javascript
 const { test, expect } = require('@playwright/test');
 
-test('GitHub OAuth popup flow', async ({ page }) => {
+async function mockIdentityProvider(context) {
+  await context.route('**/accounts.google.com/**', (route) => {
+    const url = new URL(route.request().url());
+    const back = `${url.searchParams.get('redirect_uri')}?code=test-code&state=${url.searchParams.get('state')}`;
+    return route.fulfill({
+      contentType: 'text/html',
+      body: `<h1>Mock sign-in</h1><a href=${JSON.stringify(back)}>Continue as Test User</a>`,
+    });
+  });
+}
+
+test('OAuth popup flow with a mocked identity provider', async ({ page, context }) => {
+  await mockIdentityProvider(context);
   await page.goto('/login');
 
   const popupPromise = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
-  const popup = await popupPromise;
+  await page.getByRole('button', { name: 'Sign in with Google' }).click();
+  const oauthPopup = await popupPromise;
 
-  await popup.waitForLoadState();
-  await popup.getByLabel('Username or email address').fill('testuser');
-  await popup.getByLabel('Password').fill('test-password');
-  await popup.getByRole('button', { name: 'Sign in' }).click();
+  const popupClosed = oauthPopup.waitForEvent('close');
+  await oauthPopup.getByRole('link', { name: 'Continue as Test User' }).click();
+  await popupClosed;
 
   await page.waitForURL('/dashboard');
-  await expect(page.getByText(/Welcome/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
 });
 ```
 
@@ -172,9 +167,17 @@ test('GitHub OAuth popup flow', async ({ page }) => {
 ```typescript
 import { test, expect } from '@playwright/test';
 
-test('PayPal popup checkout flow', async ({ page }) => {
-  await page.goto('/checkout');
+test('PayPal popup checkout flow with a mocked approval page', async ({ page, context }) => {
+  // Mock PayPal's approval page; use the PayPal sandbox only in a dedicated integration test.
+  // Your backend still captures the order server-to-server, so point it at a sandbox or mock.
+  await context.route('**/www.paypal.com/checkoutnow**', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<h1>Mock PayPal</h1><button onclick="window.opener.postMessage({ paypal: \'approved\' }, \'*\'); setTimeout(() => window.close())">Complete Purchase</button>',
+    })
+  );
 
+  await page.goto('/checkout');
   await page.getByLabel('Email').fill('buyer@example.com');
   await page.getByRole('button', { name: 'Proceed to payment' }).click();
 
@@ -183,15 +186,9 @@ test('PayPal popup checkout flow', async ({ page }) => {
   await page.getByRole('button', { name: 'Pay with PayPal' }).click();
   const paypalPopup = await popupPromise;
 
-  await paypalPopup.waitForLoadState();
-  expect(paypalPopup.url()).toContain('paypal.com');
-
-  // Complete PayPal flow
-  await paypalPopup.getByLabel('Email').fill('buyer@paypal-test.com');
-  await paypalPopup.getByRole('button', { name: 'Next' }).click();
-  await paypalPopup.getByLabel('Password').fill('test-password');
-  await paypalPopup.getByRole('button', { name: 'Log In' }).click();
+  const popupClosed = paypalPopup.waitForEvent('close');
   await paypalPopup.getByRole('button', { name: 'Complete Purchase' }).click();
+  await popupClosed;
 
   // Popup closes, return to original page
   await page.waitForURL('/order/confirmation');
@@ -225,7 +222,14 @@ test('3D Secure verification popup', async ({ page }) => {
 ```javascript
 const { test, expect } = require('@playwright/test');
 
-test('PayPal popup checkout flow', async ({ page }) => {
+test('PayPal popup checkout flow with a mocked approval page', async ({ page, context }) => {
+  await context.route('**/www.paypal.com/checkoutnow**', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<h1>Mock PayPal</h1><button onclick="window.opener.postMessage({ paypal: \'approved\' }, \'*\'); setTimeout(() => window.close())">Complete Purchase</button>',
+    })
+  );
+
   await page.goto('/checkout');
   await page.getByRole('button', { name: 'Proceed to payment' }).click();
 
@@ -233,12 +237,9 @@ test('PayPal popup checkout flow', async ({ page }) => {
   await page.getByRole('button', { name: 'Pay with PayPal' }).click();
   const paypalPopup = await popupPromise;
 
-  await paypalPopup.waitForLoadState();
-  await paypalPopup.getByLabel('Email').fill('buyer@paypal-test.com');
-  await paypalPopup.getByRole('button', { name: 'Next' }).click();
-  await paypalPopup.getByLabel('Password').fill('test-password');
-  await paypalPopup.getByRole('button', { name: 'Log In' }).click();
+  const popupClosed = paypalPopup.waitForEvent('close');
   await paypalPopup.getByRole('button', { name: 'Complete Purchase' }).click();
+  await popupClosed;
 
   await page.waitForURL('/order/confirmation');
   await expect(page.getByText('Payment successful')).toBeVisible();
