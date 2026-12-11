@@ -39,10 +39,6 @@
     "category": "fragment",
     "reason": "two alternatives in one block; config excerpt"
   },
-  "ci/reporting-and-artifacts.md#77f5f8af7272": {
-    "category": "defect",
-    "reason": "F-67: video key set twice"
-  },
   "ci/reporting-and-artifacts.md#e83eb7c57fac": {
     "category": "fragment",
     "reason": "config excerpt (use key only)"
@@ -142,10 +138,6 @@
   "core/component-testing.md#cacfa6e5a98b": {
     "category": "fragment",
     "reason": "resolve() is defined in the block above"
-  },
-  "core/debugging.md#427f815520e9": {
-    "category": "fragment",
-    "reason": "two files in one block"
   },
   "core/debugging.md#0b8b9a9663f3": {
     "category": "intentional-bad",
@@ -279,11 +271,7 @@
     "category": "fragment",
     "reason": "config excerpt"
   },
-  "core/third-party-integrations.md#df448622da5a": {
-    "category": "fragment",
-    "reason": "two files in one block"
-  },
-  "core/visual-regression.md#82c5d1b6563d": {
+  "core/visual-regression.md#bd2cad164e5f": {
     "category": "fragment",
     "reason": "code and config excerpt in one block"
   },

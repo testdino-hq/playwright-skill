@@ -69,7 +69,7 @@ What kind of reusable code are you writing?
 
 ## When to Use Page Objects
 
-**Best for**: Pages or components with 5+ interactions that appear in 3+ test files. Encapsulate navigation, form filling, action sequences, and element locators into a single class that reads like user intent.
+**Best for**: Pages or components with 5+ interactions used in 2+ test files, the same threshold as [page-object-model.md](page-object-model.md). Move to a POM fixture once they are in 3+ files. Encapsulate navigation, form filling, action sequences, and element locators into a single class that reads like user intent.
 
 **TypeScript**
 
