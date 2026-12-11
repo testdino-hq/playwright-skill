@@ -57,7 +57,9 @@ Add every skill pack to your project:
 npx skills add testdino-hq/playwright-skill
 ```
 
-Or add individual packs:
+This installs one skill, `playwright-skill`, which contains every pack and the [SKILL.md](SKILL.md) index.
+
+Or add individual packs. Each installs as its own skill (`playwright-core`, `playwright-ci`, and so on):
 
 ```bash
 npx skills add testdino-hq/playwright-skill/core
@@ -68,6 +70,8 @@ npx skills add testdino-hq/playwright-skill/pom
 npx skills add testdino-hq/playwright-skill/migration
 npx skills add testdino-hq/playwright-skill/playwright-cli
 ```
+
+Use one or the other. `playwright-skill` already includes every pack, so installing both loads overlapping guidance. If the first command gave you seven separate packs (installs from 12 October 2026 until this fix), `npx skills update` keeps them current; reinstalling is not required.
 
 > 🎬 Watch the installation guide
 [![Watch the installation guide](https://img.youtube.com/vi/8dRCJZ_we0s/maxresdefault.jpg)](https://www.youtube.com/watch?v=8dRCJZ_we0s)

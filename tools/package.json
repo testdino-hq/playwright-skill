@@ -1,0 +1,16 @@
+{
+  "name": "playwright-skill-tools",
+  "private": true,
+  "description": "Maintainer-only verification for this repository. Not part of any skill; nothing here is referenced from SKILL.md or the guides.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "check:packaging": "node verify/packaging.mjs"
+  },
+  "devDependencies": {
+    "skills": "1.10.1",
+    "yaml": "2.9.1"
+  }
+}
