@@ -15,15 +15,17 @@ await page.getByLabel('Upload').setInputFiles(['fixtures/a.png', 'fixtures/b.png
 // Upload — clear selection
 await page.getByLabel('Upload').setInputFiles([]);
 
-// Download — wait and save
-const download = await page.waitForEvent('download');
+// Download — start waiting before the click (no await), then save
+const downloadPromise = page.waitForEvent('download');
 await page.getByRole('button', { name: 'Export CSV' }).click();
+const download = await downloadPromise;
 const path = await download.path();           // temp path
 await download.saveAs('test-results/export.csv'); // permanent path
 
-// File chooser dialog — non-input uploads
-const fileChooser = await page.waitForEvent('filechooser');
+// File chooser dialog — non-input uploads; same order
+const fileChooserPromise = page.waitForEvent('filechooser');
 await page.getByRole('button', { name: 'Choose file' }).click();
+const fileChooser = await fileChooserPromise;
 await fileChooser.setFiles('fixtures/photo.jpg');
 ```
 

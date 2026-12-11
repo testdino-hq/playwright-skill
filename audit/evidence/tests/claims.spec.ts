@@ -164,3 +164,15 @@ test('F-06 fix: page.ariaSnapshot() returns roles and names as YAML', async ({ p
   expect(snapshot).toContain('- button "Submit"');
   expect(snapshot).toContain('- link "Docs"');
 });
+
+test('F-01 fix: download and filechooser promises created before the click resolve', async ({ page }) => {
+  await page.goto('/');
+  await page.setContent('<a href="/file" download="export.csv">Export CSV</a><button onclick="document.querySelector(\'input\').click()">Choose file</button><input type="file" hidden>');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Export CSV' }).click();
+  expect((await downloadPromise).suggestedFilename()).toBe('a.csv');
+
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Choose file' }).click();
+  await (await fileChooserPromise).setFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+});
