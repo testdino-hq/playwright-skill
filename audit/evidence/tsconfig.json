@@ -1,4 +1,0 @@
-{
-  "compilerOptions": { "strict": true, "noEmit": true, "module": "nodenext", "moduleResolution": "nodenext", "skipLibCheck": true },
-  "files": ["typecheck.ts"]
-}
