@@ -1138,8 +1138,8 @@ test('pagination resets to page 1 when a filter is applied', async ({ page }) =>
   await page.getByRole('complementary').getByLabel('Electronics').check();
   await responsePromise;
 
-  // Should reset to page 1
-  await expect(page).toHaveURL(/page=1|(?!.*page=)/);
+  // Should reset to page 1: either page=1 or no page param
+  await expect(page).toHaveURL((url) => [null, '1'].includes(url.searchParams.get('page')));
   await expect(pagination.getByRole('button', { name: '1' })).toHaveAttribute(
     'aria-current',
     'page'
@@ -1258,7 +1258,7 @@ test('pagination resets to page 1 when a filter is applied', async ({ page }) =>
   await page.getByRole('complementary').getByLabel('Electronics').check();
   await responsePromise;
 
-  await expect(page).toHaveURL(/page=1|(?!.*page=)/);
+  await expect(page).toHaveURL((url) => [null, '1'].includes(url.searchParams.get('page')));
 });
 
 test('filters persist across pagination', async ({ page }) => {
