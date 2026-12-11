@@ -466,10 +466,11 @@ test.describe('Angular Material components', () => {
     await roleInput.fill('adm');
 
     // Autocomplete suggestions appear in a CDK overlay
-    await expect(page.getByRole('option', { name: 'Admin' })).toBeVisible();
+    // exact: true, because a plain name match is a substring match and also hits "Administrator"
+    await expect(page.getByRole('option', { name: 'Admin', exact: true })).toBeVisible();
     await expect(page.getByRole('option', { name: 'Administrator' })).toBeVisible();
 
-    await page.getByRole('option', { name: 'Admin' }).click();
+    await page.getByRole('option', { name: 'Admin', exact: true }).click();
     await expect(roleInput).toHaveValue('Admin');
   });
 
