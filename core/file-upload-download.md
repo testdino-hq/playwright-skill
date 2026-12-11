@@ -969,7 +969,7 @@ test('shows image preview after selecting a file', async ({ page }) => {
 ### Download with Authentication
 
 ```typescript
-test('downloads a file that requires authentication', async ({ page, request }) => {
+test('downloads a file that requires authentication', async ({ page }) => {
   // Some downloads go through an API that needs auth cookies
   await page.goto('/documents');
 
@@ -980,8 +980,9 @@ test('downloads a file that requires authentication', async ({ page, request }) 
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('confidential-report.pdf');
 
-  // Alternatively, verify via API request (which carries the auth context)
-  const response = await request.get('/api/documents/123/download');
+  // Alternatively, verify via page.request, which sends the page's cookies
+  // (the standalone `request` fixture has its own cookie jar)
+  const response = await page.request.get('/api/documents/123/download');
   expect(response.ok()).toBeTruthy();
   expect(response.headers()['content-type']).toContain('application/pdf');
 });

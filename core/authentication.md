@@ -608,10 +608,11 @@ test('login via mocked OAuth flow', async ({ page }) => {
 // tests/oauth-login.spec.ts — approach 2: API-based session injection
 import { test, expect } from '@playwright/test';
 
-test('bypass OAuth entirely via API session injection', async ({ page, request }) => {
+test('bypass OAuth entirely via API session injection', async ({ page }) => {
   // Call a test-only endpoint that creates a session without OAuth
-  // Your backend exposes this only when NODE_ENV=test
-  const response = await request.post('/api/test/create-session', {
+  // Your backend exposes this only when NODE_ENV=test.
+  // page.request shares the page's cookie jar; the standalone `request` fixture does not.
+  const response = await page.request.post('/api/test/create-session', {
     data: {
       email: 'oauth-user@test.com',
       provider: 'google',
@@ -653,8 +654,9 @@ test('login via mocked OAuth flow', async ({ page }) => {
 ```
 
 ```javascript
-test('bypass OAuth entirely via API session injection', async ({ page, request }) => {
-  const response = await request.post('/api/test/create-session', {
+test('bypass OAuth entirely via API session injection', async ({ page }) => {
+  // page.request shares the page's cookie jar; the standalone `request` fixture does not
+  const response = await page.request.post('/api/test/create-session', {
     data: {
       email: 'oauth-user@test.com',
       provider: 'google',
