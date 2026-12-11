@@ -540,9 +540,13 @@ test('simulates drag-over visual feedback via JavaScript dispatch', async ({ pag
   const dropZone = page.locator('[data-testid="file-drop-zone"]');
 
   // Dispatch dragenter/dragover events to test visual feedback
-  await dropZone.dispatchEvent('dragenter', {
-    dataTransfer: { types: ['Files'] },
+  // dataTransfer must be a real DataTransfer created in the page; a plain object throws
+  const dataTransfer = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['x'], 'report.pdf', { type: 'application/pdf' }));
+    return dt;
   });
+  await dropZone.dispatchEvent('dragenter', { dataTransfer });
 
   // Verify the drop zone shows the active/hover state
   await expect(dropZone).toHaveClass(/drag-active|drop-highlight/);

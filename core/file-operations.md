@@ -208,15 +208,12 @@ test('drop file onto upload zone', async ({ page }) => {
   const filePath = path.join(__dirname, '../fixtures/data.csv');
   const buffer = fs.readFileSync(filePath);
 
-  // Create a DataTransfer with the file and dispatch drop event
+  // Playwright 1.60+: fires native dragenter/dragover/drop with a real DataTransfer.
+  // dispatchEvent('drop', { dataTransfer: { files } }) throws: a plain object is not a DataTransfer.
   const dropZone = page.getByTestId('drop-zone');
 
-  await dropZone.dispatchEvent('drop', {
-    dataTransfer: {
-      files: [
-        { name: 'data.csv', mimeType: 'text/csv', buffer },
-      ],
-    },
+  await dropZone.drop({
+    files: { name: 'data.csv', mimeType: 'text/csv', buffer },
   });
 
   await expect(page.getByText('data.csv')).toBeVisible();
@@ -252,12 +249,8 @@ test('drop file onto upload zone', async ({ page }) => {
 
   const dropZone = page.getByTestId('drop-zone');
 
-  await dropZone.dispatchEvent('drop', {
-    dataTransfer: {
-      files: [
-        { name: 'data.csv', mimeType: 'text/csv', buffer },
-      ],
-    },
+  await dropZone.drop({
+    files: { name: 'data.csv', mimeType: 'text/csv', buffer },
   });
 
   await expect(page.getByText('data.csv')).toBeVisible();
@@ -659,7 +652,7 @@ test.describe('large file operations', () => {
 | Standard `<input type="file">` | `setInputFiles()` on the locator | `locator.setInputFiles(path)` |
 | Hidden file input | Find the input even if hidden, call `setInputFiles()` | `page.locator('input[type="file"]').setInputFiles()` |
 | Custom button opens file picker | Listen for `filechooser` event before clicking | `page.waitForEvent('filechooser')` |
-| Drag-and-drop zone with no input | Dispatch `drop` event with `DataTransfer` | `locator.dispatchEvent('drop', ...)` |
+| Drag-and-drop zone with no input | Drop files onto the zone (Playwright 1.60+) | `locator.drop({ files })` |
 | DnD zone with hidden input fallback | Prefer `setInputFiles()` on the hidden input | Check `input[type="file"]` count first |
 | Multiple files at once | Pass array to `setInputFiles()` | `setInputFiles([path1, path2])` |
 | In-memory test file (no disk) | Pass object with `name`, `mimeType`, `buffer` | `setInputFiles({ name, mimeType, buffer })` |
