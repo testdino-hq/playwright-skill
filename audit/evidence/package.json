@@ -7,6 +7,7 @@
     "verify": "playwright test && node run-neg.mjs && tsc -p ."
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "typescript": "5.9.3"
   }

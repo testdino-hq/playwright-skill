@@ -1,8 +1,9 @@
 import { test, expect, chromium } from '@playwright/test';
+import path from 'node:path';
 
 // F-66: a test can call extension service-worker functions and chrome.storage via worker.evaluate().
 test('service worker functions and chrome.storage are reachable from evaluate()', async () => {
-  const ext = '/tmp/p5-evidence/g/ext';
+  const ext = path.join(import.meta.dirname, '..', 'p5', 'g', 'ext');
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
