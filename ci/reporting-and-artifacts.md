@@ -343,10 +343,7 @@ export default defineConfig({
     // Screenshots
     screenshot: 'only-on-failure',  // capture final state on failure
 
-    // Video
-    video: 'retain-on-failure',     // record all, keep only failures
-
-    // Video size (optional -- smaller = less disk)
+    // Video: record all, keep only failures. The size is optional; smaller means less disk.
     video: {
       mode: 'retain-on-failure',
       size: { width: 1280, height: 720 },

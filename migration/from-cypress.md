@@ -958,14 +958,13 @@ await page.getByLabel('Search').pressSequentially('play', { delay: 100 });
 
 ### 4. Auto-scroll behavior
 
-Cypress auto-scrolls to bring elements into view before _any_ interaction. Playwright auto-scrolls into view only when performing _actions_ (click, fill, check). Assertions like `toBeVisible()` do **not** scroll -- they check if the element is visible in its current position.
+Cypress auto-scrolls to bring elements into view before _any_ interaction. Playwright auto-scrolls only when performing _actions_ (click, fill, check). Assertions don't need to: `toBeVisible()` passes for an element far below the fold, because "visible" means it has a non-empty box and isn't hidden, not that it is on screen. Don't add a scroll before it.
 
-If you need to scroll before asserting visibility:
+To assert that an element is actually in the viewport, use `toBeInViewport()`:
 
 ```typescript
-// Scroll into view first, then assert
-await page.getByText('Footer content').scrollIntoViewIfNeeded();
-await expect(page.getByText('Footer content')).toBeVisible();
+await expect(page.getByText('Footer content')).toBeVisible();        // passes without scrolling
+await expect(page.getByText('Footer content')).not.toBeInViewport(); // still below the fold
 ```
 
 ### 5. No implicit cy.wrap() equivalent
