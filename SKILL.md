@@ -4,7 +4,7 @@ description: "Current Playwright (1.66) patterns for writing, debugging, and sca
 license: MIT
 metadata:
   author: testdino.com
-  version: "2.9.0"
+  version: "2.10.0"
 ---
 
 # Playwright Skill
