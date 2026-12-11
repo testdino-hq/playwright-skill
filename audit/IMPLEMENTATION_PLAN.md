@@ -135,6 +135,8 @@
 
 ## Phase 4: High-severity guide fixes (F-07 to F-37, excluding Phase 3 items)
 
+**Status: done (2026-12-11), PR #32.** 38 findings resolved, F-74 partial, F-76 opened. Done as four parallel workstreams with disjoint files, then a repo-wide sweep (`dc2e9ea`) for each old statement. Evidence: `tests/p4-*.spec.ts`, `p4a-setup.config.ts`, `p4-b-*/`, `p4-d-jsx/` (110 passed + 1 flaky by design).
+
 Grouped into commits by guide family. Each finding follows the per-finding workflow.
 
 | Commit group | Findings |
