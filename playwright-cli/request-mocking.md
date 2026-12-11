@@ -369,7 +369,7 @@ playwright-cli run-code "async page => {
 
 ## Tips
 
-- **Order matters**: Routes are evaluated in the order they were added. More specific patterns should be added before catch-all patterns.
+- **Order matters**: When several routes match, the one added last handles the request first. Add catch-all patterns before more specific ones. In `run-code`, a handler can call `route.fallback()` to pass the request to the route added before it.
 - **`route.continue()`**: Lets the request proceed to the real server — use this in conditional routes for the "pass-through" case.
 - **`route.fetch()`**: Makes the real request and returns the response, so you can inspect or modify it before fulfilling.
 - **Performance**: Blocking images and third-party scripts can dramatically speed up page loads during automation.
