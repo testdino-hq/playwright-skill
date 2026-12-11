@@ -45,7 +45,7 @@
 - **D-3:** approved. Report-only until a verified baseline exists.
 - **D-4:** 36 runs (12 tasks × 1 run × 3 configurations); expand if inconclusive.
 
-**Done:** F-00 fixed and committed (`9e59b06`) with packaging regression checks.
+**Done:** F-00 fixed and committed (`2f9348a`) with packaging regression checks.
 
 **Baseline tasks:**
 - Record the baseline: guide count, link-check result, token table (FINDINGS §4).
@@ -109,6 +109,8 @@
 ---
 
 ## Phase 3: One canonical rule source (F-16, F-17, F-18, F-19, F-20, F-51, F-07 for the CI rule)
+
+**Status: done (2026-12-11), PR #31, commit `65b15ce`.** Checked against microsoft/playwright `docs/src` at `38e4388`. CI rules renumbered 1-7 after dropping the cache rule (no references by number). F-07 here covers only the CI rule and the "recommended" claim in `authentication.md`; the section rewrite stays in Phase 4.
 
 **Design:**
 - **Canonical source:** the root `SKILL.md` "Golden Rules" section, with a scope line and a precedence line: Requirement > Recommendation > Opinion; a guide may narrow a rule for its context but never contradict it, and must name the exception.
