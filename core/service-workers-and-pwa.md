@@ -31,12 +31,13 @@ Service workers require a persistent browser context because they are tied to a 
 
 **TypeScript**
 ```typescript
-import { test as base, expect, chromium, BrowserContext } from '@playwright/test';
+// tests/sw-fixture.ts: every test in this guide imports test and expect from here
+import { test as base, chromium, BrowserContext } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
 
 // Create a fixture with a persistent context for SW testing
-const test = base.extend<{ swContext: BrowserContext }>({
+export const test = base.extend<{ swContext: BrowserContext }>({
   swContext: async ({}, use) => {
     const userDataDir = path.join(__dirname, '.tmp-profile');
     const context = await chromium.launchPersistentContext(userDataDir, {
@@ -47,6 +48,12 @@ const test = base.extend<{ swContext: BrowserContext }>({
     fs.rmSync(userDataDir, { recursive: true, force: true });
   },
 });
+export { expect } from '@playwright/test';
+```
+
+```typescript
+// tests/service-worker.spec.ts
+import { test, expect } from './sw-fixture';
 
 test('service worker registers and activates', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -69,6 +76,7 @@ test('service worker registers and activates', async ({ swContext }) => {
 
 **JavaScript**
 ```javascript
+// tests/sw-fixture.js: every test in this guide imports test and expect from here
 const { test: base, expect, chromium } = require('@playwright/test');
 const path = require('path');
 const fs = require('fs');
@@ -84,6 +92,13 @@ const test = base.extend({
     fs.rmSync(userDataDir, { recursive: true, force: true });
   },
 });
+
+module.exports = { test, expect };
+```
+
+```javascript
+// tests/service-worker.spec.js
+const { test, expect } = require('./sw-fixture');
 
 test('service worker registers and activates', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -108,7 +123,7 @@ test('service worker registers and activates', async ({ swContext }) => {
 
 **TypeScript**
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect } from './sw-fixture';
 
 test('app serves cached page when offline', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -164,7 +179,7 @@ test('form submission queues when offline', async ({ swContext }) => {
 
 **JavaScript**
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./sw-fixture');
 
 test('app serves cached page when offline', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -194,7 +209,7 @@ test('app serves cached page when offline', async ({ swContext }) => {
 
 **TypeScript**
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect } from './sw-fixture';
 
 test('critical assets are cached by the service worker', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -248,7 +263,7 @@ test('cache is invalidated after service worker update', async ({ swContext }) =
 
 **JavaScript**
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./sw-fixture');
 
 test('critical assets are cached by the service worker', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -280,7 +295,7 @@ The `beforeinstallprompt` event cannot be synthetically triggered by Playwright.
 
 **TypeScript**
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect } from './sw-fixture';
 
 test('app captures install prompt and shows install button', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -331,7 +346,7 @@ test('web app manifest is valid', async ({ swContext }) => {
 
 **JavaScript**
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./sw-fixture');
 
 test('app captures install prompt and shows install button', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -358,7 +373,7 @@ test('app captures install prompt and shows install button', async ({ swContext 
 
 **TypeScript**
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect } from './sw-fixture';
 
 test('push notification triggers UI update', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -376,7 +391,8 @@ test('push notification triggers UI update', async ({ swContext }) => {
 
   // Simulate a push event inside the service worker
   await sw.evaluate(async () => {
-    const event = new PushEvent('push', {
+    // PushEvent exists only in the service worker global, so it is not in the DOM types
+    const event = new (self as any).PushEvent('push', {
       data: new TextEncoder().encode(JSON.stringify({
         title: 'New Message',
         body: 'You have a new message from Alice',
@@ -394,7 +410,7 @@ test('push notification triggers UI update', async ({ swContext }) => {
 
 **JavaScript**
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./sw-fixture');
 
 test('push notification triggers UI update', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -430,7 +446,7 @@ test('push notification triggers UI update', async ({ swContext }) => {
 
 **TypeScript**
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect } from './sw-fixture';
 
 test('background sync retries failed requests when online', async ({ swContext }) => {
   const page = await swContext.newPage();
@@ -460,7 +476,7 @@ test('background sync retries failed requests when online', async ({ swContext }
 
 **JavaScript**
 ```javascript
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./sw-fixture');
 
 test('background sync retries failed requests when online', async ({ swContext }) => {
   const page = await swContext.newPage();

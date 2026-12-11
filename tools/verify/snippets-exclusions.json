@@ -287,26 +287,6 @@
     "category": "defect",
     "reason": "F-73: JSX in a .ct.ts file"
   },
-  "core/service-workers-and-pwa.md#b4224fd51c98": {
-    "category": "defect",
-    "reason": "F-72: swContext used with test from @playwright/test"
-  },
-  "core/service-workers-and-pwa.md#8ada653f9ea4": {
-    "category": "defect",
-    "reason": "F-72: swContext used with test from @playwright/test"
-  },
-  "core/service-workers-and-pwa.md#3b6f16d49409": {
-    "category": "defect",
-    "reason": "F-72: swContext used with test from @playwright/test"
-  },
-  "core/service-workers-and-pwa.md#9eaaf714b832": {
-    "category": "defect",
-    "reason": "F-72: swContext used with test from @playwright/test"
-  },
-  "core/service-workers-and-pwa.md#d38371c953f7": {
-    "category": "defect",
-    "reason": "F-72: swContext used with test from @playwright/test"
-  },
   "core/test-architecture.md#f56075750a54": {
     "category": "other-language",
     "reason": "JSX (tsx) in a typescript fence"
