@@ -25,10 +25,11 @@ description: Automates browser interactions for testing and validating your own 
 
 ## Quick Start
 
+`playwright-cli install --skills` installs Playwright's official skill, also named `playwright-cli`, into the same `.claude/skills/playwright-cli` folder and replaces this one. Use one or the other; for exact command syntax the official skill and `playwright-cli --help` are authoritative.
+
 ```bash
 # Install and set up
 npm install -g @playwright/cli@latest   # or: npm install -D @playwright/cli@latest, then npx playwright cli
-playwright-cli install --skills
 playwright-cli install-browser
 
 # Open a browser and navigate
@@ -81,7 +82,7 @@ playwright-cli check <ref>                   # Check a checkbox
 playwright-cli uncheck <ref>                 # Uncheck a checkbox
 playwright-cli hover <ref>                   # Hover over element
 playwright-cli drag <src-ref> <dst-ref>      # Drag and drop
-playwright-cli upload <ref> ./file.pdf       # Upload a file
+playwright-cli upload ./file.pdf             # Upload to the open file chooser (click the input first)
 playwright-cli eval "document.title"         # Evaluate JS expression
 playwright-cli eval "el => el.textContent" <ref>  # Evaluate on element
 playwright-cli close                         # Close the browser
