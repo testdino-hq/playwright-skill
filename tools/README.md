@@ -2,6 +2,8 @@
 
 Not part of any skill. Nothing in a `SKILL.md` or guide links here, and `check:packaging` enforces that. Skill users install nothing from this folder.
 
+Finding ids (F-nn) and the implementation plan live on the [`audit/2026-12`](https://github.com/testdino-hq/playwright-skill/tree/audit/2026-12) branch, not on `main`.
+
 ```bash
 cd tools && npm ci
 npm run check:content    # dead links, prose paths to missing files, Golden Rules sync
