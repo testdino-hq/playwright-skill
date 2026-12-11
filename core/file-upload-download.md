@@ -295,9 +295,13 @@ test('shows visual feedback during drag-over', async ({ page }) => {
   const dropZone = page.locator('[data-testid="drop-zone"]');
 
   // Simulate dragenter to show visual feedback
-  await dropZone.dispatchEvent('dragenter', {
-    dataTransfer: { types: ['Files'], files: [] },
+  // dataTransfer must be a real DataTransfer created in the page; a plain object throws
+  const dataTransfer = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['x'], 'report.pdf', { type: 'application/pdf' }));
+    return dt;
   });
+  await dropZone.dispatchEvent('dragenter', { dataTransfer });
 
   // Drop zone should show an active state
   await expect(dropZone).toHaveClass(/active|highlight|drag-over/);
@@ -969,7 +973,7 @@ test('shows image preview after selecting a file', async ({ page }) => {
 ### Download with Authentication
 
 ```typescript
-test('downloads a file that requires authentication', async ({ page, request }) => {
+test('downloads a file that requires authentication', async ({ page }) => {
   // Some downloads go through an API that needs auth cookies
   await page.goto('/documents');
 
@@ -980,8 +984,9 @@ test('downloads a file that requires authentication', async ({ page, request }) 
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('confidential-report.pdf');
 
-  // Alternatively, verify via API request (which carries the auth context)
-  const response = await request.get('/api/documents/123/download');
+  // Alternatively, verify via page.request, which sends the page's cookies
+  // (the standalone `request` fixture has its own cookie jar)
+  const response = await page.request.get('/api/documents/123/download');
   expect(response.ok()).toBeTruthy();
   expect(response.headers()['content-type']).toContain('application/pdf');
 });
@@ -1007,6 +1012,5 @@ test('downloads a file that requires authentication', async ({ page, request }) 
 
 - [Playwright Upload Docs](https://playwright.dev/docs/input#upload-files)
 - [Playwright Download Docs](https://playwright.dev/docs/downloads)
-- `recipes/drag-and-drop.md` -- General drag and drop patterns
-- `recipes/crud-testing.md` -- File uploads as part of resource creation
-- `foundations/actions.md` -- Input interaction fundamentals
+- [core/drag-and-drop.md](drag-and-drop.md) -- General drag and drop patterns
+- [core/crud-testing.md](crud-testing.md) -- File uploads as part of resource creation

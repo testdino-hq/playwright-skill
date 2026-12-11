@@ -2,7 +2,7 @@
 
 > **When to use**: Any page or component is touched by more than one test file, or a single test file interacts with more than two distinct UI regions.
 
-Page objects encapsulate **actions**, not locators. A test should read like a user story: `await loginPage.login('admin', 'secret')`, never `await loginPage.usernameInput.fill('admin')`. The POM is a boundary between "what the user does" and "how the UI is structured." Assertions stay in tests, never inside page objects.
+Page objects encapsulate **actions**, not locators. A test should read like a user story: `await loginPage.login('admin', 'secret')`, never `await loginPage.usernameInput.fill('admin')`. The POM is a boundary between "what the user does" and "how the UI is structured." In this guide, assertions stay in tests rather than in page objects.
 
 ## Quick Reference
 
@@ -10,7 +10,7 @@ Page objects encapsulate **actions**, not locators. A test should read like a us
 |---|---|
 | Locators | Defined as `readonly` properties in the constructor or as getters. Never exposed raw to tests. |
 | Actions | Public methods that perform a user-visible behavior. Return `Promise<void>` or the next page object. |
-| Assertions | **Never** inside page objects. Tests own all `expect()` calls. |
+| Assertions | Kept in tests: tests own the `expect()` calls. This is a convention, not a Playwright rule; a narrow `expectX()` method on the page object is a common alternative (see [pom-vs-fixtures-vs-helpers.md](pom-vs-fixtures-vs-helpers.md)). Pick one rule per suite. |
 | Navigation | Methods that navigate return the destination page object, not `void`. |
 | State | Page objects are stateless. No caching locator text, no tracking "current step." |
 | Constructor | Takes `Page` (or `Locator` for components). Nothing else. No URLs, no test data. |
@@ -20,7 +20,7 @@ Page objects encapsulate **actions**, not locators. A test should read like a us
 
 ### 1. Basic POM Class
 
-**Use when**: A page has 3+ interactions across multiple tests.
+**Use when**: A page has 5+ interactions and is used in 2+ test files.
 **Avoid when**: A page is used in a single test file with trivial interactions -- use a helper function instead.
 
 **TypeScript**
@@ -843,6 +843,8 @@ await expect(page).toHaveURL('/dashboard');
 ```
 
 Exception: `waitForURL()` or `waitFor()` calls inside POM methods that ensure navigation completed are fine -- those are synchronization, not assertion.
+
+The problem here is an assertion hidden inside an action: `loginAndVerify()` can't be reused for a failed-login test. A separate, explicitly named `expectX()` method doesn't have that problem; whether to allow one is the suite convention described above.
 
 ### Deeply Nested Inheritance
 

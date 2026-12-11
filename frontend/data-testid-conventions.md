@@ -25,11 +25,11 @@ Locate elements in this order (most → least preferred), the same order [core/l
 |---|---|---|---|
 | 1 | **Role + accessible name** | semantic element (`<button>`, `<a href>`, `<nav>`, `<h1>`) or `role=` + `aria-label` | Playwright: "the closest way to how users and assistive technology perceive the page". Preferred for all interactive elements. |
 | 2 | **Label** | `<label for>` / wrapping `<label>` / `aria-labelledby` on form fields | Also makes the field accessible. |
-| 3 | **Placeholder** | `placeholder=""` | Yellow flag — placeholders disappear on input; prefer a label. |
-| 4 | **Text** | visible text content | For static, non-interactive content. Fragile under i18n. |
+| 3 | **Text** | visible text content | For static, non-interactive content. Fragile under i18n. |
+| 4 | **Placeholder** | `placeholder=""` | Yellow flag — placeholders disappear on input; prefer a label. |
 | 5 | **Alt / Title** | `alt=""` on images, `title=""` | |
 | 6 | **Test ID** | `data-testid="..."` | Playwright: "the most resilient way of testing as even if your text or role of the attribute changes, the test will still pass." But it is **not user-facing**. |
-| 7 | **CSS / XPath** | — | **Never design for this.** Playwright: "CSS and XPath are not recommended as the DOM can often change leading to non resilient tests." |
+| 7 | **CSS / XPath** | — | **Last resort; don't design markup around it.** Playwright: "CSS and XPath are not recommended as the DOM can often change leading to non resilient tests." |
 
 > Playwright's own caution, quoted: *"However testing by test ids is not user facing. If the role or text value is important to you then consider using user facing locators such as role and text locators."*
 

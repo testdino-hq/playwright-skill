@@ -243,12 +243,14 @@ playwright-cli run-code "async page => {
 ### Upload Files
 
 ```bash
-# Simple upload via ref
+# Simple upload: click the file input to open the chooser, then upload (no ref)
 playwright-cli snapshot
-playwright-cli upload e5 ./document.pdf
+playwright-cli click e5
+playwright-cli upload ./document.pdf
 
 # Upload multiple files
-playwright-cli upload e5 ./photo1.jpg ./photo2.jpg ./photo3.jpg
+playwright-cli click e5
+playwright-cli upload ./photo1.jpg ./photo2.jpg ./photo3.jpg
 
 # Programmatic upload (for hidden file inputs)
 playwright-cli run-code "async page => {
@@ -422,8 +424,10 @@ playwright-cli click e6                     # Next
 
 # Step 3: Upload Documents
 playwright-cli snapshot
-playwright-cli upload e1 ./resume.pdf
-playwright-cli upload e2 ./cover-letter.pdf
+playwright-cli click e1                     # Resume file input
+playwright-cli upload ./resume.pdf
+playwright-cli click e2                     # Cover letter file input
+playwright-cli upload ./cover-letter.pdf
 playwright-cli click e3                     # Next
 
 # Step 4: Review and Submit
@@ -547,7 +551,6 @@ playwright-cli run-code "async page => {
       return 'Success on attempt ' + attempt;
     } catch (error) {
       if (attempt === maxRetries) throw error;
-      console.log(\`Attempt \${attempt} failed, retrying...\`);
       await page.waitForTimeout(2000 * attempt); // Exponential backoff
     }
   }
@@ -572,7 +575,7 @@ playwright-cli run-code "async page => {
   for (const sel of selectors) {
     try {
       const btn = page.locator(sel).first();
-      if (await btn.isVisible({ timeout: 1000 })) {
+      if (await btn.waitFor({ timeout: 1000 }).then(() => true, () => false)) {
         await btn.click();
         return 'Dismissed cookie banner with: ' + sel;
       }
@@ -589,10 +592,7 @@ playwright-cli run-code "async page => {
 ```bash
 # Set up auto-dismiss for any dialogs
 playwright-cli run-code "async page => {
-  page.on('dialog', async dialog => {
-    console.log(\`Auto-handled \${dialog.type()} dialog: \${dialog.message()}\`);
-    await dialog.dismiss();
-  });
+  page.on('dialog', dialog => dialog.dismiss());
 }"
 ```
 
@@ -607,17 +607,10 @@ set -e
 # 1. Start fresh session
 playwright-cli open https://app.example.com --persistent
 
-# 2. Set up monitoring
-playwright-cli run-code "async page => {
-  page.on('console', msg => {
-    if (msg.type() === 'error') console.log('[ERROR]', msg.text());
-  });
-}"
-
-# 3. Start tracing
+# 2. Start tracing
 playwright-cli tracing-start
 
-# 4. Log in
+# 3. Log in
 playwright-cli goto https://app.example.com/login
 playwright-cli snapshot
 playwright-cli fill e1 "test@example.com"
@@ -625,16 +618,19 @@ playwright-cli fill e2 "password123"
 playwright-cli click e3
 playwright-cli state-save auth-state.json
 
-# 5. Verify dashboard
+# 4. Verify dashboard
 playwright-cli snapshot
 playwright-cli screenshot --filename=dashboard.png
 
-# 6. Test a feature
+# 5. Test a feature
 playwright-cli click e5    # Navigate to feature
 playwright-cli snapshot
 playwright-cli fill e1 "test data"
 playwright-cli click e3    # Submit
 playwright-cli screenshot --filename=feature-result.png
+
+# 6. Check for JS errors and uncaught exceptions
+playwright-cli console error --all   # --all: since the session began, not just since the last navigation
 
 # 7. Stop tracing and clean up
 playwright-cli tracing-stop

@@ -9,7 +9,7 @@
 npx playwright install --with-deps    # install browsers + OS deps
 npx playwright test --shard=1/4       # run 1 of 4 shards
 npx playwright test --reporter=github # annotate PR with failures
-npx playwright merge-reports ./blob-report  # merge shard reports
+npx playwright merge-reports --reporter=html ./blob-report  # merge shard reports
 npx playwright test --fail-on-flaky-tests  # exit 1 if any test passed only on retry
 npx playwright test --last-failed --last-failed-file=prev/.last-run.json  # re-run a downloaded run's failures (file flag 1.61+)
 ```
@@ -240,7 +240,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJson(format('[{0}]', join(fromJson(format('[{0}]', inputs.shard-total == 1 && '"1/1"' || '"1/4","2/4","3/4","4/4"')), ','))) }}
+        # shard-total 1 runs one job; any other value runs 4 shards
+        shard: ${{ fromJson(inputs.shard-total == 1 && '["1/1"]' || '["1/4","2/4","3/4","4/4"]') }}
 
     env:
       CI: true
@@ -322,7 +323,7 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
 
     steps:

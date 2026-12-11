@@ -882,9 +882,9 @@ test('double-click submit does not create duplicate entries', async ({ page }) =
   // Wait for the result
   await expect(page.getByText('Order confirmed')).toBeVisible();
 
-  // The app should prevent duplicate submissions
-  // (button disabled after first click, or server deduplication)
-  expect(requests.filter((m) => m === 'POST').length).toBeLessThanOrEqual(1);
+  // Exactly one order request: <= 1 would also pass if the order was never sent.
+  // This checks the client (e.g. the button disables after the first click); test server-side deduplication separately.
+  expect(requests.filter((m) => m === 'POST')).toHaveLength(1);
 });
 
 test('typing during navigation does not crash', async ({ page }) => {
@@ -948,7 +948,7 @@ test('double-click submit does not create duplicate entries', async ({ page }) =
 
   await expect(page.getByText('Order confirmed')).toBeVisible();
 
-  expect(requests.filter((m) => m === 'POST').length).toBeLessThanOrEqual(1);
+  expect(requests.filter((m) => m === 'POST')).toHaveLength(1);
 });
 
 test('typing during navigation does not crash', async ({ page }) => {

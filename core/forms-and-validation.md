@@ -990,19 +990,15 @@ test('confirmation dialog before resetting a dirty form', async ({ page }) => {
 
 ### `fill()` does nothing or clears but doesn't type
 
-**Cause**: The input field uses a contenteditable div (rich text editors), not a real `<input>` or `<textarea>`.
+**Cause**: `fill()` works on `<input>`, `<textarea>` and `[contenteditable]` elements, but it inserts the text in one step and fires `input` events, not key events. Rich text editors that build their state from `keydown` (some ProseMirror, Slate or Draft.js setups) then ignore or revert the value. If the locator points at a wrapper rather than the editable element itself, `fill()` throws instead.
 
 ```typescript
-// Check if it is contenteditable
-const isContentEditable = await page.getByTestId('editor').evaluate(
-  (el) => el.getAttribute('contenteditable')
-);
+const editor = page.getByTestId('editor');
 
-// For contenteditable, use pressSequentially or type
-if (isContentEditable) {
-  await page.getByTestId('editor').click();
-  await page.getByTestId('editor').pressSequentially('Hello world');
-}
+// The editor ignores fill(): type key by key so its keydown handlers run
+await editor.click();
+await editor.pressSequentially('Hello world');
+await expect(editor).toHaveText('Hello world');
 ```
 
 ### Date picker does not accept `fill()` value

@@ -354,6 +354,24 @@ TEST_ENV=staging npx playwright test
 TEST_ENV=production npx playwright test --project=smoke
 ```
 
+**1.66+:** a project can have its own `webServer`, started only when that project (or one that depends on it) runs. `npx playwright test --project=production` then skips the local server. Project servers start after `globalSetup` and stop before `globalTeardown`.
+
+```ts
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    {
+      name: 'local',
+      webServer: { command: 'npm run start', url: 'http://localhost:3000', reuseExistingServer: !process.env.CI },
+      use: { baseURL: 'http://localhost:3000' },
+    },
+    { name: 'production', use: { baseURL: 'https://www.example.com' } },
+  ],
+});
+```
+
 ### Pattern 6: Project with Custom `testDir` and `testMatch`
 
 **Use when**: Different projects need different test directories or file patterns.
@@ -595,7 +613,7 @@ await page.context().storageState({ path: 'playwright/.auth/user.json' });
 use: { storageState: 'playwright/.auth/user.json' }  // must match exactly
 ```
 
-Add `.auth` to `.gitignore`:
+Add `playwright/.auth/` to `.gitignore`:
 
 ```bash
 echo "playwright/.auth/" >> .gitignore

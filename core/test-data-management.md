@@ -13,7 +13,7 @@
 | API seeding | Fast | Perfect | Medium | Creating entities the app depends on |
 | Database seeding | Fast | Good | High | Complex relational data, bulk setup |
 | Storage state | Fast | Good | Low | Reusing authenticated sessions |
-| Fixture-based setup | Fast | Perfect | Medium | Encapsulating setup + guaranteed teardown |
+| Fixture-based setup | Fast | Perfect | Medium | Encapsulating setup + automatic teardown |
 
 **Core principle**: Every test creates its own data and cleans up after itself. No test should depend on data left behind by another test or pre-existing in the environment.
 
@@ -657,7 +657,7 @@ export default defineConfig({
       name: 'authenticated-tests',
       dependencies: ['auth-setup'],
       use: {
-        storageState: '.auth/user.json',
+        storageState: 'playwright/.auth/user.json',
       },
     },
   ],
@@ -669,7 +669,7 @@ export default defineConfig({
 import { test as setup, expect } from '@playwright/test';
 import path from 'node:path';
 
-const authFile = path.join(__dirname, '..', '.auth', 'user.json');
+const authFile = path.join(__dirname, '..', 'playwright', '.auth', 'user.json');
 
 setup('authenticate as standard user', async ({ page }) => {
   await page.goto('/login');
@@ -698,7 +698,7 @@ module.exports = defineConfig({
       name: 'authenticated-tests',
       dependencies: ['auth-setup'],
       use: {
-        storageState: '.auth/user.json',
+        storageState: 'playwright/.auth/user.json',
       },
     },
   ],
@@ -710,7 +710,7 @@ module.exports = defineConfig({
 const { test: setup, expect } = require('@playwright/test');
 const path = require('node:path');
 
-const authFile = path.join(__dirname, '..', '.auth', 'user.json');
+const authFile = path.join(__dirname, '..', 'playwright', '.auth', 'user.json');
 
 setup('authenticate as standard user', async ({ page }) => {
   await page.goto('/login');
@@ -731,7 +731,7 @@ For multiple roles, create separate setup files and storage state files:
 import { test as setup } from '@playwright/test';
 import path from 'node:path';
 
-const adminAuthFile = path.join(__dirname, '..', '.auth', 'admin.json');
+const adminAuthFile = path.join(__dirname, '..', 'playwright', '.auth', 'admin.json');
 
 setup('authenticate as admin', async ({ page }) => {
   await page.goto('/login');
@@ -742,7 +742,7 @@ setup('authenticate as admin', async ({ page }) => {
 });
 ```
 
-Add `.auth/` to `.gitignore` — storage state files contain session tokens.
+Add `playwright/.auth/` to `.gitignore` — storage state files contain session tokens.
 
 ---
 
@@ -930,11 +930,11 @@ TEST_ENV=staging npx playwright test
 
 ### Fixtures for Test Data
 
-**Use when**: Test data setup and teardown should be encapsulated, reusable, and guaranteed to clean up. This is the recommended pattern for all non-trivial test data.
+**Use when**: Test data setup and teardown should be encapsulated, reusable, and cleaned up automatically. This is the recommended pattern for all non-trivial test data.
 
 **Avoid when**: The data is a simple inline value that does not require cleanup.
 
-Fixtures are the backbone of reliable test data management in Playwright. They compose, they guarantee teardown, and they make tests declarative.
+Fixtures are the backbone of reliable test data management in Playwright. They compose, they run teardown automatically, and they make tests declarative.
 
 **TypeScript**
 ```typescript

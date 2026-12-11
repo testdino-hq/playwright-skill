@@ -184,6 +184,8 @@ console.log(await request.cookies('https://example.com'));
 await request.clearCookies({ name: 'session-id' });
 ```
 
+**1.66 breaking change:** a cookie added with `url` gets the RFC 6265 default path, without the final slash: `https://example.com/api/login` now gives `/api`, not `/api/`. This applies to `browserContext.addCookies()` too. Set `path` and `domain` explicitly when the scope matters.
+
 Practical uses: assert that a login endpoint actually set the session cookie, test an expired-session path by clearing one cookie mid-test, or switch feature-flag cookies between calls without creating a new context.
 
 **Cookie matching follows RFC 6265 (1.65+).** With a URL, `request.cookies(url)` and `context.cookies(url)` no longer return a host-only cookie for a subdomain, and a `Path=/api` cookie no longer matches `/apiv2`. A `Path=/foo/` cookie does not match `/foo`. If an assertion like `expect(await request.cookies(url))` started failing after the upgrade, check the cookie's `Domain` and `Path` against the URL. The old result was the wrong one.
@@ -1604,7 +1606,7 @@ const body = await response.json(); // now you know what failed
 
 ### "401 Unauthorized" when using `request` fixture
 
-**Cause**: The built-in `request` fixture does not carry browser cookies or auth tokens automatically. It starts with a clean slate.
+**Cause**: The built-in `request` fixture has its own cookie jar. It inherits `use` options, including a configured `storageState` and `extraHTTPHeaders`, but it does not share cookies the page receives at runtime, such as those from a UI login in the same test.
 
 **Fix**:
 - Set `extraHTTPHeaders` in your config or create a custom authenticated fixture.
