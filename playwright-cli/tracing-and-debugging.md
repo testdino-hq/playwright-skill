@@ -205,7 +205,7 @@ playwright-cli console error
 
 ## Network Monitoring
 
-View the network requests made since the last navigation:
+View the network requests made since the last navigation. From 0.1.26, `requests` and `console` also include the page's service workers:
 
 ```bash
 playwright-cli requests

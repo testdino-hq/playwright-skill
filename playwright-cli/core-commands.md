@@ -311,6 +311,10 @@ playwright-cli eval "el => el.getBoundingClientRect()" e1
 # Complex evaluation
 playwright-cli eval "JSON.stringify(performance.timing)"
 playwright-cli eval "window.innerWidth + 'x' + window.innerHeight"
+
+# Strict JSON for jq (0.1.26+): the default prints JSON only for JSON-compatible values,
+# so a Date, undefined or NaN in the result is not valid JSON; --format=json always JSON.stringifies.
+playwright-cli eval "({ title: document.title, loadedAt: new Date() })" --format=json
 ```
 
 ## Example Workflows
