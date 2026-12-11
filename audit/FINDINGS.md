@@ -92,7 +92,7 @@ Columns:
   - They are **included** in any root (`playwright-skill`) install.
   - No ignore mechanism exists.
 - **Status:** **Resolved: Option A, commit `2f9348a`.** Option B was approved first, but verification showed it leaves the pre-October user group unable to update (below). The maintainer then chose Option A: restoring update compatibility for all existing users takes priority over keeping an install behaviour that was caused by a defect.
-- **Regression checks:** `tools/verify/packaging.mjs` (`npm run check:packaging` in `tools/`) runs 48 checks:
+- **Regression checks:** `tools/verify/packaging.mjs` (`npm run check:packaging` in `tools/`) runs 49 checks:
   - frontmatter validity and public names for all 8 `SKILL.md` files;
   - no skill content links to `audit/` or `tools/`; no `node_modules` committed;
   - fresh default install, explicit root install, all 7 pack installs (the subpath form) and one by-name pack install;
@@ -236,7 +236,7 @@ Columns:
   - 17 problems, all F-54 (plain-text `recipes/`, `foundations/`, `patterns/` paths); 0 dead markdown links.
   - Golden Rules: root and `core/SKILL.md` identical.
   - Regression proof: a dead link and a one-word rule edit both turn it red.
-- **`check:packaging`:** 48/48 (see F-00).
+- **`check:packaging`:** 49/49 (see F-00).
 - **Reproduction evidence** (`audit/evidence`, temporary, archived with this file): 25 claims plus 1 flaky by design (`npm run verify`); 4 negative cases plus `req-state`, including F-72.
 
 ### 3.5 Verified correct (Keep)
