@@ -266,13 +266,13 @@ test('main process handles IPC file-read request', async ({ electronApp, window 
   expect(response.timestamp).toBeGreaterThan(0);
 });
 
-test('IPC event triggers UI update', async ({ window }) => {
-  // Simulate the main process sending an event to the renderer
-  await window.evaluate(() => {
-    // Trigger a custom event that the app listens for
-    window.dispatchEvent(new CustomEvent('app:notification', {
-      detail: { message: 'Update available', version: '2.0.0' },
-    }));
+test('IPC event triggers UI update', async ({ electronApp, window }) => {
+  // Send the event from the main process; a DOM event in the renderer never reaches ipcRenderer.on()
+  await electronApp.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0].webContents.send('app:notification', {
+      message: 'Update available',
+      version: '2.0.0',
+    });
   });
 
   await expect(window.getByText('Update available')).toBeVisible();
@@ -293,11 +293,12 @@ test('renderer sends IPC message and gets response', async ({ electronApp, windo
   expect(result).toHaveProperty('arch');
 });
 
-test('IPC event triggers UI update', async ({ window }) => {
-  await window.evaluate(() => {
-    window.dispatchEvent(new CustomEvent('app:notification', {
-      detail: { message: 'Update available', version: '2.0.0' },
-    }));
+test('IPC event triggers UI update', async ({ electronApp, window }) => {
+  await electronApp.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0].webContents.send('app:notification', {
+      message: 'Update available',
+      version: '2.0.0',
+    });
   });
 
   await expect(window.getByText('Update available')).toBeVisible();
@@ -398,41 +399,34 @@ Playwright cannot directly click system tray icons. Test the tray logic by evalu
 ```typescript
 import { test, expect } from './fixtures';
 
+// require() is not defined inside electronApp.evaluate(), and Tray has no getToolTip().
+// Have the app expose what tests read, e.g. Object.assign(globalThis, { tray, trayMenu, trayToolTip }).
 test('tray icon is created on app launch', async ({ electronApp }) => {
-  const hasTray = await electronApp.evaluate(async ({ BrowserWindow }) => {
-    // Access the tray via a reference your app stores
-    const { tray } = require('./tray-manager');
-    return tray !== null && !tray.isDestroyed();
+  const hasTray = await electronApp.evaluate(() => {
+    const { tray } = globalThis as any;
+    return tray != null && !tray.isDestroyed();
   });
 
   expect(hasTray).toBe(true);
 });
 
 test('tray tooltip shows unread count', async ({ electronApp }) => {
-  const tooltip = await electronApp.evaluate(async () => {
-    const { tray } = require('./tray-manager');
-    return tray.getToolTip();
-  });
+  const tooltip = await electronApp.evaluate(() => (globalThis as any).trayToolTip);
 
   expect(tooltip).toMatch(/\d+ unread messages?/);
 });
 
 test('clicking tray "Show" menu item opens the window', async ({ electronApp }) => {
   // Simulate clicking a tray menu item by invoking its callback
-  await electronApp.evaluate(async ({ BrowserWindow }) => {
-    const { trayMenu } = require('./tray-manager');
-    // Find the "Show" menu item and invoke its click handler
-    const showItem = trayMenu.items.find((item: any) => item.label === 'Show');
-    if (showItem && showItem.click) {
-      showItem.click();
-    }
+  await electronApp.evaluate(() => {
+    const { trayMenu } = globalThis as any;
+    trayMenu.items.find((item: any) => item.label === 'Show')?.click();
   });
 
-  // The main window should now be visible
-  const window = await electronApp.firstWindow();
-  const isVisible = await window.evaluate(() => {
-    return document.visibilityState === 'visible';
-  });
+  // document.visibilityState stays 'visible' for a hidden window; ask the main process
+  const isVisible = await electronApp.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0].isVisible()
+  );
   expect(isVisible).toBe(true);
 });
 ```
@@ -442,9 +436,10 @@ test('clicking tray "Show" menu item opens the window', async ({ electronApp }) 
 const { test, expect } = require('./fixtures');
 
 test('tray icon is created on app launch', async ({ electronApp }) => {
-  const hasTray = await electronApp.evaluate(async () => {
-    const { tray } = require('./tray-manager');
-    return tray !== null && !tray.isDestroyed();
+  // The app exposes its tray on globalThis; require() is not defined inside evaluate()
+  const hasTray = await electronApp.evaluate(() => {
+    const { tray } = globalThis;
+    return tray != null && !tray.isDestroyed();
   });
 
   expect(hasTray).toBe(true);
