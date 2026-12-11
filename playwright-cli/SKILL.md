@@ -82,7 +82,7 @@ playwright-cli check <ref>                   # Check a checkbox
 playwright-cli uncheck <ref>                 # Uncheck a checkbox
 playwright-cli hover <ref>                   # Hover over element
 playwright-cli drag <src-ref> <dst-ref>      # Drag and drop
-playwright-cli upload <ref> ./file.pdf       # Upload a file
+playwright-cli upload ./file.pdf             # Upload to the open file chooser (click the input first)
 playwright-cli eval "document.title"         # Evaluate JS expression
 playwright-cli eval "el => el.textContent" <ref>  # Evaluate on element
 playwright-cli close                         # Close the browser

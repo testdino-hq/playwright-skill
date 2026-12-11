@@ -243,12 +243,14 @@ playwright-cli run-code "async page => {
 ### Upload Files
 
 ```bash
-# Simple upload via ref
+# Simple upload: click the file input to open the chooser, then upload (no ref)
 playwright-cli snapshot
-playwright-cli upload e5 ./document.pdf
+playwright-cli click e5
+playwright-cli upload ./document.pdf
 
 # Upload multiple files
-playwright-cli upload e5 ./photo1.jpg ./photo2.jpg ./photo3.jpg
+playwright-cli click e5
+playwright-cli upload ./photo1.jpg ./photo2.jpg ./photo3.jpg
 
 # Programmatic upload (for hidden file inputs)
 playwright-cli run-code "async page => {
@@ -422,8 +424,10 @@ playwright-cli click e6                     # Next
 
 # Step 3: Upload Documents
 playwright-cli snapshot
-playwright-cli upload e1 ./resume.pdf
-playwright-cli upload e2 ./cover-letter.pdf
+playwright-cli click e1                     # Resume file input
+playwright-cli upload ./resume.pdf
+playwright-cli click e2                     # Cover letter file input
+playwright-cli upload ./cover-letter.pdf
 playwright-cli click e3                     # Next
 
 # Step 4: Review and Submit

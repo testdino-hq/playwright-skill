@@ -6,9 +6,10 @@
 ## Quick Reference
 
 ```bash
-# Trace a session
+# Trace a session (tracing-start needs an open browser)
+playwright-cli open
 playwright-cli tracing-start
-playwright-cli open https://example.com
+playwright-cli goto https://example.com
 playwright-cli click e4
 playwright-cli fill e7 "test"
 playwright-cli tracing-stop
@@ -41,11 +42,12 @@ Traces capture **everything** — DOM snapshots, screenshots, network activity, 
 ### Basic Usage
 
 ```bash
-# Start recording before the flow you want to debug
+# Open the browser, then start recording before the flow you want to debug
+playwright-cli open
 playwright-cli tracing-start
 
 # Perform actions
-playwright-cli open https://example.com
+playwright-cli goto https://example.com
 playwright-cli snapshot
 playwright-cli click e4
 playwright-cli fill e7 "test data"
@@ -465,9 +467,10 @@ Choose the right capture method:
 Trace the entire flow leading up to the failure, not just the failing step:
 
 ```bash
+playwright-cli open
 playwright-cli tracing-start
 # Reproduce the full flow from the beginning
-playwright-cli open https://app.example.com
+playwright-cli goto https://app.example.com
 playwright-cli fill e1 "user@example.com"
 playwright-cli click e3
 # ... all steps leading to the failure ...
