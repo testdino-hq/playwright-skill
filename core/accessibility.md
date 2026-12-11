@@ -53,12 +53,12 @@ test('checkout dialog exposes the expected accessibility structure', async ({ pa
   await page.goto('/checkout');
   await page.getByRole('button', { name: 'Open checkout' }).click();
 
-  const dialogTree = await page
-    .getByRole('dialog', { name: 'Checkout' })
-    .ariaSnapshot();
-
-  expect(dialogTree).toContain('heading "Checkout"');
-  expect(dialogTree).toContain('button "Apply coupon"');
+  // Retries until the tree matches; a one-shot ariaSnapshot() read can miss content that renders late.
+  // Nesting must match the real tree: a button inside a named form or group goes under that node.
+  await expect(page.getByRole('dialog', { name: 'Checkout' })).toMatchAriaSnapshot(`
+    - heading "Checkout"
+    - button "Apply coupon"
+  `);
 });
 ```
 
@@ -70,11 +70,9 @@ When the full accessibility tree is too noisy, use the newer options to limit th
 const menuTree = await page.getByRole('menu', { name: 'Account' }).ariaSnapshot({
   depth: 2,
 });
-
-const summaryTree = await page.getByRole('dialog', { name: 'Checkout' }).ariaSnapshot({
-  mode: 'summary',
-});
 ```
+
+The other option, `mode: 'ai'`, adds element refs and iframe contents for agents; it does not reduce detail.
 
 Use smaller snapshots for stable assertions. Deep full-tree snapshots are powerful, but they can become brittle if the component structure changes often.
 
@@ -96,12 +94,12 @@ test('checkout dialog exposes the expected accessibility structure', async ({ pa
   await page.goto('/checkout');
   await page.getByRole('button', { name: 'Open checkout' }).click();
 
-  const dialogTree = await page
-    .getByRole('dialog', { name: 'Checkout' })
-    .ariaSnapshot();
-
-  expect(dialogTree).toContain('heading "Checkout"');
-  expect(dialogTree).toContain('button "Apply coupon"');
+  // Retries until the tree matches; a one-shot ariaSnapshot() read can miss content that renders late.
+  // Nesting must match the real tree: a button inside a named form or group goes under that node.
+  await expect(page.getByRole('dialog', { name: 'Checkout' })).toMatchAriaSnapshot(`
+    - heading "Checkout"
+    - button "Apply coupon"
+  `);
 });
 ```
 
@@ -111,6 +109,8 @@ test('checkout dialog exposes the expected accessibility structure', async ({ pa
 **Avoid when**: A scoped locator assertion is enough — whole-page snapshots are broad and change often. Prefer asserting a stable region.
 
 Playwright 1.60 lets `expect(page).toMatchAriaSnapshot()` run at the **page level** (equivalent to asserting against `page.locator('body')`), and adds a `boxes` option to `ariaSnapshot()` that appends each element's bounding box.
+
+**1.66 breaking change:** snapshots mark required controls (native `required` or `aria-required="true"`) with `[required]`, for example `- textbox "Email" [required]`, and `<option>`/`<optgroup>` names use their `label` attribute when present. Templates written on earlier versions can fail on these lines after upgrading.
 
 **TypeScript**
 ```typescript
@@ -127,6 +127,7 @@ test('home page matches its aria snapshot', async ({ page }) => {
 test('capture aria tree with bounding boxes', async ({ page }) => {
   await page.goto('/dashboard');
 
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   // `boxes: true` appends each node's bounding box as [box=x,y,width,height]
   const treeWithBoxes = await page.ariaSnapshot({ boxes: true });
   expect(treeWithBoxes).toContain('heading "Dashboard"');
@@ -869,10 +870,10 @@ test.describe('color contrast', () => {
     await page.goto('/settings/display');
     await page.getByRole('checkbox', { name: 'High contrast' }).check();
 
-    // AAA requires 7:1 for normal text, 4.5:1 for large text
+    // AAA requires 7:1 for normal text, 4.5:1 for large text.
+    // 'color-contrast' is the AA rule; the AAA check is 'color-contrast-enhanced'.
     const results = await new AxeBuilder({ page })
-      .withTags(['wcag2aaa'])
-      .withRules(['color-contrast'])
+      .withRules(['color-contrast-enhanced'])
       .analyze();
 
     expect(results.violations).toEqual([]);

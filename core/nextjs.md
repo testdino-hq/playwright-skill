@@ -12,8 +12,8 @@ npm init playwright@latest
 # Run with Next.js dev server managed by Playwright
 npx playwright test
 
-# Run against a production build (recommended for CI)
-npx playwright test --project=chromium
+# Run against a production build (recommended for CI): the webServer config below builds when CI is set
+CI=1 npx playwright test
 
 # Debug a single test with headed browser
 npx playwright test tests/home.spec.ts --headed --debug
@@ -166,8 +166,9 @@ test.describe('App Router pages', () => {
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   });
 
-  test('loading state shows while data streams in', async ({ page }) => {
-    // Slow down the API to expose the loading state
+  test('loading state shows while client-side data loads', async ({ page }) => {
+    // page.route() only sees requests the browser makes. This works when a Client Component
+    // fetches /api/dashboard/stats; Server Component fetches during streaming run on the server.
     await page.route('**/api/dashboard/stats', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await route.continue();
@@ -175,7 +176,7 @@ test.describe('App Router pages', () => {
 
     await page.goto('/dashboard');
 
-    // Verify the loading skeleton appears during streaming
+    // Verify the loading skeleton appears while the request is held
     await expect(page.getByRole('progressbar')).toBeVisible();
 
     // Then verify the real content replaces it
@@ -221,7 +222,8 @@ test.describe('App Router pages', () => {
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   });
 
-  test('loading state shows while data streams in', async ({ page }) => {
+  test('loading state shows while client-side data loads', async ({ page }) => {
+    // page.route() only reaches browser requests, not Server Component fetches
     await page.route('**/api/dashboard/stats', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await route.continue();
@@ -254,6 +256,8 @@ test.describe('App Router pages', () => {
   });
 });
 ```
+
+**Loading states from server streaming.** `page.route()` can't delay a fetch that runs on the server, so it can't hold a Suspense boundary open. With Cache Components enabled, Next.js provides the experimental `instant()` helper in `@next/playwright`: inside its callback, dynamic server content stays paused, so you can assert the loading UI, then assert the finished page after it returns. In `next dev`, registering any `page.route()` also disables the browser HTTP cache, which makes Next.js bypass its server caches and skip instant-navigation validation for those requests. See the Next.js Playwright testing guide before relying on either.
 
 ### Testing Pages Router (getServerSideProps / getStaticProps)
 
@@ -350,7 +354,8 @@ test.describe('dynamic routes', () => {
   test('non-existent slug shows 404 page', async ({ page }) => {
     const response = await page.goto('/blog/this-post-does-not-exist');
 
-    // Next.js returns 404 for pages that call notFound() or return { notFound: true }
+    // notFound() sets 404 only before streaming starts; once a loading.js or <Suspense>
+    // fallback has been sent, the status is already 200 and only the page shows the 404
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
   });
@@ -392,6 +397,7 @@ test.describe('dynamic routes', () => {
   test('non-existent slug shows 404 page', async ({ page }) => {
     const response = await page.goto('/blog/this-post-does-not-exist');
 
+    // 404 only if notFound() runs before streaming starts; otherwise the status is 200
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
   });
@@ -666,8 +672,12 @@ test.describe('hydration', () => {
     });
 
     await page.goto('/');
-    // Wait for hydration to complete -- interactive elements become clickable
-    await page.getByRole('button', { name: 'Get started' }).click();
+    // click() doesn't wait for hydration: a server-rendered button is clickable before React
+    // attaches its handler. Retry until a client-only handler responds, then read the console.
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Increment' }).click();
+      await expect(page.getByTestId('counter-value')).not.toHaveText('0', { timeout: 1000 });
+    }).toPass();
 
     // Filter for hydration-specific errors
     const hydrationErrors = consoleErrors.filter(
@@ -683,13 +693,15 @@ test.describe('hydration', () => {
   test('interactive elements work after hydration', async ({ page }) => {
     await page.goto('/');
 
-    // This button relies on a client component event handler
-    // If hydration fails, the click will do nothing
+    // This button relies on a client component event handler. A click before hydration is
+    // lost, so retry it; if hydration never happens, toPass times out and the test fails.
     const counter = page.getByTestId('counter-value');
     await expect(counter).toHaveText('0');
 
-    await page.getByRole('button', { name: 'Increment' }).click();
-    await expect(counter).toHaveText('1');
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Increment' }).click();
+      await expect(counter).not.toHaveText('0', { timeout: 1000 });
+    }).toPass();
   });
 
   test('date/time renders without hydration mismatch', async ({ page }) => {
@@ -720,7 +732,10 @@ test.describe('hydration', () => {
     });
 
     await page.goto('/');
-    await page.getByRole('button', { name: 'Get started' }).click();
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Increment' }).click();
+      await expect(page.getByTestId('counter-value')).not.toHaveText('0', { timeout: 1000 });
+    }).toPass();
 
     const hydrationErrors = consoleErrors.filter(
       (e) =>
@@ -738,8 +753,10 @@ test.describe('hydration', () => {
     const counter = page.getByTestId('counter-value');
     await expect(counter).toHaveText('0');
 
-    await page.getByRole('button', { name: 'Increment' }).click();
-    await expect(counter).toHaveText('1');
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Increment' }).click();
+      await expect(counter).not.toHaveText('0', { timeout: 1000 });
+    }).toPass();
   });
 
   test('date/time renders without hydration mismatch', async ({ page }) => {
@@ -996,7 +1013,7 @@ webServer: [
 |---|---|---|
 | `await page.waitForTimeout(3000)` after navigation | Next.js client-side transitions are fast; arbitrary waits are wasteful and fragile | `await page.waitForURL('/expected-path')` or `await expect(locator).toBeVisible()` |
 | Test `getServerSideProps` by importing and calling it directly | It depends on `context` (req/res) that Playwright cannot provide; it is a unit test concern | Navigate to the page and verify the rendered output |
-| Mock your own API routes with `page.route()` | You are testing a fiction; your API handler may have bugs the mock hides | Let the real API route handle requests; mock only external services |
+| Mock your own API routes with `page.route()` in core-flow tests | You are testing a fiction; your API handler may have bugs the mock hides | Let the real API route handle core flows; mock it only to force error, empty or slow states |
 | Use `page.goto('http://localhost:3000/path')` with full URL | Breaks when port or host changes; ignores `baseURL` | Use `page.goto('/path')` and configure `baseURL` in config |
 | Run `npm run build && npm run start` locally for every test run | Extremely slow feedback loop during development | Use `npm run dev` locally with `reuseExistingServer: true`; reserve production builds for CI |
 | Test `next/image` by checking exact URL paths | `next/image` rewrites image URLs through `/_next/image`; paths change between dev and prod | Assert on `alt` text, visibility, `naturalWidth > 0`, and `srcset` existence |
@@ -1009,7 +1026,7 @@ webServer: [
 - [core/configuration.md](configuration.md) -- base Playwright configuration patterns including `webServer`
 - [core/authentication.md](authentication.md) -- authentication setup projects and `storageState` reuse
 - [core/api-testing.md](api-testing.md) -- testing API routes directly with `request` context
-- [core/network-mocking.md](network-mocking.md) -- mocking external APIs that Next.js API routes call
+- [core/network-mocking.md](network-mocking.md) -- mocking requests the browser makes (not calls your API routes make on the server)
 - [core/when-to-mock.md](when-to-mock.md) -- when to mock vs hit real services
 - [core/react.md](react.md) -- React-specific patterns that apply to Next.js client components
 - [ci/ci-github-actions.md](../ci/ci-github-actions.md) -- CI setup with `npm run build` caching for Next.js

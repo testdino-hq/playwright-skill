@@ -345,11 +345,15 @@ test('capture console output', async ({ page }) => {
   await page.getByRole('button', { name: 'Load data' }).click();
   await expect(page.getByRole('table')).toBeVisible();
 
-  // Print collected logs on failure for debugging context
+  // Only reached when the steps above pass; the fixture below keeps messages for every test
   console.log('Browser console output:', consoleLogs);
 });
+```
 
-// Reusable fixture for console logging across all tests
+A reusable fixture for console logging across all tests, in its own file:
+
+```typescript
+// fixtures.ts
 import { test as base } from '@playwright/test';
 
 type ConsoleFixtures = {
@@ -386,8 +390,10 @@ test('capture console output', async ({ page }) => {
 
   console.log('Browser console output:', consoleLogs);
 });
+```
 
-// Reusable fixture for console logging
+```javascript
+// fixtures.js: reusable fixture for console logging
 const { test: base } = require('@playwright/test');
 
 const test = base.extend({
@@ -729,7 +735,7 @@ await expect(page.getByText('Success')).toBeVisible(); // Auto-retries for up to
 If the default timeout is insufficient, investigate *why* the operation is slow, then either:
 - Fix the application performance
 - Increase the specific assertion timeout: `await expect(locator).toBeVisible({ timeout: 15000 })`
-- Wait for a prerequisite: `await page.waitForResponse('**/api/submit')`
+- Wait for a prerequisite: create `page.waitForResponse('**/api/submit')` before the action that sends it, then await it
 
 ### Commenting out tests to isolate a failure
 

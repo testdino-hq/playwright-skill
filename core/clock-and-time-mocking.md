@@ -6,28 +6,36 @@
 ## Quick Reference
 
 ```typescript
-// Freeze time at a specific moment
+// Only need a fixed date? Date.now() returns it; timers keep running. No install() needed.
+await page.clock.setFixedTime(new Date('2025-12-31T23:59:59Z'));
+```
+
+```typescript
+// Full control: install before goto. Time keeps flowing from the given moment.
 await page.clock.install({ time: new Date('2025-03-15T10:00:00Z') });
 await page.goto('/dashboard');
 
-// Advance time by 5 minutes
+// Stop time; no timers fire until you advance it
+await page.clock.pauseAt(new Date('2025-03-15T10:05:00Z'));
+
+// Tick 5 minutes, firing every timer as it comes due
+await page.clock.runFor('05:00');
+
+// Jump 5 minutes; each due timer fires at most once
 await page.clock.fastForward('05:00');
 
-// Set time to a specific point (jumps, does not tick through)
-await page.clock.setFixedTime(new Date('2025-12-31T23:59:59Z'));
-
-// Let time resume ticking from current mocked point
+// Let time flow again after a pause
 await page.clock.resume();
 ```
 
-**Key concept**: `page.clock.install()` replaces `Date`, `setTimeout`, `setInterval`, and `requestAnimationFrame` in the page. Call it before `page.goto()` so the page loads with mocked time from the start.
+**Key concept**: `page.clock.install()` replaces `Date`, `setTimeout`, `setInterval`, and `requestAnimationFrame` in the page. Call it before `page.goto()` and before any other clock method. It doesn't stop time: time keeps flowing until you call `pauseAt()`.
 
 ## Patterns
 
-### Frozen Time with `install()` and `setFixedTime()`
+### Fixed Time with `setFixedTime()`
 
-**Use when**: Your test needs time to stand still at a specific moment -- verifying what the UI shows at a particular date/time.
-**Avoid when**: The feature under test depends on timers ticking (use `fastForward` instead).
+**Use when**: Your test needs `Date` to return a specific moment -- verifying what the UI shows at a particular date/time.
+**Avoid when**: The feature under test depends on timers: they keep running at real speed (use `install()` with `fastForward()` or `runFor()` instead).
 
 **TypeScript**
 ```typescript
@@ -51,7 +59,7 @@ test('dashboard shows correct greeting based on time of day', async ({ page }) =
 });
 
 test('subscription shows correct expiration status', async ({ page }) => {
-  // Freeze time to a date when subscription is active
+  // Start on a date when the subscription is active
   await page.clock.install({ time: new Date('2025-06-01T12:00:00Z') });
   await page.goto('/account');
 
@@ -98,7 +106,7 @@ test('subscription shows correct expiration status', async ({ page }) => {
 
 ### Fast-Forwarding Time with `fastForward()`
 
-**Use when**: Testing timers, countdowns, debounced actions, or any feature that reacts to elapsed time. `fastForward` fires all pending timers up to the specified duration.
+**Use when**: Testing timers, countdowns, debounced actions, or any feature that reacts to elapsed time. `fastForward` jumps ahead and fires each due timer at most once, so a `setInterval` callback runs once, not once per interval. That works when the UI computes from `Date.now()`; when every tick matters, use `runFor()` (next pattern).
 **Avoid when**: You just need to check a static time-dependent display -- use `setFixedTime` instead.
 
 **TypeScript**
@@ -178,21 +186,64 @@ test('auto-save triggers after inactivity', async ({ page }) => {
 });
 ```
 
+### Ticking Through Time with `pauseAt()` and `runFor()`
+
+**Use when**: The UI changes on every timer tick (a stopwatch, a counter, a polling badge) and you need each tick to fire.
+**Avoid when**: Only the end state matters and the UI computes it from `Date.now()` -- `fastForward()` is enough.
+
+**TypeScript**
+```typescript
+import { test, expect } from '@playwright/test';
+
+test('stopwatch counts every second', async ({ page }) => {
+  await page.clock.install({ time: new Date('2025-03-15T09:59:00Z') });
+  await page.goto('/stopwatch');
+  await page.getByRole('button', { name: 'Start' }).click();
+
+  // Stop time: no timers fire until you advance it
+  await page.clock.pauseAt(new Date('2025-03-15T10:00:00Z'));
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(page.getByTestId('elapsed')).toHaveText('0');
+
+  // runFor fires the 1-second interval 5 times; fastForward(5000) would fire it once
+  await page.clock.runFor(5000);
+  await expect(page.getByTestId('elapsed')).toHaveText('5');
+});
+```
+
+**JavaScript**
+```javascript
+const { test, expect } = require('@playwright/test');
+
+test('stopwatch counts every second', async ({ page }) => {
+  await page.clock.install({ time: new Date('2025-03-15T09:59:00Z') });
+  await page.goto('/stopwatch');
+  await page.getByRole('button', { name: 'Start' }).click();
+
+  await page.clock.pauseAt(new Date('2025-03-15T10:00:00Z'));
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(page.getByTestId('elapsed')).toHaveText('0');
+
+  await page.clock.runFor(5000);
+  await expect(page.getByTestId('elapsed')).toHaveText('5');
+});
+```
+
 ### Resuming Time with `resume()`
 
-**Use when**: You need to start with a mocked time, then let time flow normally for interaction-dependent behavior.
-**Avoid when**: The entire test should use mocked time.
+**Use when**: You paused time with `pauseAt()` and want it to flow normally again. Without a pause you don't need it: time already flows after `install()`.
+**Avoid when**: The entire test should use controlled time.
 
 **TypeScript**
 ```typescript
 import { test, expect } from '@playwright/test';
 
 test('notification appears in real-time after scheduled trigger', async ({ page }) => {
-  // Start at a known time
-  await page.clock.install({ time: new Date('2025-03-15T09:59:55Z') });
+  await page.clock.install({ time: new Date('2025-03-15T09:59:00Z') });
   await page.goto('/dashboard');
 
-  // Notification is scheduled for 10:00:00 — advance to 5 seconds before
+  // Notification is scheduled for 10:00:00 — hold time 5 seconds before it
+  await page.clock.pauseAt(new Date('2025-03-15T09:59:55Z'));
   await expect(page.getByTestId('notification-bell')).not.toHaveAttribute('data-count');
 
   // Let real time tick from this point
@@ -210,9 +261,11 @@ test('notification appears in real-time after scheduled trigger', async ({ page 
 const { test, expect } = require('@playwright/test');
 
 test('notification appears after scheduled trigger', async ({ page }) => {
-  await page.clock.install({ time: new Date('2025-03-15T09:59:55Z') });
+  await page.clock.install({ time: new Date('2025-03-15T09:59:00Z') });
   await page.goto('/dashboard');
 
+  await page.clock.pauseAt(new Date('2025-03-15T09:59:55Z'));
+  await expect(page.getByTestId('notification-bell')).not.toHaveAttribute('data-count');
   await page.clock.resume();
 
   await expect(page.getByTestId('notification-bell')).toHaveAttribute('data-count', '1', {
@@ -383,10 +436,10 @@ test('business hours banner shows open/closed status', async ({ browser }) => {
 
 | Scenario | API | Why |
 |---|---|---|
-| Check UI at a specific date/time | `clock.install()` + `clock.setFixedTime()` | Time is frozen; no timer ticking |
-| Test countdown or timer behavior | `clock.install()` + `clock.fastForward()` | Fires timers as time advances without real waiting |
-| Test after a long idle period | `clock.install()` + `clock.fastForward('30:00')` | Simulates 30 minutes without waiting 30 minutes |
-| Start mocked, then tick normally | `clock.install()` + `clock.resume()` | Useful when you need real `requestAnimationFrame` after setup |
+| Check UI at a specific date/time | `clock.setFixedTime()` (no `install()` needed) | `Date` returns the fixed time; timers keep running |
+| Test countdown or timer behavior | `clock.install()` + `clock.pauseAt()` + `clock.runFor()` | Fires every timer as time advances, without real waiting |
+| Test after a long idle period | `clock.install()` + `clock.fastForward('30:00')` | Jumps 30 minutes; each due timer fires once |
+| Hold time, then let it flow again | `clock.pauseAt()` + `clock.resume()` | After `install()` time already flows; `resume()` only undoes a pause |
 | Different timezone display | `browser.newContext({ timezoneId })` | Affects `Date` timezone rendering |
 | Timezone + mocked time | `newContext({ timezoneId })` + `clock.install()` | Both timezone and absolute time are controlled |
 | Test date picker defaults | `clock.install()` with target date | Calendar opens to the mocked "today" |
@@ -399,23 +452,21 @@ test('business hours banner shows open/closed status', async ({ browser }) => {
 | Calling `clock.install()` after `page.goto()` | Page already loaded with real `Date`; timers already fired | Call `clock.install()` BEFORE `page.goto()` |
 | Using `page.waitForTimeout(30000)` to test a 30-second timer | Wastes 30 real seconds per test run | `page.clock.fastForward('00:30')` completes instantly |
 | Testing time without mocking the clock | Results depend on when the test runs (morning vs evening, Monday vs Sunday) | Always mock time for time-dependent assertions |
-| Using `setFixedTime` when you need timers to fire | `setFixedTime` freezes time; `setInterval`/`setTimeout` will not trigger | Use `fastForward` to advance time and fire pending timers |
+| Using `setFixedTime` to make a timer fire sooner | `setFixedTime` only fixes `Date`; timers keep their real-time delays | `install()`, then `fastForward()` or `runFor()` |
 | Mocking only `Date.now()` via `page.evaluate` | Does not affect `setTimeout`, `setInterval`, or `requestAnimationFrame` | Use `page.clock.install()` which mocks all time APIs |
 | Forgetting timezone when testing dates | Test passes locally but fails in CI (different timezone) | Always set `timezoneId` in context or use UTC dates |
 | Advancing time in very small increments | Slow test; many unnecessary timer firings | Advance to the exact time of interest in one call |
-| Not calling `resume()` before real-time-dependent assertions | Mocked timers will not fire naturally; assertions time out | Call `clock.resume()` when you need real time to flow |
+| Expecting `fastForward` to fire an interval once per elapsed period | It jumps and fires each due timer at most once | Use `runFor()` when every tick matters |
 
 ## Troubleshooting
 
 | Symptom | Likely Cause | Fix |
 |---|---|---|
 | `clock.install()` has no effect | Called after `page.goto()`; page already has real `Date` | Move `clock.install()` before navigation |
-| Timer callbacks never fire | Time is frozen with `setFixedTime`; timers need advancing | Use `fastForward()` to advance past the timer delay |
+| Timer callbacks never fire | Time is paused with `pauseAt()` | Advance it with `runFor()` or `fastForward()`, or call `resume()` |
 | `fastForward` does not trigger timer | Timer was registered with a delay longer than the fast-forward amount | Fast-forward by at least the timer's delay |
 | Date is correct but timezone display is wrong | `clock.install` sets time in UTC; `timezoneId` not set on context | Create context with `{ timezoneId: 'Your/Timezone' }` |
-| Animations break with mocked clock | `requestAnimationFrame` is mocked and does not fire naturally | Call `clock.resume()` before animation-dependent assertions |
 | Test passes locally but fails in CI | Local timezone differs from CI timezone | Always set `timezoneId` explicitly in the context |
-| `setFixedTime` throws "clock not installed" | `install()` was not called first | Call `page.clock.install()` before any other clock methods |
 | Page makes fetch requests with wrong timestamps | Server sees mocked `Date.now()` in request payloads | This is expected; mock server responses if needed |
 
 ## Related

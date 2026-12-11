@@ -94,15 +94,15 @@ test('user can log in', async ({ page }) => {
 
 ## Locator Strategies in Generated Code
 
-The generated code uses Playwright's recommended locator hierarchy:
+The generator prefers unique locators in this order (from its scoring in Playwright 1.65 and 1.66), which is not the same as the order to write by hand (see the core locators guide):
 
 | Priority | Locator Type | Example | When used |
 |----------|-------------|---------|-----------|
-| 1 | Role-based | `getByRole('button', { name: 'Submit' })` | Elements with ARIA roles |
-| 2 | Label-based | `getByLabel('Email')` | Form inputs with labels |
+| 1 | Test ID | `getByTestId('submit-btn')` | Elements with `data-testid` |
+| 2 | Role-based | `getByRole('button', { name: 'Submit' })` | Elements with ARIA roles |
 | 3 | Placeholder | `getByPlaceholder('Search...')` | Inputs with placeholder text |
-| 4 | Text-based | `getByText('Welcome back')` | Static text content |
-| 5 | Test ID | `getByTestId('submit-btn')` | Elements with `data-testid` |
+| 4 | Label-based | `getByLabel('Email')` | Form inputs with labels |
+| 5 | Text-based | `getByText('Welcome back')` | Static text content |
 
 These locators are **resilient to markup changes** — they mirror how users perceive the page rather than relying on CSS selectors or XPath.
 

@@ -49,7 +49,7 @@ Cypress is limited to a single browser tab and a single browser. Playwright can 
 
 ### 5. Custom commands vs fixtures
 
-Cypress extends via `Cypress.Commands.add()` -- a global mutable registry. Playwright uses `test.extend()` fixtures with dependency injection, guaranteed teardown, and type safety. Fixtures are dramatically more powerful.
+Cypress extends via `Cypress.Commands.add()` -- a global mutable registry. Playwright uses `test.extend()` fixtures with dependency injection, automatic teardown, and type safety. Fixtures are dramatically more powerful.
 
 ## Command Mapping Table
 
@@ -75,7 +75,7 @@ Cypress extends via `Cypress.Commands.add()` -- a global mutable registry. Playw
 | `cy.get('sel').should('have.class', 'active')` | `await expect(locator).toContainClass('active')` | Matches one class among many; `toHaveClass()` matches the full class list |
 | `cy.get('sel').should('be.disabled')` | `await expect(locator).toBeDisabled()` | |
 | `cy.get('sel').should('not.exist')` | `await expect(locator).toBeHidden()` | Or `.toHaveCount(0)` for truly absent elements |
-| `cy.intercept('GET', '/api/**', { body })` | `await page.route('/api/**', route => route.fulfill({ json: body }))` | Set up _before_ the action that triggers the request |
+| `cy.intercept('GET', '/api/**', { body })` | `await page.route('/api/**', route => route.request().method() === 'GET' ? route.fulfill({ json: body }) : route.fallback())` | `page.route` matches every method, so check it. Set up _before_ the action that triggers the request |
 | `cy.intercept('POST', '/api/save').as('save')` | `const resp = page.waitForResponse('**/api/save')` | Start _before_ the action, `await` after |
 | `cy.wait('@save')` | `await resp` | Returns `Response` object with `.json()`, `.status()` |
 | `cy.fixture('users.json')` | Fixtures via `test.extend()` or direct `import`/`require` | See Example 5 below |
@@ -361,24 +361,28 @@ test.describe('Product List', () => {
   });
 
   test('submits a new product', async ({ page }) => {
-    // Set up route mock AND capture the request
-    let requestBody: unknown;
-    await page.route('**/api/products', (route) => {
-      requestBody = route.request().postDataJSON();
-      return route.fulfill({
-        status: 201,
-        contentType: 'application/json',
-        body: JSON.stringify({ id: 3, name: 'Doohickey', price: 14.99 }),
-      });
-    });
+    // cy.intercept('POST', ...) matches POST only; page.route matches every method
+    await page.route('**/api/products', (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({
+            status: 201,
+            contentType: 'application/json',
+            body: JSON.stringify({ id: 3, name: 'Doohickey', price: 14.99 }),
+          })
+        : route.fallback()
+    );
 
     await page.goto('/products/new');
     await page.getByLabel('Product name').fill('Doohickey');
     await page.getByLabel('Price').fill('14.99');
+    // Start waiting before the click: the request may not have been sent when click() resolves
+    const requestPromise = page.waitForRequest(
+      (req) => req.url().endsWith('/api/products') && req.method() === 'POST'
+    );
     await page.getByRole('button', { name: 'Create product' }).click();
 
-    // Assert on the captured request body
-    expect(requestBody).toEqual({ name: 'Doohickey', price: 14.99 });
+    const request = await requestPromise;
+    expect(request.postDataJSON()).toEqual({ name: 'Doohickey', price: 14.99 });
   });
 });
 ```
@@ -421,27 +425,31 @@ test.describe('Product List', () => {
   });
 
   test('submits a new product', async ({ page }) => {
-    let requestBody;
-    await page.route('**/api/products', (route) => {
-      requestBody = route.request().postDataJSON();
-      return route.fulfill({
-        status: 201,
-        contentType: 'application/json',
-        body: JSON.stringify({ id: 3, name: 'Doohickey', price: 14.99 }),
-      });
-    });
+    await page.route('**/api/products', (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({
+            status: 201,
+            contentType: 'application/json',
+            body: JSON.stringify({ id: 3, name: 'Doohickey', price: 14.99 }),
+          })
+        : route.fallback()
+    );
 
     await page.goto('/products/new');
     await page.getByLabel('Product name').fill('Doohickey');
     await page.getByLabel('Price').fill('14.99');
+    const requestPromise = page.waitForRequest(
+      (req) => req.url().endsWith('/api/products') && req.method() === 'POST'
+    );
     await page.getByRole('button', { name: 'Create product' }).click();
 
-    expect(requestBody).toEqual({ name: 'Doohickey', price: 14.99 });
+    const request = await requestPromise;
+    expect(request.postDataJSON()).toEqual({ name: 'Doohickey', price: 14.99 });
   });
 });
 ```
 
-**Key changes**: `cy.intercept()` becomes `page.route()`. Set up routes _before_ the action that triggers the request. No `cy.wait('@alias')` needed -- Playwright auto-waits for the UI to update. To assert on request bodies, capture them in the route handler. For waiting on a specific response, use `page.waitForResponse()`.
+**Key changes**: `cy.intercept()` becomes `page.route()`. Set up routes _before_ the action that triggers the request. No `cy.wait('@alias')` needed -- Playwright auto-waits for the UI to update. `page.route()` matches every HTTP method, so check `route.request().method()` and call `route.fallback()` for the rest. To assert on a request body, start `page.waitForRequest()` before the action and read `postDataJSON()` from the request it returns; a variable set in the route handler can still be empty when `click()` resolves. For waiting on a specific response, use `page.waitForResponse()`.
 
 ---
 
@@ -479,7 +487,7 @@ describe('Dashboard', () => {
 import { test as setup, expect } from '@playwright/test';
 import path from 'path';
 
-const authFile = path.join(__dirname, '../.auth/user.json');
+const authFile = path.join(__dirname, '../playwright/.auth/user.json');
 
 setup('authenticate', async ({ page }) => {
   await page.goto('/login');
@@ -507,7 +515,7 @@ export default defineConfig({
       name: 'chromium',
       dependencies: ['setup'],
       use: {
-        storageState: '.auth/user.json',
+        storageState: 'playwright/.auth/user.json',
       },
     },
   ],
@@ -532,7 +540,7 @@ test.describe('Dashboard', () => {
 const { test: setup, expect } = require('@playwright/test');
 const path = require('path');
 
-const authFile = path.join(__dirname, '../.auth/user.json');
+const authFile = path.join(__dirname, '../playwright/.auth/user.json');
 
 setup('authenticate', async ({ page }) => {
   await page.goto('/login');
@@ -556,7 +564,7 @@ module.exports = defineConfig({
       name: 'chromium',
       dependencies: ['setup'],
       use: {
-        storageState: '.auth/user.json',
+        storageState: 'playwright/.auth/user.json',
       },
     },
   ],
@@ -835,7 +843,7 @@ Convert `cy.session()` or login-in-`beforeEach` patterns to Playwright's `storag
 
 1. Create an `auth.setup.ts` file (see Example 4 above).
 2. Add a `setup` project to `playwright.config.ts`.
-3. Add `.auth/` to `.gitignore`.
+3. Add `playwright/.auth/` to `.gitignore`.
 4. Remove all login code from individual test files.
 
 ### Step 5: Migrate tests file by file
@@ -856,7 +864,8 @@ For each intercepted route:
 
 1. Move `page.route()` calls _before_ the action that triggers the request (Playwright routes must be set up in advance).
 2. Replace `cy.wait('@alias')` with either `page.waitForResponse()` (when you need the response) or just let auto-waiting assertions handle it (when you only care about UI updates).
-3. For request body assertions, capture the body inside the `page.route()` handler.
+3. For request body assertions, start `page.waitForRequest()` before the action and assert on the request it returns.
+4. Where the Cypress intercept named a method, check `route.request().method()` in the handler and `route.fallback()` for other methods.
 
 ### Step 7: Convert Cypress plugins to Node.js code
 
@@ -949,14 +958,13 @@ await page.getByLabel('Search').pressSequentially('play', { delay: 100 });
 
 ### 4. Auto-scroll behavior
 
-Cypress auto-scrolls to bring elements into view before _any_ interaction. Playwright auto-scrolls into view only when performing _actions_ (click, fill, check). Assertions like `toBeVisible()` do **not** scroll -- they check if the element is visible in its current position.
+Cypress auto-scrolls to bring elements into view before _any_ interaction. Playwright auto-scrolls only when performing _actions_ (click, fill, check). Assertions don't need to: `toBeVisible()` passes for an element far below the fold, because "visible" means it has a non-empty box and isn't hidden, not that it is on screen. Don't add a scroll before it.
 
-If you need to scroll before asserting visibility:
+To assert that an element is actually in the viewport, use `toBeInViewport()`:
 
 ```typescript
-// Scroll into view first, then assert
-await page.getByText('Footer content').scrollIntoViewIfNeeded();
-await expect(page.getByText('Footer content')).toBeVisible();
+await expect(page.getByText('Footer content')).toBeVisible();        // passes without scrolling
+await expect(page.getByText('Footer content')).not.toBeInViewport(); // still below the fold
 ```
 
 ### 5. No implicit cy.wrap() equivalent
@@ -1093,8 +1101,8 @@ Test collaboration features with multiple independent browser contexts:
 
 ```typescript
 test('two users can collaborate', async ({ browser }) => {
-  const aliceContext = await browser.newContext({ storageState: 'auth/alice.json' });
-  const bobContext = await browser.newContext({ storageState: 'auth/bob.json' });
+  const aliceContext = await browser.newContext({ storageState: 'playwright/.auth/alice.json' });
+  const bobContext = await browser.newContext({ storageState: 'playwright/.auth/bob.json' });
   const alicePage = await aliceContext.newPage();
   const bobPage = await bobContext.newPage();
 

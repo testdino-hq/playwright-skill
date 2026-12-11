@@ -599,6 +599,8 @@ await locator.waitForFunction((element) => element.innerText === 'Ready');
 
 The predicate receives the resolved element and re-runs until it returns truthy. This closes a real gap: `expect.poll()` polls a value you compute, and web-first assertions cover the built-in matchers, but neither reads arbitrary DOM state on a specific element without a round trip through `evaluate()`.
 
+**1.66 breaking change:** an async predicate is now awaited. A promise that resolves to `false` keeps waiting, and a rejected promise fails the call. Before 1.66 the returned promise itself counted as truthy, so an async predicate succeeded immediately.
+
 **Prefer a web-first assertion when one exists.** `expect(locator).toHaveText('Ready')` is clearer, produces a better failure message, and does not ship a function into the page. Use `waitForFunction()` for conditions no matcher covers — a computed style crossing a threshold, a canvas reaching a state, a third-party widget setting a property.
 
 ### Assertion Timeouts
@@ -711,15 +713,6 @@ export default defineConfig({
 **Cause**: Soft assertions collected failures but you have no immediate visibility into which ones.
 
 **Fix**: Check the HTML report (`npx playwright show-report`). Each soft failure is listed with its locator, expected value, and actual value. Group related soft assertions under `test.step()` for better readability.
-
-### "Expected '  Dashboard  ' to have text 'Dashboard'"
-
-**Cause**: `toHaveText()` performs full text match including normalization, but whitespace mismatch still trips people up when elements have unusual rendering.
-
-**Fix**:
-- Use `toContainText('Dashboard')` for a substring match that is more resilient to whitespace.
-- Use regex: `toHaveText(/Dashboard/)`.
-- Check for zero-width spaces or special Unicode characters with `--debug`.
 
 ## Related
 

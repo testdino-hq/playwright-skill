@@ -180,10 +180,11 @@ playwright-cli run-code "async page => {
   await popup.fill('input[type=email]', 'user@gmail.com');
   await popup.click('#identifierNext');
   await popup.fill('input[type=password]', 'password');
+  const closed = popup.waitForEvent('close'); // before the click that closes it
   await popup.click('#passwordNext');
 
   // Wait for popup to close and main page to redirect
-  await popup.waitForEvent('close');
+  await closed;
   await page.waitForURL('**/dashboard');
 
   // Save authenticated state

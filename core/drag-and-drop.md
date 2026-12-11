@@ -177,12 +177,12 @@ test('reorder persists after page reload', async ({ page }) => {
   const taskC = list.getByRole('listitem').filter({ hasText: 'Task C' });
   const taskA = list.getByRole('listitem').filter({ hasText: 'Task A' });
 
-  await taskC.dragTo(taskA);
-
-  // Wait for the save API call to complete
-  await page.waitForResponse((response) =>
+  // Start waiting for the save call before the drag that triggers it
+  const savePromise = page.waitForResponse((response) =>
     response.url().includes('/api/tasks/reorder') && response.status() === 200
   );
+  await taskC.dragTo(taskA);
+  await savePromise;
 
   // Reload and verify persistence
   await page.reload();
@@ -540,9 +540,13 @@ test('simulates drag-over visual feedback via JavaScript dispatch', async ({ pag
   const dropZone = page.locator('[data-testid="file-drop-zone"]');
 
   // Dispatch dragenter/dragover events to test visual feedback
-  await dropZone.dispatchEvent('dragenter', {
-    dataTransfer: { types: ['Files'] },
+  // dataTransfer must be a real DataTransfer created in the page; a plain object throws
+  const dataTransfer = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['x'], 'report.pdf', { type: 'application/pdf' }));
+    return dt;
   });
+  await dropZone.dispatchEvent('dragenter', { dataTransfer });
 
   // Verify the drop zone shows the active/hover state
   await expect(dropZone).toHaveClass(/drag-active|drop-highlight/);
@@ -987,6 +991,4 @@ test('drags items on mobile via touch events', async ({ page }) => {
 ## Related
 
 - [Playwright Drag and Drop Docs](https://playwright.dev/docs/input#drag-and-drop)
-- `recipes/file-upload-download.md` -- File drop zones specifically
-- `foundations/actions.md` -- Mouse and keyboard interaction basics
-- `patterns/page-objects.md` -- Encapsulate complex drag flows
+- [core/file-upload-download.md](file-upload-download.md) -- File drop zones specifically

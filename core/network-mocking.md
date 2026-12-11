@@ -487,7 +487,7 @@ test('override feature flags from real config', async ({ page }) => {
 import { test, expect } from '@playwright/test';
 
 test('block analytics and tracking scripts', async ({ page }) => {
-  await page.route(/(google-analytics|segment|hotjar|mixpanel)/, (route) =>
+  await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
     route.abort()
   );
 
@@ -540,7 +540,7 @@ test('block by resource type', async ({ context }) => {
 const { test, expect } = require('@playwright/test');
 
 test('block analytics and tracking scripts', async ({ page }) => {
-  await page.route(/(google-analytics|segment|hotjar|mixpanel)/, (route) =>
+  await page.route((url) => /(^|\.)(google-analytics|googletagmanager|segment|hotjar|intercom|intercomcdn|mixpanel|mxpnl)\.(com|io)$/.test(url.hostname), (route) =>
     route.abort()
   );
 
@@ -1284,6 +1284,16 @@ test('match all requests on a domain', async ({ page }) => {
 | `**/*.{png,jpg}` | `/logo.png`, `/deep/path/img.jpg` | `/file.svg` |
 | `/\/api\/users\/\d+$/` (regex) | `/api/users/123` | `/api/users/abc` |
 
+**When several routes match**, the one registered last runs first, so a catch-all registered after a specific mock hides it. Register general routes first and specific ones last. A handler that should only take some requests passes the rest to the route registered before it with `route.fallback()`:
+
+```typescript
+await page.route('**/api/**', (route) => route.fulfill({ json: { mocked: true } }));
+await page.route('**/api/users', async (route) => {
+  if (route.request().method() !== 'POST') return route.fallback(); // GET goes to the catch-all above
+  await route.fulfill({ status: 201, json: { id: 1 } });
+});
+```
+
 ## Decision Guide
 
 | Scenario | Use | Why |
@@ -1314,7 +1324,7 @@ test('match all requests on a domain', async ({ page }) => {
 | Mocking with `route.continue()` and thinking it mocks | `route.continue()` passes the request to the real server | Use `route.fulfill()` to return fake data |
 | Over-broad glob patterns (`**/*`) without filtering | Catches all requests including HTML, JS, CSS; breaks the app | Be specific: `**/api/**` or filter by `resourceType()` |
 | Forgetting `await` on route setup or fulfillment | Route may not be active when navigation starts | Always `await page.route(...)` and `await route.fulfill(...)` |
-| Not calling `page.unroute()` when swapping mocks mid-test | Old route handler still fires, new one is ignored or both fire | Call `page.unroute()` before registering a new handler for the same pattern |
+| Registering a catch-all route after a specific one | The last-registered matching route runs first, so the catch-all takes the request and the specific mock never fires | Register general routes first and specific ones last, or call `route.fallback()` for requests a handler doesn't own |
 | Using `page.on('request')` for mocking | Event listeners are read-only; they cannot modify or fulfill requests | Use `page.route()` for interception; `page.on('request')` only for logging |
 
 ## Troubleshooting

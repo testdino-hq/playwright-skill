@@ -1,7 +1,7 @@
 # Core Commands
 
 > **When to use**: Starting browser automation sessions, navigating pages, interacting with elements, filling forms, and performing basic browser operations via the CLI.
-> **Prerequisites**: `playwright-cli install --skills && playwright-cli install-browser`
+> **Prerequisites**: `playwright-cli install-browser`
 
 ## Quick Reference
 
@@ -175,9 +175,13 @@ playwright-cli uncheck e12
 
 ### File Upload
 
+`upload` fills the file chooser that is already open, so click the file input first. It takes no element ref.
+
 ```bash
-playwright-cli upload e8 ./document.pdf
-playwright-cli upload e8 ./photo1.jpg ./photo2.jpg    # Multiple files
+playwright-cli click e8                              # opens the file chooser
+playwright-cli upload ./document.pdf
+playwright-cli click e8
+playwright-cli upload ./photo1.jpg ./photo2.jpg      # Multiple files (input has `multiple`)
 ```
 
 ### Drag and Drop

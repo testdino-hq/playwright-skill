@@ -23,8 +23,8 @@ await expect(page).toHaveScreenshot({
   mask: [page.getByTestId('timestamp'), page.getByRole('img', { name: 'Avatar' })],
 });
 
-// Disable animations -- prevent flaky diffs from CSS transitions
-await expect(page).toHaveScreenshot({ animations: 'disabled' });
+// Animations: toHaveScreenshot() disables them by default; page.screenshot() needs the option
+await page.screenshot({ path: 'page.png', animations: 'disabled' });
 
 // Update baselines (CLI)
 npx playwright test --update-snapshots
@@ -259,7 +259,7 @@ test('dashboard with masked dynamic content', async ({ page }) => {
       page.getByTestId('live-visitor-count'),
       page.locator('.ad-banner'),
     ],
-    maskColor: '#FF00FF', // visible magenta -- makes it obvious what's masked in reviews
+    maskColor: '#FF00FF', // the default pink; pick any color that stands out against your UI
   });
 });
 
@@ -348,6 +348,8 @@ test('freeze clock before screenshot', async ({ page }) => {
 **Use when**: Always. CSS animations and transitions are the number one cause of flaky visual diffs. A screenshot captured mid-animation will never match the baseline.
 **Avoid when**: You are explicitly testing the animation itself (rare).
 
+`toHaveScreenshot()` already defaults to `animations: 'disabled'`, so the option in the examples below only makes it explicit. `page.screenshot()` and `locator.screenshot()` default to `'allow'` and do need it.
+
 **TypeScript**
 ```typescript
 import { test, expect } from '@playwright/test';
@@ -375,7 +377,7 @@ test('page renders without animation interference', async ({ page }) => {
 });
 ```
 
-**Set globally** -- this should be the default for every project:
+**Set globally** -- already the default for `toHaveScreenshot()`, so this config only makes it explicit:
 
 ```typescript
 // playwright.config.ts
@@ -390,10 +392,7 @@ export default defineConfig({
 });
 ```
 
-When `animations: 'disabled'` is set, Playwright:
-1. Injects a stylesheet that sets `* { animation-duration: 0s !important; transition-duration: 0s !important; }`.
-2. Waits for any currently running animations to finish (forces them to their end state).
-3. Takes the screenshot.
+With `animations: 'disabled'`, Playwright stops CSS animations, CSS transitions and Web Animations: finite ones are fast-forwarded to their end (so `transitionend` fires), and infinite ones are reset to their initial state and resumed after the screenshot.
 
 For JavaScript-driven animations (requestAnimationFrame, GSAP, Framer Motion), you may also need to wait for stability:
 
@@ -686,7 +685,7 @@ jobs:
   visual-tests:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
     steps:
       - uses: actions/checkout@v7
 
@@ -715,7 +714,7 @@ jobs:
 ```bash
 # Generate/update snapshots using the same container as CI
 docker run --rm --init --ipc=host -v $(pwd):/work -w /work \
-  mcr.microsoft.com/playwright:v1.65.1-noble \
+  mcr.microsoft.com/playwright:v1.66.0-noble \
   npx playwright test --update-snapshots --project=visual
 ```
 
@@ -725,7 +724,7 @@ docker run --rm --init --ipc=host -v $(pwd):/work -w /work \
 {
   "scripts": {
     "test:visual": "npx playwright test --project=visual",
-    "test:visual:update": "docker run --rm --init --ipc=host -v $(pwd):/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test --update-snapshots --project=visual"
+    "test:visual:update": "docker run --rm --init --ipc=host -v $(pwd):/work -w /work mcr.microsoft.com/playwright:v1.66.0-noble npx playwright test --update-snapshots --project=visual"
   }
 }
 ```
@@ -975,7 +974,7 @@ This complements visual snapshots: use it to lock down specific pseudo-element s
 
 ```bash
 docker run --rm --init --ipc=host -v $(pwd):/work -w /work \
-  mcr.microsoft.com/playwright:v1.65.1-noble \
+  mcr.microsoft.com/playwright:v1.66.0-noble \
   npx playwright test --update-snapshots --project=visual
 ```
 
@@ -1005,7 +1004,7 @@ If the diff is larger, check the HTML report. Look at the diff image to determin
 ```json
 {
   "devDependencies": {
-    "@playwright/test": "1.65.1"
+    "@playwright/test": "1.66.0"
   }
 }
 ```
@@ -1013,7 +1012,7 @@ If the diff is larger, check the HTML report. Look at the diff image to determin
 ```yaml
 # CI config
 container:
-  image: mcr.microsoft.com/playwright:v1.65.1-noble  # must match
+  image: mcr.microsoft.com/playwright:v1.66.0-noble  # must match
 ```
 
 ### Animations cause random diff failures
