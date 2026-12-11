@@ -1,0 +1,1729 @@
+[
+  {
+    "config": "A",
+    "task": "T01",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:53:09.240Z",
+      "duration": 2155.279,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:53:11.779Z",
+      "duration": 517.913,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/export.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0667016,
+    "inputTokens": 94131,
+    "outputTokens": 1146,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T02",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:53:14.442Z",
+      "duration": 5365.799,
+      "expected": 22,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:53:20.191Z",
+      "duration": 6933.442999999999,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/auth.setup.ts",
+      "tests/roles.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 7,
+    "costUsd": 0.0926451,
+    "inputTokens": 123440,
+    "outputTokens": 2748,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T03",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:53:29.529Z",
+      "duration": 1825.395,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:53:31.724Z",
+      "duration": 5490.156000000001,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/users-empty.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 6,
+    "costUsd": 0.0677075,
+    "inputTokens": 95156,
+    "outputTokens": 1117,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T04",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:53:39.472Z",
+      "duration": 1975.746,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:53:41.838Z",
+      "duration": 5535.23,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/users-error.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0650161,
+    "inputTokens": 93868,
+    "outputTokens": 1030,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T05",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:53:49.768Z",
+      "duration": 4202.9580000000005,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:53:54.351Z",
+      "duration": 5900.4259999999995,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/users-loading.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 6,
+    "costUsd": 0.07341500000000001,
+    "inputTokens": 119899,
+    "outputTokens": 1422,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T06",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:54:03.663Z",
+      "duration": 4813.476,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:54:09.491Z",
+      "duration": 6390.542,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/countdown.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0651205,
+    "inputTokens": 93931,
+    "outputTokens": 1048,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T07",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:54:19.790Z",
+      "duration": 6083.9310000000005,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:54:26.387Z",
+      "duration": 5892.956,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/list.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 6,
+    "costUsd": 0.0617771,
+    "inputTokens": 70507,
+    "outputTokens": 772,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T08",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:54:37.819Z",
+      "duration": 5730.877,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:54:44.444Z",
+      "duration": 6592.001,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 1,
+    "lintRules": {
+      "playwright/no-wait-for-timeout": 1
+    },
+    "antiPatterns": {
+      "waitForTimeout": 1,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 1,
+    "files": [
+      "tests/comment.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 6,
+    "costUsd": 0.07214680000000001,
+    "inputTokens": 94639,
+    "outputTokens": 1531,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T09",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:54:54.101Z",
+      "duration": 5930.781,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:55:01.350Z",
+      "duration": 5992.012,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/login-error.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 6,
+    "costUsd": 0.0691447,
+    "inputTokens": 120163,
+    "outputTokens": 1052,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T10",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:55:09.553Z",
+      "duration": 6118.825000000001,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:55:16.058Z",
+      "duration": 5684.076,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 3,
+    "lintRules": {
+      "playwright/prefer-locator": 3
+    },
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/login.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.061029900000000005,
+    "inputTokens": 70117,
+    "outputTokens": 755,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T11",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:55:24.451Z",
+      "duration": 1851.2199999999998,
+      "expected": 20,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:55:26.966Z",
+      "duration": 505.927,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/api-users.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.060199499999999996,
+    "inputTokens": 69976,
+    "outputTokens": 758,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "A",
+    "task": "T12",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:55:30.275Z",
+      "duration": 3657.6659999999997,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:55:34.728Z",
+      "duration": 713.2650000000001,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/profile.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0670819,
+    "inputTokens": 94225,
+    "outputTokens": 1171,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T01",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:55:38.194Z",
+      "duration": 3452.558,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:55:42.408Z",
+      "duration": 919.619,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/export.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0675781,
+    "inputTokens": 95070,
+    "outputTokens": 1133,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T02",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:55:46.478Z",
+      "duration": 7045.466,
+      "expected": 22,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:55:53.958Z",
+      "duration": 9100.289999999999,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/auth.setup.ts",
+      "tests/dashboard.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 11,
+    "costUsd": 0.13239879999999998,
+    "inputTokens": 184048,
+    "outputTokens": 3126,
+    "skillCalls": [
+      "playwright-skill"
+    ],
+    "guidesRead": [
+      "core/authentication.md"
+    ]
+  },
+  {
+    "config": "B",
+    "task": "T03",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:56:07.957Z",
+      "duration": 5475.05,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:56:14.525Z",
+      "duration": 6268.3279999999995,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/users-empty.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.06602,
+    "inputTokens": 94891,
+    "outputTokens": 1025,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T04",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:56:27.279Z",
+      "duration": 5312.7480000000005,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:56:33.956Z",
+      "duration": 6302.693,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/users-error.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 6,
+    "costUsd": 0.0724293,
+    "inputTokens": 120715,
+    "outputTokens": 1279,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T05",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:56:47.890Z",
+      "duration": 4393.056,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:56:53.555Z",
+      "duration": 6377.677,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/users-loading.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 7,
+    "costUsd": 0.09167820000000002,
+    "inputTokens": 113145,
+    "outputTokens": 1087,
+    "skillCalls": [
+      "playwright-skill"
+    ],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T06",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:57:07.703Z",
+      "duration": 6620.546,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:57:15.717Z",
+      "duration": 5980.415,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/countdown.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 7,
+    "costUsd": 0.07906419999999999,
+    "inputTokens": 143031,
+    "outputTokens": 1561,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T07",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:57:26.926Z",
+      "duration": 6630.485,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:57:34.565Z",
+      "duration": 5742.001,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/list.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0605233,
+    "inputTokens": 70631,
+    "outputTokens": 668,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T08",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:57:45.186Z",
+      "duration": 8399.441,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:57:54.974Z",
+      "duration": 5962.307999999999,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 1,
+    "lintRules": {
+      "playwright/no-wait-for-timeout": 1
+    },
+    "antiPatterns": {
+      "waitForTimeout": 1,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 1,
+    "files": [
+      "tests/comment.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 7,
+    "costUsd": 0.0795298,
+    "inputTokens": 146919,
+    "outputTokens": 1603,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T09",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:58:06.647Z",
+      "duration": 3759.5769999999998,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:58:10.901Z",
+      "duration": 5673.847000000001,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/login-error.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.06541140000000001,
+    "inputTokens": 94804,
+    "outputTokens": 981,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T10",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:58:19.861Z",
+      "duration": 6254.806,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:58:26.507Z",
+      "duration": 5759.419,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 3,
+    "lintRules": {
+      "playwright/prefer-locator": 3
+    },
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/login.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0620493,
+    "inputTokens": 70809,
+    "outputTokens": 765,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T11",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:58:34.688Z",
+      "duration": 1102.163,
+      "expected": 20,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:58:36.321Z",
+      "duration": 404.79,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/api-users.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0666661,
+    "inputTokens": 94944,
+    "outputTokens": 1061,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "B",
+    "task": "T12",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:58:40.062Z",
+      "duration": 3817.1939999999995,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:58:44.508Z",
+      "duration": 649.48,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/profile.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 7,
+    "costUsd": 0.0676109,
+    "inputTokens": 96511,
+    "outputTokens": 1031,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T01",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:58:47.470Z",
+      "duration": 3115.59,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:58:51.140Z",
+      "duration": 600.04,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/export.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0395381,
+    "inputTokens": 95076,
+    "outputTokens": 1158,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T02",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:58:54.180Z",
+      "duration": 6701.744,
+      "expected": 22,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:59:01.338Z",
+      "duration": 7827.367,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/auth.setup.ts",
+      "tests/roles.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 12,
+    "costUsd": 0.1349001,
+    "inputTokens": 187105,
+    "outputTokens": 3071,
+    "skillCalls": [
+      "playwright-skill"
+    ],
+    "guidesRead": [
+      "core/authentication.md"
+    ]
+  },
+  {
+    "config": "C",
+    "task": "T03",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:59:11.637Z",
+      "duration": 1974.557,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:59:14.122Z",
+      "duration": 6085.058,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/users-empty.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0667599,
+    "inputTokens": 95038,
+    "outputTokens": 1071,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T04",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:59:24.148Z",
+      "duration": 3499.478,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:59:28.245Z",
+      "duration": 5548.305,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/users-error.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.066755,
+    "inputTokens": 94935,
+    "outputTokens": 1077,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T05",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:59:36.086Z",
+      "duration": 5109.283,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T10:59:42.112Z",
+      "duration": 6453.04,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/users-loading.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 6,
+    "costUsd": 0.07408139999999999,
+    "inputTokens": 120897,
+    "outputTokens": 1403,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T06",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T10:59:53.549Z",
+      "duration": 7017.365,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T11:00:01.280Z",
+      "duration": 5847.523,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/countdown.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 6,
+    "costUsd": 0.07083489999999999,
+    "inputTokens": 120373,
+    "outputTokens": 1169,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T07",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T11:00:14.069Z",
+      "duration": 6503.784,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T11:00:21.054Z",
+      "duration": 5583.068,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/list.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.061093299999999996,
+    "inputTokens": 70651,
+    "outputTokens": 717,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T08",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T11:00:29.121Z",
+      "duration": 5517.98,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T11:00:35.314Z",
+      "duration": 5664.877,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 1,
+    "lintRules": {
+      "playwright/no-wait-for-timeout": 1
+    },
+    "antiPatterns": {
+      "waitForTimeout": 1,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 1,
+    "files": [
+      "tests/comment.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 7,
+    "costUsd": 0.0787267,
+    "inputTokens": 121497,
+    "outputTokens": 1734,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T09",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T11:00:43.064Z",
+      "duration": 2378.1859999999997,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T11:00:45.825Z",
+      "duration": 5586.468,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/login-error.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0602592,
+    "inputTokens": 70559,
+    "outputTokens": 709,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T10",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T11:00:53.623Z",
+      "duration": 12738.268,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T11:01:09.171Z",
+      "duration": 7894.465,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/login.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0637133,
+    "inputTokens": 70860,
+    "outputTokens": 911,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T11",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T11:01:25.246Z",
+      "duration": 4284.9490000000005,
+      "expected": 20,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T11:01:30.922Z",
+      "duration": 688.555,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/api-users.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 5,
+    "costUsd": 0.0670548,
+    "inputTokens": 94963,
+    "outputTokens": 1095,
+    "skillCalls": [],
+    "guidesRead": []
+  },
+  {
+    "config": "C",
+    "task": "T12",
+    "compiles": true,
+    "passes": true,
+    "catches": true,
+    "correct": {
+      "startTime": "2026-12-11T11:01:35.800Z",
+      "duration": 4661.526,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "broken": {
+      "startTime": "2026-12-11T11:01:41.057Z",
+      "duration": 643.2160000000001,
+      "expected": 0,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0
+    },
+    "lint": 0,
+    "lintRules": {},
+    "antiPatterns": {
+      "waitForTimeout": 0,
+      "oneShotRead": 0,
+      "networkidle": 0,
+      "afterActionWait": 0,
+      "force": 0
+    },
+    "antiPatternTotal": 0,
+    "files": [
+      "tests/profile.spec.ts"
+    ],
+    "model": "claude-sonnet-5-5",
+    "skillsAvailable": [
+      "playwright-skill"
+    ],
+    "isError": false,
+    "subtype": "success",
+    "turns": 6,
+    "costUsd": 0.0624926,
+    "inputTokens": 70851,
+    "outputTokens": 860,
+    "skillCalls": [],
+    "guidesRead": []
+  }
+]

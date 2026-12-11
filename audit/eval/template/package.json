@@ -1,0 +1,1 @@
+{ "name": "eval-project", "private": true, "type": "module", "scripts": { "test": "playwright test" } }

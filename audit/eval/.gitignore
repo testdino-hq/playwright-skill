@@ -1,0 +1,5 @@
+node_modules/
+runs/
+skill-*/
+log-*.txt
+summary.md

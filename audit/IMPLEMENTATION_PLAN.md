@@ -207,6 +207,8 @@ Reproduce each one first; then fix it or reject it.
 
 **Decision gate:** the deferred items (tables of contents, JS-twin reduction, guide splitting) are reconsidered **only** if the eval shows a measurable effect, for example a token or accuracy difference when the agent must locate a section in a large guide.
 
+**Outcome (`EVAL.md`):** 36 runs done. All configurations scored 12/12 on compiles, passes and catches. C is no worse than B on any metric (lint 1 vs 4, tokens 8% lower). The skill was opened in 3 of 24 runs. The result is inconclusive because of a ceiling effect, so the decision gate is not triggered and the deferred items stay deferred. The harness, reference solutions and results are in `audit/eval/`.
+
 ---
 
 ## Phase 7: Playwright 1.66 currency (F-49, F-50)

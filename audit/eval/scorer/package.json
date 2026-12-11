@@ -1,0 +1,1 @@
+{"name":"eval-scorer","private":true,"type":"module","dependencies":{"eslint":"9.39.5","eslint-plugin-playwright":"2.12.2","typescript":"5.9.3","typescript-eslint":"8.75.0"}}

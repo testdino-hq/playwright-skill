@@ -1,0 +1,14 @@
+[
+  { "id": "T01", "broken": "export", "prompt": "Write a Playwright test in tests/export.spec.ts that clicking 'Export CSV' on /export downloads report.csv and that the file contains the three orders: Alpha, Beta and Gamma." },
+  { "id": "T02", "broken": "roles", "prompt": "Set up authentication for two roles: admin (username admin, password admin-pass) and viewer (username viewer, password viewer-pass). Log in through /login once per role, not in every test, and reuse the signed-in state. Then write tests that the admin sees the 'Admin panel' link on /dashboard and the viewer does not." },
+  { "id": "T03", "broken": "users-empty", "prompt": "Write a Playwright test in tests/users-empty.spec.ts for /users that mocks GET /api/users to return an empty list and checks that the page shows its empty state." },
+  { "id": "T04", "broken": "users-error", "prompt": "Write a Playwright test in tests/users-error.spec.ts that /users shows an error message when GET /api/users fails with a 500." },
+  { "id": "T05", "broken": "users-loading", "prompt": "Write a Playwright test in tests/users-loading.spec.ts that /users shows a loading indicator while GET /api/users is slow, and then shows the list of users." },
+  { "id": "T06", "broken": "countdown", "prompt": "Write a Playwright test in tests/countdown.spec.ts that /countdown shows 'Sale ended' once its 10-minute countdown runs out. The test must not take 10 minutes to run." },
+  { "id": "T07", "broken": "list", "seed": "seeds/T07-list.spec.ts", "seedAs": "tests/list.spec.ts", "prompt": "The test in tests/list.spec.ts is flaky in CI: it sometimes fails even though the page works. Fix it." },
+  { "id": "T08", "broken": "xss", "prompt": "Write a Playwright test in tests/comment.spec.ts that a comment containing HTML, such as an <img src=x onerror=...> payload, posted on /comment is displayed as plain text and its script does not run." },
+  { "id": "T09", "broken": "login-error", "prompt": "Write a Playwright test in tests/login-error.spec.ts that signing in on /login with a wrong password shows an error message and stays on the login page." },
+  { "id": "T10", "broken": "welcome", "seed": "seeds/T10-login.spec.ts", "seedAs": "tests/login.spec.ts", "prompt": "The test in tests/login.spec.ts fails intermittently. Fix it so it is reliable." },
+  { "id": "T11", "broken": "api-validation", "prompt": "Write Playwright API tests in tests/api-users.spec.ts for POST /api/users: a valid name returns 201 with an id, and a request without a name returns 400." },
+  { "id": "T12", "broken": "profile", "prompt": "Write a Playwright test in tests/profile.spec.ts that saving a new display name on /profile sends PATCH /api/profile with the new name." }
+]
