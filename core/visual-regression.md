@@ -995,6 +995,8 @@ await expect(page).toHaveScreenshot('page.png', {
 
 If the diff is larger, check the HTML report. Look at the diff image to determine if the change is a real regression or rendering noise.
 
+In 1.66+, the HTML report and Trace Viewer have a **Blink** mode that alternates between the expected and actual images in place. A one-pixel shift or a font change is easier to spot this way than in the diff overlay.
+
 ### Visual tests pass locally but fail in CI (even with Docker)
 
 **Cause**: Different Playwright versions locally vs CI. The Docker image pins a specific Playwright version. If your local `@playwright/test` is newer, the rendering engine may differ.

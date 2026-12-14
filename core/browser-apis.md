@@ -632,6 +632,42 @@ test('drive a real browser without changing its focus/media behavior', async () 
 
 See [playwright-cli/session-management.md](../playwright-cli/session-management.md#attaching-to-a-real-browser-without-overrides-connectovercdp-nodefaults--playwright-160) for the CLI/agent attach workflow.
 
+### Attaching to a Browser Profile Without a Debugging Port (Playwright 1.66+)
+
+**Use when**: A local script or agent needs the tabs, cookies and extensions of the user's own Chrome or Edge profile, and starting the browser with `--remote-debugging-port` is not an option.
+**Avoid when**: The run is unattended (CI, scheduled jobs). The extension path waits for a person to pick the tabs to share, so it times out with nobody at the keyboard.
+
+`connectOverCDP()` accepts two new URL forms besides `http://` and `ws://`:
+
+| URL | Connects to |
+|---|---|
+| `extension://chrome` | The default Chrome profile, through the [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm). The browser opens the extension's connect page and the user selects the tabs to share |
+| `extension://chrome/Profile 1` | Another profile, by its folder name |
+| `remote-debugging://msedge` | A running Chrome or Edge that has remote debugging enabled, found by channel instead of by port |
+
+Both accept a URL-encoded `userDataDir` query parameter for a non-default user data directory.
+
+```typescript
+import { chromium } from '@playwright/test';
+
+// Allow time for the person to approve the tab selection
+const browser = await chromium.connectOverCDP('extension://chrome', {
+  timeout: 120_000,
+});
+const context = browser.contexts()[0];
+console.log(context.pages().map(page => page.url()));
+await browser.close(); // detaches; the user's browser stays open
+```
+
+Shared tabs expose everything those tabs can see, signed-in sessions included. Share only the tabs the task needs.
+
+### Browser Servers: Launch Options and Allowed Hosts (Playwright 1.66+)
+
+For a server started with `browserType.launchServer()`:
+
+- `connect(wsEndpoint, { launchOptions })` passes launch options (for example `headless` or `args`) to a server that launches a browser for each connection. The server ignores options it does not allow.
+- `launchServer({ allowedHosts: [...] })` lists the `Host` header values the server accepts. Set it when clients connect through a reverse proxy or a DNS name, because requests with any other `Host` are rejected.
+
 ## Decision Guide
 
 | Browser API | How to Test | Key Configuration |

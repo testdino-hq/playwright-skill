@@ -95,6 +95,25 @@ export default defineConfig({
 });
 ```
 
+**Test file paths in JUnit (1.66+)**: `addFileAttribute: true` adds a `file` attribute to every `<testcase>`, with the path relative to `fileRoot` (default: the config directory). CI test tabs (GitLab, Jenkins, CircleCI) use it to link a failure to its file. In a monorepo, point `fileRoot` at the repository root so the paths match the repo:
+
+```typescript
+// packages/web/playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: [
+    ['junit', {
+      outputFile: 'test-results/junit.xml',
+      addFileAttribute: true,
+      fileRoot: '../..', // repo root, resolved relative to this config's directory
+    }],
+  ],
+});
+```
+
+The environment variables are `PLAYWRIGHT_JUNIT_ADD_FILE_ATTRIBUTE` and `PLAYWRIGHT_JUNIT_FILE_ROOT` (the latter resolved relative to `cwd`).
+
 ### Pattern 2b: Trace Retention For Flaky Tests (Playwright 1.59+)
 
 **Use when**: A test sometimes fails and sometimes passes on retry, and you need artifacts from both attempts to compare behavior.

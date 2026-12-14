@@ -308,6 +308,21 @@ playwright-cli run-code "async page => {
 }"
 ```
 
+### MP4 Screencasts in Chromium (Playwright 1.66+)
+
+End the path in `.mp4` and Chromium records AV1 video into an MP4 file with its built-in encoder, with no FFmpeg process. MP4 plays in more places than WebM (macOS Quick Look, most social and docs uploaders).
+
+```bash
+playwright-cli run-code "async page => {
+  await page.screencast.start({ path: 'recordings/checkout.mp4' });
+  return 'MP4 screencast started';
+}"
+```
+
+- **Chromium only.** Firefox and WebKit need a `.webm` path (VP9).
+- The `quality` option has no effect on MP4.
+- Only `page.screencast` writes MP4. The test `video` option and `recordVideo` still write WebM and still need FFmpeg (`npx playwright install ffmpeg`).
+
 ### Smoother, Styled Recordings (Playwright 1.64+)
 
 1.64 makes recordings good enough to publish as walkthroughs:
@@ -355,6 +370,7 @@ use: {
 |------|-------------|
 | Fast ad-hoc browser capture from the CLI | `video-start` / `video-stop` |
 | Precise start and stop around one flow | `page.screencast.start()` / `stop()` |
+| MP4 file instead of WebM (Chromium) | `page.screencast.start({ path: 'x.mp4' })` (1.66+) |
 | Action callouts during recording | `page.screencast.showActions()` |
 | Chapter titles for walkthrough videos | `page.screencast.showChapter()` |
 | Agent evidence / review receipts | `page.screencast` |

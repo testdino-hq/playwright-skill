@@ -720,6 +720,14 @@ export default defineConfig({
 
 Retry infrastructure crashes more than assertion failures: a failing assertion that passes on retry is still a flaky test to fix.
 
+Rules for conditional retries:
+
+- **Match short fragments**, such as `Target crashed` or `ECONNRESET`, not whole printed lines. The message can carry ANSI color codes and expected/received diffs that break a long regex.
+- **Keep conditions narrow.** `/timeout/i` also matches a slow page or a wrong locator, and turns real failures into green retries.
+- **The latest failure decides.** Rules are matched against the last failed attempt, so a test that first crashes and then fails an assertion falls back to the default `count`.
+- **A list replaces, it does not merge.** `retries` on a project or in `test.describe.configure()` replaces the top-level list, so repeat the default `{ count: 1 }` there if you still want it.
+- **Scheduling is not grading.** `'deferred'` and `'isolated'` change only when a retry runs; pass, flaky and fail verdicts stay the same, and a serial group still retries as a group.
+
 ### Prevention Checklist
 
 Apply these rules from the start to prevent flakiness from entering your test suite.
