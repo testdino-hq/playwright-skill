@@ -20,6 +20,8 @@ npx playwright --version
 
 **Node.js (1.65+)**: the official images ship Node.js 26 (1.64 images shipped 24). Playwright no longer tests on Node.js 20, so use 22, 24 or 26 in custom images and CI runners. If your app's own tooling needs a specific Node version, check it against the image before you bump the tag.
 
+**Google Chrome on Linux arm64 (1.66+)**: `npx playwright install chrome` now works on arm64 Linux (Graviton, Ampere, Apple Silicon Docker hosts), so `channel: 'chrome'` projects no longer need an x86 runner.
+
 ## Patterns
 
 ### Pattern 1: Running Tests in the Official Image

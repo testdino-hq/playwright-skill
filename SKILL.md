@@ -4,7 +4,7 @@ description: "Read this before writing, changing or fixing any Playwright test, 
 license: MIT
 metadata:
   author: testdino.com
-  version: "2.10.0"
+  version: "2.11.0"
 ---
 
 # Playwright Skill
@@ -47,6 +47,9 @@ metadata:
 | Aria snapshot fails after upgrading with `[required]` or a changed option name | Snapshots mark required controls; options use their `label` (1.66, breaking) | [accessibility.md](core/accessibility.md) |
 | Async `locator.waitForFunction()` predicate now waits or rejects | The returned promise is awaited (1.66, breaking) | [assertions-and-waiting.md](core/assertions-and-waiting.md) |
 | Cookie added with `url` has a different path | RFC 6265 default path, `/api` not `/api/` (1.66, breaking) | [api-testing.md](core/api-testing.md) |
+| Attach to the user's own Chrome profile or a running Edge | `connectOverCDP('extension://chrome')`, `'remote-debugging://msedge'` (1.66) | [browser-apis.md](core/browser-apis.md) |
+| Record a screencast as MP4 | `page.screencast.start({ path: 'x.mp4' })`, Chromium only (1.66) | [screenshots-and-media.md](playwright-cli/screenshots-and-media.md) |
+| Test file paths in JUnit XML | `addFileAttribute`, `fileRoot` (1.66) | [reporting-and-artifacts.md](ci/reporting-and-artifacts.md) |
 
 ## Security Trust Boundary
 

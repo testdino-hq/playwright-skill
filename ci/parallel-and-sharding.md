@@ -266,6 +266,15 @@ test('restart the server', { lock: '-exclusive-' }, async () => {
 
 An exclusive test stalls every worker while it runs, so keep these rare and short.
 
+**Reading a test's locks (1.66+)**: `testInfo.locks` lists the locks declared for the test, including those inherited from `describe.configure()`. It shows only what is declared, not whether a lock is held right now. Use it in a fixture or `afterEach` to log or tag lock-bound tests:
+
+```typescript
+test.afterEach(async ({}, testInfo) => {
+  if (testInfo.locks.length)
+    testInfo.annotations.push({ type: 'locks', description: testInfo.locks.join(', ') });
+});
+```
+
 **Choose the lock name for the resource, not the feature.** `'user-settings'` is right if that is the row being mutated. Naming it after the spec file recreates `describe.serial()` with extra steps.
 
 **A lock is not isolation.** It prevents overlap; it does not reset state between holders. Each test still has to leave the resource in a state the next holder can use, or seed what it needs. See Pattern 5 above.

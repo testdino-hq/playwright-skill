@@ -544,6 +544,7 @@ test('log every context and download across the browser', async ({ browser }) =>
 | Multiple tabs, same user | Open pages in the same `context` | Shared cookies, localStorage, session |
 | Multiple users (separate sessions) | Create separate `browser.newContext()` per user | Isolated cookies, storage, auth state |
 | Tab sync testing | Multiple `context.newPage()` + assert shared state | Tests real-time state synchronization |
+| Open a tab without stealing focus | `context.newPage({ background: true })` (1.66+) | The current page stays selected and in front, so focus and `visibilitychange` behave like a real background tab |
 | Popup that may or may not appear | `waitForEvent('popup', { timeout })` with try/catch | Graceful handling of conditional popups |
 
 ## Anti-Patterns

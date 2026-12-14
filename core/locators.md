@@ -281,7 +281,7 @@ Reach for `description` only when `name` + `role` (and `exact`) can't disambigua
 **Use when**: Targeting form fields that have associated `<label>` elements or `aria-label`.
 **Avoid when**: The element is not a form control. Use `getByRole` with the accessible name instead — it covers labels too.
 
-`getByLabel` is a shortcut for form fields. It matches `<label for="">`, wrapping `<label>`, and `aria-label` / `aria-labelledby`.
+`getByLabel` is a shortcut for form fields. It matches `<label for="">`, wrapping `<label>`, and `aria-label` / `aria-labelledby`. Since 1.66 it also matches a `<label>` associated with a form-associated custom element (a web component with `static formAssociated = true`), so design-system inputs like `<my-input id="email">` with `<label for="email">` work with `getByLabel('Email')`.
 
 **TypeScript**
 ```typescript
